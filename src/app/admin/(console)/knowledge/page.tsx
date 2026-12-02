@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import { Panel, fmt } from "@/components/admin-ui";
-import { SOURCE_165, intelStats, listIntel, type IntelStatus } from "@/server/fraud/intel";
+import { SOURCE_165, SOURCE_DASHBOARD, SOURCE_LABEL, intelStats, listIntel, type IntelStatus } from "@/server/fraud/intel";
 import { listPatterns, type PatternCard } from "@/server/fraud/knowledge";
 import { requireStaff } from "@/server/staff-auth";
 import { reviewPatternAction } from "./actions";
@@ -116,12 +116,16 @@ export default async function KnowledgePage() {
           </Panel>
 
           <Panel title="165 資料處理紀錄">
-            <p className="text-xs text-neutral-500 mb-3">
+            <p className="text-xs text-neutral-500 mb-3 leading-relaxed">
               資料來源：
+              <a href={SOURCE_DASHBOARD.page} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
+                {SOURCE_DASHBOARD.name}
+              </a>
+              的最新受騙案例（每週更新），以及
               <a href={SOURCE_165.page} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
                 {SOURCE_165.name}
               </a>
-              （政府資料開放平臺，內政部警政署）。每天自動下載，新的案例由小燈判斷是否為新手法；與既有手法重複的不會產生新卡。
+              （政府開放資料，只整理近 3 年）。每天自動讀取，新的案例由小燈判斷是否為新手法；與既有手法重複的不會產生新卡。
               {stats.waiting > 0 && ` 尚有 ${stats.waiting} 則待整理，會在之後的排程陸續處理。`}
             </p>
             {intel.filter((i) => i.status !== "new").length === 0 ? (
@@ -143,7 +147,7 @@ export default async function KnowledgePage() {
                         <td className="py-2.5 pr-3">
                           <div className="font-medium text-neutral-800">{i.title}</div>
                           <div className="text-xs text-neutral-400">
-                            {i.source === "165" ? "165" : "專員匯入"}
+                            {SOURCE_LABEL[i.source] ?? i.source}
                             {i.published_at && `・${i.published_at.slice(0, 10)}`}
                           </div>
                         </td>

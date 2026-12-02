@@ -1,7 +1,10 @@
 // 知識庫自動更新：抓 165 反詐騙公開資料（或專員手動貼上的新聞／案例）→ AI 整理成「待審核」手法卡 → 專員確認後上架
 //
-// 資料來源：政府資料開放平臺「165反詐騙諮詢專線－詐騙闢謠專區」（內政部警政署，CSV，免授權碼）
-//   https://data.gov.tw/dataset/38262
+// 資料來源（同步時兩個都抓，依案例日期由新到舊整理）：
+// 1. 刑事局「165 打詐儀錶板」每週發布的受騙案例（被害人自述＋手法分析＋預防方法），主要來源
+//    https://165dashboard.tw/ ── 用的是儀錶板網頁本身讀取的資料介面，不是正式開放資料 API，格式可能變動
+// 2. 政府資料開放平臺「165反詐騙諮詢專線－詐騙闢謠專區」（CSV，免授權碼），備用來源；更新很少，只整理近 3 年
+//    https://data.gov.tw/dataset/38262
 // 新卡片一律先是 pending，專員按「上架」才會進入檢索（避免 AI 整理錯誤直接影響判斷）
 import { createHash } from "node:crypto";
 import { generateText, Output } from "ai";
@@ -17,11 +20,25 @@ export const SOURCE_165 = {
   csv: "https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/4F4DF9A5-DF4C-4EE8-A50D-869347D38D9E/resource/11030821-3A13-41BA-8260-F78CA83AB5AA/download",
 };
 
+export const SOURCE_DASHBOARD = {
+  name: "刑事局 165 打詐儀錶板",
+  page: "https://165dashboard.tw/",
+  api: "https://165dashboard.tw/CIB_DWS_API/api/CaseStudy/GetDailyCaseStudyList",
+};
+
+export type IntelSource = "165dash" | "165" | "manual";
+
+/** 只整理這段時間內發布的資料（闢謠專區有 2017 年的舊資料） */
+const MAX_AGE_DAYS = 3 * 365;
+
+export const SOURCE_LABEL: Record<IntelSource, string> = { "165dash": "165 打詐儀錶板", "165": "165 闢謠專區", manual: "專員匯入" };
+const SOURCE_FULL_NAME: Record<IntelSource, string> = { "165dash": SOURCE_DASHBOARD.name, "165": SOURCE_165.name, manual: "專員匯入" };
+
 export type IntelStatus = "new" | "drafted" | "duplicate" | "irrelevant" | "failed";
 
 export interface IntelItem {
   id: string;
-  source: "165" | "manual";
+  source: IntelSource;
   title: string;
   published_at: string | null;
   content: string;
@@ -92,8 +109,45 @@ const clean = (s: string) =>
 /** 165 的「編號」會隨新資料重排，所以用「標題＋發佈時間」產生穩定的 id */
 const itemId = (prefix: string, ...parts: string[]) => `${prefix}:${createHash("sha1").update(parts.join("|")).digest("hex").slice(0, 12)}`;
 
-export async function fetch165(): Promise<Omit<IntelItem, "status" | "pattern_id" | "note" | "created_by" | "fetched_at" | "processed_at">[]> {
-  const res = await fetch(SOURCE_165.csv, { signal: AbortSignal.timeout(20_000), headers: { "user-agent": "anxin-bank-demo/1.0" } });
+type FetchedItem = Omit<IntelItem, "status" | "pattern_id" | "note" | "created_by" | "fetched_at" | "processed_at">;
+
+const UA = { "user-agent": "lighthouse-bank-demo/1.0" };
+
+/** 165 打詐儀錶板：最新的受騙案例（約每週一則，一次回傳最近 10 則） */
+export async function fetchDashboard(): Promise<FetchedItem[]> {
+  // 儀錶板以「台北時間當天 0 點」的 UTC 時間查詢
+  const d = new Date(Date.now() + 8 * 3600e3);
+  const date = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - 8 * 3600e3).toISOString().replace(".000", "");
+  const res = await fetch(`${SOURCE_DASHBOARD.api}?date=${encodeURIComponent(date)}`, { signal: AbortSignal.timeout(20_000), headers: UA });
+  if (!res.ok) throw new Error(`165 打詐儀錶板讀取失敗（HTTP ${res.status}）`);
+  const json = (await res.json()) as {
+    isSuccess?: boolean;
+    body?: { Id: string; CaseTitle: string; CaseContent: string; CaseDate: string; TacticAnalysis?: string; PreventionTips?: string; FraudMethod?: string }[];
+  };
+  if (!Array.isArray(json.body)) throw new Error("165 打詐儀錶板資料格式改變");
+  return json.body
+    .filter((c) => c.Id && c.CaseTitle && c.CaseContent)
+    .map((c) => ({
+      id: `165dash:${c.Id}`,
+      source: "165dash" as const,
+      title: clean(c.CaseTitle).replace(/\s+/g, " "),
+      published_at: c.CaseDate ? new Date(c.CaseDate).toISOString() : null,
+      content: [
+        c.FraudMethod && `【官方手法分類】${c.FraudMethod}`,
+        `【被害人自述】\n${clean(c.CaseContent)}`,
+        c.TacticAnalysis && `【手法分析】\n${clean(c.TacticAnalysis)}`,
+        c.PreventionTips && `【預防方法】\n${clean(c.PreventionTips)}`,
+      ]
+        .filter(Boolean)
+        .join("\n\n")
+        .slice(0, 4000),
+      url: SOURCE_DASHBOARD.page,
+    }));
+}
+
+/** 165 闢謠專區（政府開放資料 CSV） */
+export async function fetch165(): Promise<FetchedItem[]> {
+  const res = await fetch(SOURCE_165.csv, { signal: AbortSignal.timeout(20_000), headers: UA });
   if (!res.ok) throw new Error(`165 資料下載失敗（HTTP ${res.status}）`);
   const rows = parseCsv(await res.text());
   const header = rows.shift() ?? [];
@@ -132,7 +186,7 @@ const DRAFT_SCHEMA = z.object({
   example: z.string().describe("改寫的典型對話片段 2–4 行，格式「對方：…」「我：…」，不可照抄原文中的真實電話、網址或帳號"),
 });
 
-const DRAFT_SYSTEM = `你是銀行防詐團隊的分析師，負責把 165 反詐騙宣導或新聞整理成「詐騙手法卡」，供 AI 判斷客戶對話時參考。
+const DRAFT_SYSTEM = `你是銀行防詐團隊的分析師，負責把 165 受騙案例、反詐騙宣導或新聞整理成「詐騙手法卡」，供 AI 判斷客戶對話時參考。
 規則：
 1. 只根據提供的內容整理，不要加入內容沒提到的細節。
 2. 先判斷內容是否描述一種詐騙手法（relevant）。如果只是統計數字、活動、破案消息，relevant=false，其餘欄位隨意填寫最接近的值。
@@ -158,7 +212,7 @@ async function processItem(item: IntelItem): Promise<IntelStatus> {
       model,
       system: DRAFT_SYSTEM,
       prompt: [
-        `【來源】${item.source === "165" ? SOURCE_165.name : "專員匯入"}${item.published_at ? `（${item.published_at.slice(0, 10)}）` : ""}`,
+        `【來源】${SOURCE_FULL_NAME[item.source]}${item.published_at ? `（${item.published_at.slice(0, 10)}）` : ""}`,
         `【標題】${item.title}`,
         `【內容】\n${item.content}`,
         "",
@@ -180,9 +234,10 @@ async function processItem(item: IntelItem): Promise<IntelStatus> {
       setItem("duplicate", { pattern_id: o.duplicateOf, note: o.reason });
       return "duplicate";
     }
-    const id = `pt-${item.source === "165" ? "165" : "man"}-${item.id.split(":")[1]?.slice(0, 8) ?? newId("x")}`;
-    const sourceLabel =
-      item.source === "165" ? `${SOURCE_165.name}：「${item.title}」${item.published_at ? `（${item.published_at.slice(0, 10)}）` : ""}` : `專員匯入：「${item.title}」`;
+    const fromSync = item.source !== "manual";
+    const key = createHash("sha1").update(item.id).digest("hex").slice(0, 8);
+    const id = `pt-${fromSync ? "165" : "man"}-${key}`;
+    const sourceLabel = `${SOURCE_FULL_NAME[item.source]}：「${item.title}」${fromSync && item.published_at ? `（${item.published_at.slice(0, 10)}）` : ""}`;
     db()
       .prepare(
         `INSERT OR REPLACE INTO scam_patterns (id, kind, category, name, summary, tactics, red_flags, distinguish, example, source, source_url, status, created_by, created_at, updated_at)
@@ -199,7 +254,7 @@ async function processItem(item: IntelItem): Promise<IntelStatus> {
         o.example,
         sourceLabel,
         item.url,
-        item.source === "165" ? "sync-165" : item.created_by,
+        fromSync ? "sync-165" : item.created_by,
         now(),
         now(),
       );
@@ -218,7 +273,8 @@ async function processItem(item: IntelItem): Promise<IntelStatus> {
 let running: Promise<SyncRun> | null = null;
 
 /**
- * 下載 165 資料 → 新的項目存起來 → 依發佈時間由新到舊，最多整理 limit 則成手法卡草稿。
+ * 讀取 165 打詐儀錶板＋闢謠專區 → 新的項目存起來 → 依案例日期由新到舊，最多整理 limit 則成手法卡草稿。
+ * 其中一個來源失敗不影響另一個；兩個都失敗才算同步失敗。
  * 同一時間只會跑一次（排程與專員按鈕同時觸發時共用結果）。
  */
 export function sync165(opts: { trigger: SyncRun["trigger"]; limit?: number }): Promise<SyncRun> {
@@ -233,7 +289,11 @@ async function doSync({ trigger, limit = 5 }: { trigger: SyncRun["trigger"]; lim
   const run: SyncRun = { id: newId("sync"), trigger, started_at: new Date().toISOString(), finished_at: null, fetched: 0, new_items: 0, processed: 0, drafted: 0, error: null };
   conn.prepare("INSERT INTO intel_sync_runs (id, trigger, started_at) VALUES (?, ?, ?)").run(run.id, trigger, run.started_at);
   try {
-    const items = await fetch165();
+    const results = await Promise.allSettled([fetchDashboard(), fetch165()]);
+    const items = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+    const errors = results.flatMap((r) => (r.status === "rejected" ? [r.reason instanceof Error ? r.reason.message : String(r.reason)] : []));
+    if (!items.length && errors.length) throw new Error(errors.join("；"));
+    if (errors.length) console.warn("[intel] 部分來源讀取失敗：", errors.join("；"));
     run.fetched = items.length;
     const ins = conn.prepare(
       `INSERT OR IGNORE INTO intel_items (id, source, title, published_at, content, url, status, fetched_at) VALUES (?, ?, ?, ?, ?, ?, 'new', ?)`,
@@ -242,8 +302,8 @@ async function doSync({ trigger, limit = 5 }: { trigger: SyncRun["trigger"]; lim
 
     if (!llmAvailable()) throw new Error("AI 模型未設定，已下載資料但無法整理成手法卡");
     const todo = conn
-      .prepare("SELECT * FROM intel_items WHERE source = '165' AND status = 'new' ORDER BY published_at DESC LIMIT ?")
-      .all(limit) as unknown as IntelItem[];
+      .prepare("SELECT * FROM intel_items WHERE source IN ('165dash', '165') AND status = 'new' AND published_at >= ? ORDER BY published_at DESC LIMIT ?")
+      .all(cutoff(), limit) as unknown as IntelItem[];
     for (const it of todo) {
       const status = await processItem(it);
       run.processed++;
@@ -258,6 +318,10 @@ async function doSync({ trigger, limit = 5 }: { trigger: SyncRun["trigger"]; lim
     .prepare("UPDATE intel_sync_runs SET finished_at = ?, fetched = ?, new_items = ?, processed = ?, drafted = ?, error = ? WHERE id = ?")
     .run(run.finished_at, run.fetched, run.new_items, run.processed, run.drafted, run.error, run.id);
   return run;
+}
+
+function cutoff() {
+  return new Date(Date.now() - MAX_AGE_DAYS * 86_400_000).toISOString();
 }
 
 // ───────── 專員手動匯入 ─────────
@@ -295,8 +359,9 @@ export function intelStats() {
     activeBenign: count("SELECT COUNT(*) AS n FROM scam_patterns WHERE status = 'active' AND kind = 'benign'"),
     pending: count("SELECT COUNT(*) AS n FROM scam_patterns WHERE status = 'pending'"),
     from165: count("SELECT COUNT(*) AS n FROM scam_patterns WHERE status = 'active' AND created_by = 'sync-165'"),
-    items: count("SELECT COUNT(*) AS n FROM intel_items WHERE source = '165'"),
-    waiting: count("SELECT COUNT(*) AS n FROM intel_items WHERE source = '165' AND status = 'new'"),
+    items: count("SELECT COUNT(*) AS n FROM intel_items WHERE source IN ('165dash', '165')"),
+    fromDashboard: count("SELECT COUNT(*) AS n FROM intel_items WHERE source = '165dash'"),
+    waiting: (conn.prepare("SELECT COUNT(*) AS n FROM intel_items WHERE source IN ('165dash', '165') AND status = 'new' AND published_at >= ?").get(cutoff()) as { n: number }).n,
     lastRun: (conn.prepare("SELECT * FROM intel_sync_runs ORDER BY started_at DESC LIMIT 1").get() as SyncRun | undefined) ?? null,
   };
 }

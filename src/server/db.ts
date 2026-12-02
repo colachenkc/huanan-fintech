@@ -132,11 +132,11 @@ CREATE TABLE IF NOT EXISTS case_assessments (
   result TEXT NOT NULL, -- JSON Assessment
   created_at TEXT NOT NULL
 );
--- 外部情資（165 詐騙闢謠專區、專員手動匯入的新聞或案例）→ 由 AI 整理成待審核的手法卡
+-- 外部情資（165 打詐儀錶板案例、165 詐騙闢謠專區、專員手動匯入的新聞或案例）→ 由 AI 整理成待審核的手法卡
 -- status: new 待處理 | drafted 已產生手法卡草稿 | duplicate 與既有手法重複 | irrelevant 非詐騙手法 | failed 處理失敗
 CREATE TABLE IF NOT EXISTS intel_items (
   id TEXT PRIMARY KEY,
-  source TEXT NOT NULL, -- 165 | manual
+  source TEXT NOT NULL, -- 165dash | 165 | manual
   title TEXT NOT NULL,
   published_at TEXT,
   content TEXT NOT NULL,
