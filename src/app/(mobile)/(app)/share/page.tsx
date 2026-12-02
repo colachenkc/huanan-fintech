@@ -1,5 +1,5 @@
 import { PauseCircle } from "lucide-react";
-import { IconTile, PageTitle, PillBadge } from "@/components/bank-ui";
+import { AGENT_NAME, AgentSays, IconTile, PageTitle, PillBadge } from "@/components/bank-ui";
 import { ntd } from "@/lib/banks";
 import { requireUser } from "@/server/auth";
 import { getTransfer } from "@/server/queries";
@@ -14,10 +14,14 @@ export default async function SharePage(props: PageProps<"/share">) {
   return (
     <div className="px-4 pt-6 pb-6 space-y-4">
       <PageTitle
-        eyebrow={<PillBadge tag="AI 判讀">約 10 秒完成</PillBadge>}
+        eyebrow={<PillBadge tag={`${AGENT_NAME}判讀`}>約 10 秒完成</PillBadge>}
         title="可疑對話檢查"
-        subtitle={t ? "有人叫您轉這筆錢嗎？把對話分享給我們，AI 會幫您檢查是不是詐騙。" : "收到可疑的訊息嗎？轉帳前先讓 AI 幫您看看。"}
       />
+      <AgentSays>
+        {t
+          ? `您好，我是${AGENT_NAME}。有人叫您轉這筆錢嗎？把對話給我看看，我會幫您找出可疑的地方。`
+          : `您好，我是${AGENT_NAME}。收到可疑的訊息嗎？轉帳前先讓我幫您看一眼。`}
+      </AgentSays>
       {t && (
         <section className="rounded-3xl bg-amber-50/90 border border-amber-200 p-5 flex items-start gap-3">
           <IconTile icon={PauseCircle} tone="amber" size="sm" />

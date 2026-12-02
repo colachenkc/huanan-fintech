@@ -1,5 +1,5 @@
 // 本平台模擬的銀行（虛構），以及常見金融機構代碼（供轉帳下拉選單使用）
-export const OWN_BANK = { code: "998", name: "安心銀行" };
+export const OWN_BANK = { code: "998", name: "燈塔銀行" };
 
 export const BANKS: { code: string; name: string }[] = [
   OWN_BANK,

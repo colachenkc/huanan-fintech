@@ -1,8 +1,8 @@
 "use client";
 
-// 產品介紹頁（改寫自 hero-financial 元件）：保留版面與視覺（淡藍背景、模糊光帶、玻璃頁首、依序淡入），內容換成安心銀行防詐系統
+// 產品介紹頁（改寫自 hero-financial 元件）：保留版面與視覺（淡藍背景、模糊光帶、玻璃頁首、依序淡入），內容換成燈塔銀行防詐系統
 // 和原版不同：不載入外部背景圖（現場網路不穩也能顯示）、圖片換成我們自己的後台截圖、按鈕連到實際的 App 與後台
-import { BrainCircuit, ChevronRight, FileSearch, Gauge, ShieldCheck, UserCheck } from "lucide-react";
+import { BrainCircuit, ChevronRight, FileSearch, Gauge, Lighthouse, UserCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
@@ -25,9 +25,12 @@ function Logo({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       <span className="grid place-items-center w-8 h-8 rounded-lg bg-linear-to-br from-blue-500 to-blue-300 text-white shadow-sm">
-        <ShieldCheck size={18} />
+        <Lighthouse size={18} />
       </span>
-      <span className="text-xl font-bold tracking-tight text-slate-900">安心銀行</span>
+      <span className="flex flex-col leading-none">
+        <span className="text-xl font-bold tracking-tight text-slate-900">燈塔銀行</span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-600/80 mt-1">Lighthouse Bank</span>
+      </span>
     </div>
   );
 }
@@ -40,8 +43,8 @@ const FEATURES = [
   },
   {
     icon: BrainCircuit,
-    title: "AI 對話判讀",
-    text: "客戶分享 LINE 對話或截圖，AI 比對詐騙手法知識庫，逐字指出可疑語句，並確認對話中的帳號是不是這次的收款帳號。",
+    title: "防詐助理「小燈」",
+    text: "客戶分享 LINE 對話或截圖，AI 助理小燈比對詐騙手法知識庫，逐字指出可疑語句，並確認對話中的帳號是不是這次的收款帳號。",
   },
   {
     icon: UserCheck,
@@ -52,7 +55,7 @@ const FEATURES = [
 
 const STEPS = [
   { n: "01", title: "轉帳當下評分", text: "按下「下一步」就計算風險；中風險在驗證碼頁提醒客戶，高風險驗證後暫停。" },
-  { n: "02", title: "客戶分享對話", text: "「有人叫您轉這筆錢嗎？」客戶上傳對話，AI 在 10 秒內判讀手法並附上證據。" },
+  { n: "02", title: "客戶分享對話", text: "「有人叫您轉這筆錢嗎？」客戶上傳對話，小燈在 10 秒內判讀手法並附上證據。" },
   { n: "03", title: "專員確認處置", text: "確認詐騙的收款帳戶會列入警示名單，之後所有客戶都無法轉入。" },
 ];
 
@@ -60,7 +63,7 @@ const RESULTS = [
   { value: "100%", label: "詐騙對話達到應有的風險等級", note: "18 段詐騙對話" },
   { value: "0%", label: "正常對話被誤判為中／高風險", note: "12 段正常對話，含 7 段容易誤判" },
   { value: "0%", label: "歷史正常轉帳被誤擋", note: "4 位客戶 6 個月交易回測" },
-  { value: "≈7 秒", label: "AI 判讀一段對話", note: "AWS Bedrock・Claude Sonnet 5.5" },
+  { value: "≈7 秒", label: "小燈判讀一段對話", note: "AWS Bedrock・Claude Sonnet 5.5" },
 ];
 
 export const HeroFinancial = () => {
@@ -191,7 +194,7 @@ export const HeroFinancial = () => {
               src={EcommerceDash.src}
               width={EcommerceDash.width}
               height={EcommerceDash.height}
-              alt="安心銀行交易風控後台：審核佇列與風險分數"
+              alt="燈塔銀行交易風控後台：審核佇列與風險分數"
               className="w-full h-auto rounded-xl border border-white"
               priority
             />
@@ -254,7 +257,7 @@ export const HeroFinancial = () => {
         </div>
       </section>
 
-      <footer className="text-center text-xs text-neutral-400 pb-10">安心銀行為虛構銀行，所有人名、帳號與交易皆為模擬資料。</footer>
+      <footer className="text-center text-xs text-neutral-400 pb-10">燈塔銀行為虛構銀行，所有人名、帳號與交易皆為模擬資料。</footer>
     </div>
   );
 };

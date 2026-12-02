@@ -3,7 +3,7 @@
 import { AlertTriangle, CheckCircle2, FileText, ImagePlus, Phone, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { IconTile } from "@/components/bank-ui";
+import { AGENT_NAME, IconTile } from "@/components/bank-ui";
 import { RiskScoreCard } from "@/components/ui/risk-score-card";
 import { cn } from "@/lib/utils";
 import { analyzeChatAction, cancelHeldAction, type ShareResult } from "./actions";
@@ -77,7 +77,7 @@ export default function ShareChat({ transferId, transferHeld }: { transferId?: s
     return (
       <div className="space-y-4">
         {/* 給客戶看的儀表只顯示等級、不顯示分數 */}
-        <RiskScoreCard title="AI 詐騙風險判斷" score={GAUGE[result.level]} level={result.level} hideNumber caption="依對話內容判斷" />
+        <RiskScoreCard title={`${AGENT_NAME}的詐騙風險判斷`} score={GAUGE[result.level]} level={result.level} hideNumber caption="依對話內容判斷" />
         <section className={`rounded-3xl border p-5 ${L.box} ${L.text}`}>
           <div className="flex items-start gap-3">
             <IconTile icon={L.icon} tone={L.tone} size="sm" />
@@ -195,13 +195,13 @@ export default function ShareChat({ transferId, transferHeld }: { transferId?: s
 
       <label className="flex gap-2.5 text-sm text-neutral-700 items-start px-1 leading-relaxed">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 w-4 h-4 accent-blue-600" />
-        <span>我同意將這段對話提供給安心銀行，用於本次防詐判斷，並由審核專員查看。</span>
+        <span>我同意將這段對話提供給燈塔銀行，用於本次防詐判斷，並由審核專員查看。</span>
       </label>
 
       {error && <p className="text-[15px] font-medium text-red-700 bg-red-50 border border-red-100 rounded-2xl p-4">{error}</p>}
 
       <button disabled={!ready || pending} onClick={submit} className="w-full btn-primary rounded-xl py-3.5 text-base disabled:opacity-40">
-        {pending ? "AI 分析中，約需 10 秒…" : "開始檢查"}
+        {pending ? `${AGENT_NAME}正在看對話，約需 10 秒…` : "開始檢查"}
       </button>
     </div>
   );

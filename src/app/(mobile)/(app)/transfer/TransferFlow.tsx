@@ -1,9 +1,9 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, MessageSquareText, PauseCircle, Plus, ShieldAlert, Undo2, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, PauseCircle, Plus, ShieldAlert, Undo2, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { IconTile, PageTitle, Tag } from "@/components/bank-ui";
+import { AGENT_NAME, AgentAvatar, IconTile, PageTitle, Tag } from "@/components/bank-ui";
 import { OWN_BANK, bankName, ntd } from "@/lib/banks";
 import { cn } from "@/lib/utils";
 import { cancelTransferAction, confirmTransferAction, startTransferAction, type RiskNotice, type TransferView } from "./actions";
@@ -143,10 +143,10 @@ export default function TransferFlow({
         {t.status === "held" && (
           <Link href={`/share?transfer=${t.id}`} className="block card p-5 ring-2 ring-blue-200">
             <div className="flex items-start gap-3">
-              <IconTile icon={MessageSquareText} size="sm" />
+              <AgentAvatar />
               <div>
                 <div className="text-[15px] font-semibold text-neutral-900">有人叫您轉這筆錢嗎？</div>
-                <p className="text-sm text-neutral-600 mt-1 leading-relaxed">把對話分享給我們，AI 會立刻幫您檢查是不是詐騙，也能加快審核。</p>
+                <p className="text-sm text-neutral-600 mt-1 leading-relaxed">把對話分享給防詐助理{AGENT_NAME}，10 秒內幫您檢查是不是詐騙，也能加快審核。</p>
                 <div className="text-sm font-semibold text-blue-600 mt-2">分享對話 ›</div>
               </div>
             </div>
@@ -186,6 +186,10 @@ export default function TransferFlow({
             <div className="flex items-start gap-3">
               <IconTile icon={high ? ShieldAlert : AlertTriangle} tone={high ? "red" : "amber"} size="sm" />
               <div className="min-w-0">
+                <div className="flex items-center gap-1.5 mb-1.5 text-[13px] font-semibold opacity-80">
+                  <AgentAvatar size="sm" className="w-5! h-5! ring-1 [&>svg]:w-3 [&>svg]:h-3 [&>span]:hidden" />
+                  {AGENT_NAME}提醒您
+                </div>
                 <p className="text-[15px] font-semibold">{high ? "這筆轉帳需要專員確認" : "轉帳前請再確認一下"}</p>
                 {high && <p className="text-sm font-semibold mt-1">送出後，這筆轉帳將暫停並由專員與您確認，款項不會立即扣除。</p>}
                 <p className="text-sm mt-2">這筆轉帳和您平常的習慣不太一樣：</p>
@@ -239,7 +243,7 @@ export default function TransferFlow({
   // ─────────── 填寫表單 ───────────
   return (
     <div className="px-4 pt-6 pb-6 space-y-4">
-      <PageTitle title="轉帳" subtitle="每一筆轉帳都會經過 AI 防詐檢查。" />
+      <PageTitle title="轉帳" subtitle={`每一筆轉帳，防詐助理${AGENT_NAME}都會先幫您看一眼。`} />
       <Steps current={1} />
 
       <section className="card p-5">

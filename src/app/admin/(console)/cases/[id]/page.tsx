@@ -86,7 +86,7 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
               )}
             </RiskScoreCard>
             <RiskScoreCard
-              title="對話風險（AI）"
+              title="對話風險（小燈 AI）"
               score={latestChat?.riskScore ?? null}
               level={latestChat?.riskLevel ?? null}
               caption={latestChat ? undefined : "客戶尚未分享對話"}

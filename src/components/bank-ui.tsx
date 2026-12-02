@@ -1,6 +1,6 @@
 // 行動銀行共用的視覺元件（風格與產品介紹頁一致：淡藍、白色毛玻璃卡片、藍色漸層圖示、粗字標題）
 import type { LucideIcon } from "lucide-react";
-import { ShieldCheck } from "lucide-react";
+import { Lighthouse } from "lucide-react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 
@@ -8,13 +8,53 @@ export function Logo({ size = "md", className }: { size?: "sm" | "md" | "lg"; cl
   const box = { sm: "w-7 h-7", md: "w-8 h-8", lg: "w-11 h-11" }[size];
   const icon = { sm: 15, md: 17, lg: 24 }[size];
   const text = { sm: "text-base", md: "text-lg", lg: "text-2xl" }[size];
+  const sub = { sm: "text-[8.5px]", md: "text-[9.5px]", lg: "text-[11px]" }[size];
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <span className={cn("grid place-items-center rounded-xl bg-linear-to-br from-blue-500 to-blue-300 text-white shadow-sm shadow-blue-500/30", box)}>
-        <ShieldCheck size={icon} strokeWidth={2.2} />
+        <Lighthouse size={icon} strokeWidth={2.2} />
       </span>
-      <span className={cn("font-bold tracking-tight text-neutral-900", text)}>安心銀行</span>
+      <span className="flex flex-col leading-none">
+        <span className={cn("font-bold tracking-tight text-neutral-900", text)}>燈塔銀行</span>
+        <span className={cn("font-semibold uppercase tracking-[0.14em] text-blue-600/80 mt-1", sub)}>Lighthouse Bank</span>
+      </span>
     </span>
+  );
+}
+
+/** 防詐 AI 助理的名字與頭像：取自「燈塔銀行」——幫客戶在轉帳前照亮風險 */
+export const AGENT_NAME = "小燈";
+
+export function AgentAvatar({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
+  const box = { sm: "w-7 h-7", md: "w-10 h-10", lg: "w-14 h-14" }[size];
+  const icon = { sm: 15, md: 20, lg: 28 }[size];
+  return (
+    <span
+      className={cn(
+        "relative grid place-items-center shrink-0 rounded-full bg-linear-to-br from-blue-600 to-sky-400 text-white ring-2 ring-white shadow-md shadow-blue-500/30",
+        box,
+        className,
+      )}
+    >
+      <Lighthouse size={icon} strokeWidth={2.2} />
+      {/* 亮燈的小光點 */}
+      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-white" />
+    </span>
+  );
+}
+
+/** 小燈的發言：頭像＋名字＋一段話 */
+export function AgentSays({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("flex items-start gap-3", className)}>
+      <AgentAvatar />
+      <div className="min-w-0">
+        <div className="text-[13px] font-semibold text-blue-700">
+          {AGENT_NAME}<span className="text-neutral-500 font-medium"> · 防詐 AI 助理</span>
+        </div>
+        <div className="mt-1 rounded-2xl rounded-tl-md bg-white border border-blue-100 shadow-sm px-4 py-3 text-[15px] text-neutral-800 leading-relaxed">{children}</div>
+      </div>
+    </div>
   );
 }
 

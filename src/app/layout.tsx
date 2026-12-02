@@ -9,7 +9,7 @@ const cjk = Noto_Sans_TC({ variable: "--font-cjk", weight: "variable", display: 
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "安心銀行（模擬）",
+  title: "燈塔銀行（模擬）",
   description: "黑客松用的模擬轉帳平台",
 };
 

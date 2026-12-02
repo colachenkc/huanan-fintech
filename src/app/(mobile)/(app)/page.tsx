@@ -31,7 +31,7 @@ export default async function Home() {
   return (
     <div className="px-4 pt-6 pb-6 space-y-5">
       <PageTitle
-        eyebrow={<PillBadge tag="AI 防詐">每筆轉帳即時守護中</PillBadge>}
+        eyebrow={<PillBadge tag="小燈守護中">每筆轉帳都幫您照看</PillBadge>}
         title={
           <>
             {greeting()}，<br />

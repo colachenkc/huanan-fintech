@@ -89,7 +89,7 @@ export async function startTransferAction(draft: TransferDraft): Promise<ActionR
     ok: true,
     transfer: view(res),
     notice: riskNotice(res.transfer.guard_results),
-    simulatedSms: `【安心銀行】您的交易驗證碼為 ${res.transfer.otp_code}，轉帳 NT$${res.transfer.amount.toLocaleString()}，5 分鐘內有效。請勿將驗證碼告訴任何人。`,
+    simulatedSms: `【燈塔銀行】您的交易驗證碼為 ${res.transfer.otp_code}，轉帳 NT$${res.transfer.amount.toLocaleString()}，5 分鐘內有效。請勿將驗證碼告訴任何人。`,
   };
 }
 
