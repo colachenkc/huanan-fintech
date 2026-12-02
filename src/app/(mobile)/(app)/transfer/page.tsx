@@ -1,7 +1,7 @@
 import { BANKS } from "@/lib/banks";
 import { requireUser } from "@/server/auth";
 import { getAccounts, getPayees } from "@/server/queries";
-import { LIMITS } from "@/server/transfer/guards";
+import { limitsFor } from "@/server/transfer/guards";
 import TransferFlow from "./TransferFlow";
 
 export default async function TransferPage(props: PageProps<"/transfer">) {
@@ -19,7 +19,7 @@ export default async function TransferPage(props: PageProps<"/transfer">) {
         designated: Boolean(p.designated),
       }))}
       banks={BANKS}
-      limits={LIMITS}
+      limits={limitsFor(user)}
       initialPayeeId={typeof payee === "string" ? payee : undefined}
     />
   );

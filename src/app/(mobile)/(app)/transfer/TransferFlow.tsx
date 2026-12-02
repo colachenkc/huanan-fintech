@@ -130,7 +130,7 @@ export default function TransferFlow({
       cancelled: { icon: Undo2, tone: "neutral" as const, title: "交易已取消", color: "text-neutral-700" },
     }[t.status as "completed" | "held" | "rejected" | "cancelled"] ?? { icon: CheckCircle2, tone: "neutral" as const, title: t.status, color: "" };
     return (
-      <div className="px-4 pt-6 pb-6 space-y-4">
+      <div key="result" className="page-enter px-4 pt-6 pb-6 space-y-4">
         <Steps current={3} />
         <section className="card p-6 text-center">
           <div className="flex justify-center">
@@ -170,7 +170,7 @@ export default function TransferFlow({
     const t = step.transfer;
     const high = step.notice?.level === "high";
     return (
-      <div className="px-4 pt-6 pb-6 space-y-4">
+      <div key="confirm" className="page-enter px-4 pt-6 pb-6 space-y-4">
         <Steps current={2} />
         {/* 模擬手機簡訊通知 */}
         <div className="ink-button rounded-2xl p-4 text-sm leading-relaxed">
@@ -242,7 +242,7 @@ export default function TransferFlow({
 
   // ─────────── 填寫表單 ───────────
   return (
-    <div className="px-4 pt-6 pb-6 space-y-4">
+    <div key="form" className="page-enter px-4 pt-6 pb-6 space-y-4">
       <PageTitle title="轉帳" subtitle={`每一筆轉帳，防詐助理${AGENT_NAME}都會先幫您看一眼。`} />
       <Steps current={1} />
 

@@ -10,6 +10,20 @@ export const LIMITS = {
   designated: { single: 2_000_000, daily: 3_000_000 },
 };
 
+export type Limits = typeof LIMITS;
+
+/**
+ * 個別客戶調高的非約定限額（模擬客戶已申請提高網銀額度）。
+ * mei（68 歲）調高後，大額的詐騙轉帳不會先被限額擋掉，能展示金流評分與 AI 判讀如何攔下。
+ */
+const LIMIT_OVERRIDES: Record<string, Partial<Limits>> = {
+  mei: { nonDesignated: { single: 500_000, daily: 1_000_000, monthly: 2_000_000 } },
+};
+
+export function limitsFor(user: { username: string }): Limits {
+  return { ...LIMITS, ...LIMIT_OVERRIDES[user.username] };
+}
+
 const allow = (guard: string): GuardResult => ({ guard, decision: "allow" });
 
 export const validationGuard: TransferGuard = {
@@ -45,7 +59,8 @@ export const balanceGuard: TransferGuard = {
 
 export const limitGuard: TransferGuard = {
   name: "limit",
-  check({ draft, designated, usage }) {
+  check({ user, draft, designated, usage }) {
+    const LIMITS = limitsFor(user);
     const b = (reason: string, detail: Record<string, unknown>): GuardResult => ({ guard: "limit", decision: "block", reason, detail });
     if (designated) {
       const L = LIMITS.designated;

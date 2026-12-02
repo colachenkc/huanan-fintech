@@ -75,7 +75,7 @@ export default function ShareChat({ transferId, transferHeld }: { transferId?: s
   if (result) {
     const L = LEVEL[result.level];
     return (
-      <div className="space-y-4">
+      <div key="result" className="page-enter space-y-4">
         {/* 給客戶看的儀表只顯示等級、不顯示分數 */}
         <RiskScoreCard title={`${AGENT_NAME}的詐騙風險判斷`} score={GAUGE[result.level]} level={result.level} hideNumber caption="依對話內容判斷" />
         <section className={`rounded-3xl border p-5 ${L.box} ${L.text}`}>

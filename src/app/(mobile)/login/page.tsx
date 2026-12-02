@@ -27,7 +27,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
           <br />
           我們先幫您看一眼。
         </h1>
-        <p className="text-[15px] text-neutral-500 mt-2 leading-relaxed">每一筆轉帳都會比對您的使用習慣，可疑時即時提醒。</p>
+        <p className="text-[15px] text-neutral-500 mt-2">可疑轉帳，小燈即時提醒。</p>
       </div>
 
       <LoginForm users={DEMO_USERS} password={DEMO_PASSWORD} />
