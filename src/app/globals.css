@@ -201,3 +201,13 @@ h1, h2, h3 {
     animation: none;
   }
 }
+
+/* 產品介紹頁：點上方導覽（功能、小燈技術…）時平滑捲動 */
+html:has(.intro-page) {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.intro-page) {
+    scroll-behavior: auto;
+  }
+}

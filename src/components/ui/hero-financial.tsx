@@ -2,7 +2,22 @@
 
 // 產品介紹頁（改寫自 hero-financial 元件）：保留版面與視覺（淡藍背景、模糊光帶、玻璃頁首、依序淡入），內容換成燈塔銀行防詐系統
 // 和原版不同：不載入外部背景圖（現場網路不穩也能顯示）、圖片換成我們自己的後台截圖、按鈕連到實際的 App 與後台
-import { BrainCircuit, ChevronRight, FileSearch, Gauge, Lighthouse, UserCheck } from "lucide-react";
+import {
+  ArrowRight,
+  BrainCircuit,
+  ChevronRight,
+  FileSearch,
+  Gauge,
+  Landmark,
+  Lighthouse,
+  LibraryBig,
+  Link2,
+  Quote,
+  ScanText,
+  ShieldCheck,
+  UserCheck,
+} from "lucide-react";
+import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
@@ -14,6 +29,7 @@ import { LightStreaks } from "@/components/ui/light-streaks";
 
 const NAV = [
   { href: "#features", label: "功能" },
+  { href: "#agent", label: "小燈技術" },
   { href: "#how", label: "運作方式" },
   { href: "#results", label: "測試成效" },
 ];
@@ -35,6 +51,21 @@ function Logo({ className = "" }: { className?: string }) {
   );
 }
 
+/** 捲動到畫面中時由下往上淡入（產品介紹頁各區塊與錨點導覽用） */
+function Reveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 28, filter: "blur(6px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 const FEATURES = [
   {
     icon: Gauge,
@@ -50,6 +81,47 @@ const FEATURES = [
     icon: UserCheck,
     title: "專員審核後台",
     text: "高風險交易暫停不扣款，案件頁整理好分數明細、對話證據與客戶背景，專員一鍵放行、拒絕或確認詐騙。",
+  },
+];
+
+/** 小燈判讀一段對話的流程（對應 src/server/fraud/analyze.ts） */
+const PIPELINE = [
+  { icon: ScanText, title: "讀取對話", text: "貼上文字、LINE 記錄檔，截圖先由模型辨識成文字" },
+  { icon: LibraryBig, title: "檢索手法卡", text: "從知識庫找出最像的 5 張詐騙卡＋2 張正常情境卡" },
+  { icon: BrainCircuit, title: "Claude 判讀", text: "比對手法卡，以固定格式輸出等級、手法與證據" },
+  { icon: ShieldCheck, title: "逐項驗證", text: "證據要在原文找得到，帳號要和這筆轉帳比對" },
+];
+
+const AGENT_TRAITS = [
+  {
+    icon: LibraryBig,
+    title: "知識庫檢索（RAG）",
+    text: "25 張手法卡涵蓋假投資、假檢警、解除分期等 13 類詐騙，另有 6 張「家人借錢、分帳、房租」等正常情境卡。判讀時同時參考兩種，正常對話不會被當成詐騙。",
+  },
+  {
+    icon: Quote,
+    title: "證據逐字驗證",
+    text: "小燈列出的每一句可疑語句，系統都會回到原文逐字比對，找不到就刪掉。專員看到的證據一定真的出現在對話裡，不會憑空捏造。",
+  },
+  {
+    icon: Link2,
+    title: "帳號交叉比對",
+    text: "從對話中抽出對方要求轉入的帳號，和這筆轉帳的收款帳號比對。對得上，代表「叫你轉錢的人」就是這個收款人，證據直接連到交易。",
+  },
+  {
+    icon: Gauge,
+    title: "回饋金流評分",
+    text: "對話判定高風險、且提到這個收款帳戶，金流風險分數再加 40 分。小燈和金流評分互相補強，不靠單一訊號下判斷。",
+  },
+  {
+    icon: ScanText,
+    title: "截圖也能判讀",
+    text: "長輩常用截圖分享。圖片先由模型轉成文字，再走同一套檢索與驗證流程，結果格式完全一樣。",
+  },
+  {
+    icon: Landmark,
+    title: "可稽核、不中斷",
+    text: "每次判讀都保存原文、參考了哪些手法卡與模型輸出，事後可以追查。模型連不上時自動改用規則判斷，服務不中斷。",
   },
 ];
 
@@ -71,7 +143,7 @@ export const HeroFinancial = () => {
   const isMobile = useMediaQuery("(max-width: 768px)");
 
   return (
-    <div className="bg-[#f7f9fc] text-[#1e293b]">
+    <div className="intro-page bg-[#f7f9fc] text-[#1e293b]">
       <section ref={timelineRef} className="min-h-screen relative overflow-hidden flex flex-col items-center pb-16">
         <div className="absolute inset-0 z-0 bg-[radial-gradient(70%_50%_at_50%_0%,#dbeafe_0%,transparent_70%),radial-gradient(40%_40%_at_90%_30%,#e0e7ff_0%,transparent_70%)]" />
         <LightStreaks className="absolute top-0 left-0 z-1 pointer-events-none" />
@@ -203,61 +275,119 @@ export const HeroFinancial = () => {
       </section>
 
       {/* 功能 */}
-      <section id="features" className="max-w-6xl mx-auto px-4 py-20">
-        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center">三道防線，各自說得出理由</h2>
+      <section id="features" className="scroll-mt-6 max-w-6xl mx-auto px-4 py-20">
+        <Reveal>
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center">三道防線，各自說得出理由</h2>
+        </Reveal>
         <div className="grid md:grid-cols-3 gap-5 mt-12">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="rounded-2xl bg-white/80 border border-white shadow-sm p-6">
+          {FEATURES.map((f, i) => (
+            <Reveal key={f.title} delay={i * 0.1} className="rounded-2xl bg-white/80 border border-white shadow-sm p-6">
               <span className="grid place-items-center w-11 h-11 rounded-xl bg-linear-to-br from-blue-500 to-blue-300 text-white">
                 <f.icon size={22} />
               </span>
               <h3 className="text-lg font-semibold mt-4">{f.title}</h3>
               <p className="text-neutral-500 mt-2 leading-relaxed">{f.text}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      {/* 運作方式 */}
-      <section id="how" className="bg-white/60 border-y border-white">
+      {/* 小燈的判斷技術 */}
+      <section id="agent" className="scroll-mt-6 bg-white/60 border-y border-white">
         <div className="max-w-6xl mx-auto px-4 py-20">
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center">一筆可疑轉帳會發生什麼事</h2>
+          <Reveal className="text-center">
+            <span className="inline-flex items-center gap-2 bg-white pl-1 pr-3 py-1 rounded-full shadow-lg shadow-blue-500/15 border-2 border-white text-sm font-medium">
+              <span className="grid place-items-center w-6 h-6 rounded-full bg-linear-to-br from-blue-600 to-sky-400 text-white">
+                <Lighthouse size={14} />
+              </span>
+              防詐 AI 助理・小燈
+            </span>
+            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mt-5">小燈怎麼判斷一段對話</h2>
+            <p className="text-neutral-500 mt-3 max-w-2xl mx-auto leading-relaxed">
+              不是把對話丟給模型就相信它的答案。小燈先查知識庫、再讓 Claude 判讀，最後由程式逐項驗證，每個結論都附得出證據。
+            </p>
+          </Reveal>
+
+          {/* 判讀流程 */}
+          <div className="grid md:grid-cols-4 gap-4 mt-12">
+            {PIPELINE.map((p, i) => (
+              <Reveal key={p.title} delay={i * 0.12} className="relative rounded-2xl bg-white border border-blue-100 shadow-sm p-5">
+                <div className="flex items-center gap-3">
+                  <span className="grid place-items-center w-10 h-10 rounded-xl bg-blue-50 text-blue-600">
+                    <p.icon size={20} />
+                  </span>
+                  <span className="text-xs font-bold text-blue-500 tracking-widest">STEP {i + 1}</span>
+                </div>
+                <h3 className="text-lg font-semibold mt-3">{p.title}</h3>
+                <p className="text-sm text-neutral-500 mt-1.5 leading-relaxed">{p.text}</p>
+                {i < PIPELINE.length - 1 && (
+                  <ArrowRight className="hidden md:block absolute -right-[18px] top-1/2 -translate-y-1/2 z-10 text-blue-300" size={20} />
+                )}
+              </Reveal>
+            ))}
+          </div>
+
+          {/* 技術特點 */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
+            {AGENT_TRAITS.map((t, i) => (
+              <Reveal key={t.title} delay={(i % 3) * 0.1} className="rounded-2xl bg-white/80 border border-white shadow-sm p-6">
+                <span className="grid place-items-center w-11 h-11 rounded-xl bg-linear-to-br from-blue-500 to-blue-300 text-white">
+                  <t.icon size={22} />
+                </span>
+                <h3 className="text-lg font-semibold mt-4">{t.title}</h3>
+                <p className="text-neutral-500 mt-2 leading-relaxed">{t.text}</p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 運作方式 */}
+      <section id="how" className="scroll-mt-6">
+        <div className="max-w-6xl mx-auto px-4 py-20">
+          <Reveal>
+            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center">一筆可疑轉帳會發生什麼事</h2>
+          </Reveal>
           <div className="grid md:grid-cols-3 gap-8 mt-12">
-            {STEPS.map((s) => (
-              <div key={s.n}>
+            {STEPS.map((s, i) => (
+              <Reveal key={s.n} delay={i * 0.12}>
                 <div className="text-sm font-bold text-blue-500 tracking-widest">{s.n}</div>
                 <h3 className="text-xl font-semibold mt-2">{s.title}</h3>
                 <p className="text-neutral-500 mt-2 leading-relaxed">{s.text}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* 測試成效 */}
-      <section id="results" className="max-w-6xl mx-auto px-4 py-20">
-        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center">測試成效</h2>
-        <p className="text-center text-neutral-500 mt-3">團隊自建的標註測試集與模擬交易資料，規模仍小，僅供參考。</p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-12">
-          {RESULTS.map((r) => (
-            <div key={r.label} className="rounded-2xl bg-white/80 border border-white shadow-sm p-6">
-              <div className="text-4xl font-semibold tracking-tight bg-linear-to-br from-blue-600 to-blue-400 bg-clip-text text-transparent">{r.value}</div>
-              <div className="font-medium mt-2">{r.label}</div>
-              <div className="text-xs text-neutral-500 mt-1">{r.note}</div>
-            </div>
-          ))}
-        </div>
-        <div className="flex justify-center gap-4 mt-14">
-          <Link href="/login" className={INK_BUTTON}>
-            開始 Demo <ChevronRight size={20} />
-          </Link>
-          <Link href="/admin" className="flex items-center gap-1 px-4 rounded-xl border border-neutral-300 bg-white/80 text-sm font-bold hover:bg-white">
-            <FileSearch size={16} /> 審核後台
-          </Link>
+      <section id="results" className="scroll-mt-6 bg-white/60 border-y border-white">
+        <div className="max-w-6xl mx-auto px-4 py-20">
+          <Reveal>
+            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center">測試成效</h2>
+            <p className="text-center text-neutral-500 mt-3">團隊自建的標註測試集與模擬交易資料，規模仍小，僅供參考。</p>
+          </Reveal>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-12">
+            {RESULTS.map((r, i) => (
+              <Reveal key={r.label} delay={i * 0.1} className="rounded-2xl bg-white/80 border border-white shadow-sm p-6">
+                <div className="text-4xl font-semibold tracking-tight bg-linear-to-br from-blue-600 to-blue-400 bg-clip-text text-transparent">{r.value}</div>
+                <div className="font-medium mt-2">{r.label}</div>
+                <div className="text-xs text-neutral-500 mt-1">{r.note}</div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal className="flex justify-center gap-4 mt-14">
+            <Link href="/login" className={INK_BUTTON}>
+              開始 Demo <ChevronRight size={20} />
+            </Link>
+            <Link href="/admin" className="flex items-center gap-1 px-4 rounded-xl border border-neutral-300 bg-white/80 text-sm font-bold hover:bg-white">
+              <FileSearch size={16} /> 審核後台
+            </Link>
+          </Reveal>
         </div>
       </section>
 
-      <footer className="text-center text-xs text-neutral-400 pb-10">燈塔銀行為虛構銀行，所有人名、帳號與交易皆為模擬資料。</footer>
+      <footer className="text-center text-xs text-neutral-400 py-10">燈塔銀行為虛構銀行，所有人名、帳號與交易皆為模擬資料。</footer>
     </div>
   );
 };
