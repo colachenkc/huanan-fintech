@@ -58,7 +58,7 @@ export default async function AdminHome(props: PageProps<"/admin">) {
           { label: "今日拒絕／阻擋", v: stats.todayBlocked, accent: "text-red-600" },
           { label: "累計確認詐騙", v: stats.fraudConfirmed, accent: "text-red-700" },
         ].map((k) => (
-          <div key={k.label} className="bg-white rounded-xl border border-slate-200 p-4">
+          <div key={k.label} className="glass rounded-xl p-4">
             <div className="text-xs text-slate-500">{k.label}</div>
             <div className={`text-2xl font-semibold tabular-nums mt-1 ${k.accent}`}>{k.v.n} <span className="text-sm font-normal text-slate-500">筆</span></div>
             <div className="text-xs text-slate-500 tabular-nums mt-0.5">{ntd(k.v.amt)}</div>

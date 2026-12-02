@@ -13,7 +13,7 @@ const TABS = [
 export default function TabBar() {
   const path = usePathname();
   return (
-    <nav className="shrink-0 bg-white border-t border-slate-200 grid grid-cols-4 pb-2">
+    <nav className="shrink-0 glass-strong grid grid-cols-4 pb-2">
       {TABS.map((t) => {
         const active = t.href === "/" ? path === "/" : path.startsWith(t.href);
         return (

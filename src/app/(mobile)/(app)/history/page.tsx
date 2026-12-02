@@ -34,12 +34,12 @@ export default async function HistoryPage(props: PageProps<"/history">) {
             <Link href="/history?dir=credit" className={chip(dir === "credit")}>存入</Link>
             <Link href="/history?dir=debit" className={chip(dir === "debit")}>支出</Link>
           </div>
-          <section className="bg-white rounded-2xl shadow-sm px-4">
+          <section className="glass rounded-2xl px-4">
             <TxnList txns={getTransactions(user.id, { direction: dir })} />
           </section>
         </>
       ) : (
-        <section className="bg-white rounded-2xl shadow-sm px-4 divide-y divide-slate-100">
+        <section className="glass rounded-2xl px-4 divide-y divide-slate-100">
           {(() => {
             const transfers = getRecentTransfers(user.id, 50);
             if (!transfers.length) return <p className="text-sm text-slate-400 text-center py-6">尚無透過本 App 發起的轉帳</p>;

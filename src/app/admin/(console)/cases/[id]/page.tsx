@@ -5,6 +5,7 @@ import { bankName, ntd } from "@/lib/banks";
 import { getCase } from "@/server/admin";
 import { RISK_CONFIG } from "@/server/fraud/txn-risk";
 import { requireStaff } from "@/server/staff-auth";
+import { RiskScoreCard } from "@/components/ui/risk-score-card";
 import ChatAnalysisView from "./ChatAnalysisView";
 import ReviewForm from "./ReviewForm";
 
@@ -14,14 +15,12 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
   const data = getCase(id);
   if (!data) notFound();
   const { c, customer, account, recent, payeeHistory, stats, designatedPayee, watch, otherSenders, review, guards, chats } = data;
-  const ratio = stats.maxDebit ? c.amount / stats.maxDebit : null;
 
   // 給審核人員的重點訊號（由資料自動整理）
   const signals: { level: "high" | "mid" | "info"; text: string }[] = [];
   if (watch) signals.push({ level: "high", text: `收款帳戶已列為警示帳戶：${watch.reason}` });
   if (payeeHistory.n === 0) signals.push({ level: "mid", text: "客戶首次轉帳給此帳戶" });
   else signals.push({ level: "info", text: `客戶過去曾轉帳給此帳戶 ${payeeHistory.n} 次，共 ${ntd(payeeHistory.total)}` });
-  if (ratio && ratio >= 3) signals.push({ level: "high", text: `金額為客戶歷史最大單筆轉帳（${ntd(stats.maxDebit)}）的 ${ratio.toFixed(1)} 倍` });
   if (c.amount > account.balance * 0.3) signals.push({ level: "mid", text: `佔帳戶餘額 ${Math.round((c.amount / account.balance) * 100)}%` });
   if (customer.age >= 65) signals.push({ level: "mid", text: `高齡客戶（${customer.age} 歲），屬詐騙高風險族群` });
   if (otherSenders > 0) signals.push({ level: "high", text: `另有 ${otherSenders} 位本行客戶也轉帳到此帳戶（可能為人頭帳戶）` });
@@ -30,8 +29,7 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
   const risk = guards.findLast((g) => g.guard === "risk")?.detail as
     | { score: number; level: "low" | "medium" | "high"; factors: { label: string; points: number }[] }
     | undefined;
-  const levelCls = { high: "bg-red-600", medium: "bg-amber-500", low: "bg-emerald-500" };
-  const levelLabel = { high: "高風險", medium: "中風險", low: "低風險" };
+  const latestChat = chats[0]?.result ?? null;
   const sigCls = { high: "bg-red-50 text-red-800 border-red-200", mid: "bg-amber-50 text-amber-900 border-amber-200", info: "bg-slate-50 text-slate-700 border-slate-200" };
 
   return (
@@ -59,33 +57,60 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
             </div>
           </Panel>
 
-          {risk && (
-            <Panel title="金流風險評分">
-              <div className="flex items-center gap-3">
-                <span className="text-3xl font-bold tabular-nums">{risk.score}</span>
-                <span className={`text-xs text-white rounded px-2 py-0.5 ${levelCls[risk.level]}`}>{levelLabel[risk.level]}</span>
-                <div className="flex-1 h-2 rounded bg-slate-100 overflow-hidden">
-                  <div className={`h-full ${levelCls[risk.level]}`} style={{ width: `${risk.score}%` }} />
+          <div className="grid sm:grid-cols-2 gap-4 items-start">
+            <RiskScoreCard
+              title="金流風險"
+              score={risk?.score ?? null}
+              level={risk?.level ?? null}
+              caption={risk ? undefined : "這筆交易沒有評分紀錄"}
+            >
+              {risk && (
+                <>
+                  <table className="w-full text-sm">
+                    <tbody>
+                      {risk.factors.map((f, i) => (
+                        <tr key={i} className="border-t border-slate-200/70">
+                          <td className={`py-1.5 w-12 tabular-nums font-medium ${f.points > 0 ? "text-red-700" : "text-emerald-700"}`}>
+                            {f.points > 0 ? "+" : ""}
+                            {f.points}
+                          </td>
+                          <td className="py-1.5">{f.label}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="text-[11px] text-slate-500 mt-2">
+                    中風險 ≥ {RISK_CONFIG.thresholds.medium}（提醒、列入觀察）・高風險 ≥ {RISK_CONFIG.thresholds.high}（暫停審核）
+                  </p>
+                </>
+              )}
+            </RiskScoreCard>
+            <RiskScoreCard
+              title="對話風險（AI）"
+              score={latestChat?.riskScore ?? null}
+              level={latestChat?.riskLevel ?? null}
+              caption={latestChat ? undefined : "客戶尚未分享對話"}
+              delay={200}
+            >
+              {latestChat && (
+                <div className="text-sm space-y-1.5">
+                  {latestChat.scamType !== "無" && (
+                    <div>
+                      手法：<b>{latestChat.scamType}</b>
+                    </div>
+                  )}
+                  <div className={latestChat.accountCheck === "match" ? "text-red-700 font-medium" : "text-slate-600"}>
+                    {latestChat.accountCheck === "match"
+                      ? "對話中要求轉入的帳號 = 本筆收款帳號"
+                      : latestChat.accountCheck === "mismatch"
+                        ? "對話中的帳號與本筆收款帳號不同"
+                        : "對話中沒有出現帳號"}
+                  </div>
+                  <p className="text-slate-600">{latestChat.summary}</p>
                 </div>
-              </div>
-              <table className="w-full text-sm mt-3">
-                <tbody>
-                  {risk.factors.map((f, i) => (
-                    <tr key={i} className="border-t border-slate-100">
-                      <td className={`py-1.5 w-14 tabular-nums font-medium ${f.points > 0 ? "text-red-700" : "text-emerald-700"}`}>
-                        {f.points > 0 ? "+" : ""}
-                        {f.points}
-                      </td>
-                      <td className="py-1.5">{f.label}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="text-xs text-slate-500 mt-2">
-                中風險 ≥ {RISK_CONFIG.thresholds.medium} 分（提醒客戶、列入觀察），高風險 ≥ {RISK_CONFIG.thresholds.high} 分（暫停交人工審核）
-              </p>
-            </Panel>
-          )}
+              )}
+            </RiskScoreCard>
+          </div>
 
           <Panel title={`客戶分享的對話（${chats.length}）`}>
             {chats.length === 0 ? (
@@ -121,11 +146,16 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
               <tbody className="divide-y divide-slate-100">
                 {guards.map((g, i) => (
                   <tr key={i}>
-                    <td className="py-2">{GUARD_LABEL[g.guard] ?? g.guard}</td>
-                    <td><DecisionBadge d={g.decision} /></td>
-                    <td className="text-slate-600 text-xs">
-                      {g.reason ?? ""}
-                      {g.detail && <div className="font-mono text-[11px] text-slate-400 mt-0.5 break-all">{JSON.stringify(g.detail)}</div>}
+                    <td className="py-2 pr-3 whitespace-nowrap align-top">{GUARD_LABEL[g.guard] ?? g.guard}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap align-top">
+                      <DecisionBadge d={g.decision} />
+                    </td>
+                    <td className="py-2 text-slate-600 text-xs align-top">
+                      {guardSummary(g) && <div className="text-slate-700">{guardSummary(g)}</div>}
+                      {g.reason && <div>{g.reason}</div>}
+                      {g.detail && g.guard !== "risk" && g.guard !== "chat" && (
+                        <div className="font-mono text-[11px] text-slate-400 mt-0.5 break-all">{JSON.stringify(g.detail)}</div>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -193,6 +223,16 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
       </div>
     </div>
   );
+}
+
+/** 金流評分與對話分析的檢查紀錄改用一句話摘要，不顯示原始 JSON */
+function guardSummary(g: { guard: string; detail?: Record<string, unknown> }) {
+  const d = g.detail as Record<string, unknown> | undefined;
+  if (!d) return "";
+  const lv = { high: "高風險", medium: "中風險", low: "低風險" } as Record<string, string>;
+  if (g.guard === "risk") return `${d.stage === "preview" ? "按「下一步」時" : "OTP 驗證後"}：${d.score} 分・${lv[String(d.level)] ?? d.level}`;
+  if (g.guard === "chat") return `${lv[String(d.level)] ?? d.level}${d.scamType && d.scamType !== "無" ? `・${d.scamType}` : ""}`;
+  return "";
 }
 
 function Field({ k, v }: { k: string; v: React.ReactNode }) {

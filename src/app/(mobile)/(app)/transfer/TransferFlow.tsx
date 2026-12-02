@@ -95,14 +95,14 @@ export default function TransferFlow({
     }[t.status as "completed" | "held" | "rejected" | "cancelled"] ?? { icon: "ℹ️", title: t.status, color: "" };
     return (
       <div className="p-4 space-y-4">
-        <div className="bg-white rounded-2xl shadow-sm p-6 text-center">
+        <div className="glass rounded-2xl p-6 text-center">
           <div className="text-4xl">{meta.icon}</div>
           <h2 className={`text-lg font-semibold mt-2 ${meta.color}`}>{meta.title}</h2>
           <div className="text-3xl font-semibold tabular-nums mt-3">{ntd(t.amount)}</div>
-          {t.statusReason && <p className="text-sm text-slate-600 mt-3 bg-slate-50 rounded-lg p-3">{t.statusReason}</p>}
+          {t.statusReason && <p className="text-sm text-slate-600 mt-3 bg-white/50 rounded-lg p-3">{t.statusReason}</p>}
         </div>
         {t.status === "held" && (
-          <Link href={`/share?transfer=${t.id}`} className="block bg-white border-2 border-brand/30 rounded-2xl p-4 shadow-sm">
+          <Link href={`/share?transfer=${t.id}`} className="block glass-strong ring-2 ring-brand/30 rounded-2xl p-4">
             <div className="font-medium text-brand">🛡️ 有人叫您轉這筆錢嗎？</div>
             <p className="text-sm text-slate-600 mt-1">把對話分享給我們，AI 會立刻幫您檢查是不是詐騙，也能加快審核。</p>
             <div className="text-sm text-brand mt-2">分享對話 ›</div>
@@ -110,8 +110,8 @@ export default function TransferFlow({
         )}
         <Receipt t={t} />
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={reset} className="bg-white border border-slate-200 rounded-xl py-3 text-sm">再轉一筆</button>
-          <Link href="/" className="bg-brand text-white rounded-xl py-3 text-sm text-center">回首頁</Link>
+          <button onClick={reset} className="glass rounded-xl py-3 text-sm">再轉一筆</button>
+          <Link href="/" className="brand-gradient text-white rounded-xl py-3 text-sm text-center">回首頁</Link>
         </div>
       </div>
     );
@@ -152,7 +152,7 @@ export default function TransferFlow({
           </div>
         )}
 
-        <div className="bg-white rounded-2xl shadow-sm p-4">
+        <div className="glass rounded-2xl p-4">
           <label className="text-sm text-slate-600">簡訊驗證碼（OTP）</label>
           <input
             value={otp}
@@ -172,14 +172,14 @@ export default function TransferFlow({
                 reset();
               });
             }}
-            className="bg-white border border-slate-200 rounded-xl py-3 text-sm"
+            className="glass rounded-xl py-3 text-sm"
           >
             取消
           </button>
           <button
             onClick={() => confirm(t)}
             disabled={pending || otp.length !== 6}
-            className="bg-brand text-white rounded-xl py-3 text-sm disabled:opacity-50"
+            className="brand-gradient text-white rounded-xl py-3 text-sm disabled:opacity-50"
           >
             {pending ? "處理中…" : "確認轉帳"}
           </button>
@@ -191,9 +191,9 @@ export default function TransferFlow({
   // ─────────── 填寫表單 ───────────
   return (
     <div className="p-4 space-y-4">
-      <section className="bg-white rounded-2xl shadow-sm p-4">
+      <section className="glass rounded-2xl p-4">
         <label className="text-xs text-slate-500">轉出帳戶</label>
-        <select value={fromAccount} onChange={(e) => setFromAccount(e.target.value)} className="mt-1 w-full bg-slate-50 rounded-lg px-3 py-2 text-sm">
+        <select value={fromAccount} onChange={(e) => setFromAccount(e.target.value)} className="mt-1 w-full bg-white/60 rounded-lg px-3 py-2 text-sm">
           {accounts.map((a) => (
             <option key={a.accountNo} value={a.accountNo}>
               {a.type} {a.accountNo}
@@ -203,7 +203,7 @@ export default function TransferFlow({
         {from && <p className="text-xs text-slate-500 mt-2">可用餘額 <b className="tabular-nums text-slate-800">{ntd(from.balance)}</b></p>}
       </section>
 
-      <section className="bg-white rounded-2xl shadow-sm p-4">
+      <section className="glass rounded-2xl p-4">
         <label className="text-xs text-slate-500">轉入對象</label>
         <div className="mt-2 space-y-2">
           {payees.map((p) => (
@@ -237,7 +237,7 @@ export default function TransferFlow({
             <select
               value={manual.toBank}
               onChange={(e) => setManual({ ...manual, toBank: e.target.value })}
-              className="w-full bg-slate-50 rounded-lg px-3 py-2 text-sm"
+              className="w-full bg-white/60 rounded-lg px-3 py-2 text-sm"
             >
               {banks.map((b) => (
                 <option key={b.code} value={b.code}>
@@ -250,22 +250,22 @@ export default function TransferFlow({
               onChange={(e) => setManual({ ...manual, toAccount: e.target.value })}
               inputMode="numeric"
               placeholder="轉入帳號"
-              className="w-full bg-slate-50 rounded-lg px-3 py-2 text-sm font-mono"
+              className="w-full bg-white/60 rounded-lg px-3 py-2 text-sm font-mono"
             />
             <input
               value={manual.toName}
               onChange={(e) => setManual({ ...manual, toName: e.target.value })}
               placeholder={manual.toBank === OWN_BANK.code ? "戶名（同行帳戶會自動帶出）" : "戶名（選填）"}
-              className="w-full bg-slate-50 rounded-lg px-3 py-2 text-sm"
+              className="w-full bg-white/60 rounded-lg px-3 py-2 text-sm"
             />
           </div>
         )}
       </section>
 
-      <section className="bg-white rounded-2xl shadow-sm p-4 space-y-3">
+      <section className="glass rounded-2xl p-4 space-y-3">
         <div>
           <label className="text-xs text-slate-500">轉帳金額</label>
-          <div className="flex items-center mt-1 bg-slate-50 rounded-lg px-3">
+          <div className="flex items-center mt-1 bg-white/60 rounded-lg px-3">
             <span className="text-slate-400 text-sm">NT$</span>
             <input
               value={amount}
@@ -282,7 +282,7 @@ export default function TransferFlow({
         </div>
         <div>
           <label className="text-xs text-slate-500">附言（選填，20 字內）</label>
-          <input value={memo} onChange={(e) => setMemo(e.target.value)} maxLength={20} className="mt-1 w-full bg-slate-50 rounded-lg px-3 py-2 text-sm" />
+          <input value={memo} onChange={(e) => setMemo(e.target.value)} maxLength={20} className="mt-1 w-full bg-white/60 rounded-lg px-3 py-2 text-sm" />
         </div>
       </section>
 
@@ -290,7 +290,7 @@ export default function TransferFlow({
       <button
         onClick={submit}
         disabled={pending || !amount || (payeeId === "new" && !manual.toAccount)}
-        className="w-full bg-brand text-white rounded-xl py-3.5 font-medium disabled:opacity-50"
+        className="w-full brand-gradient text-white rounded-xl py-3.5 font-medium disabled:opacity-50"
       >
         {pending ? "檢查中…" : "下一步"}
       </button>
@@ -310,7 +310,7 @@ function Receipt({ t }: { t: TransferView }) {
     ["交易序號", <span key="i" className="font-mono text-xs">{t.id}</span>],
   ];
   return (
-    <dl className="bg-white rounded-2xl shadow-sm p-4 text-sm divide-y divide-slate-100">
+    <dl className="glass rounded-2xl p-4 text-sm divide-y divide-slate-100">
       {rows.map(([k, v]) => (
         <div key={k} className="flex justify-between py-2 gap-4">
           <dt className="text-slate-500 shrink-0">{k}</dt>

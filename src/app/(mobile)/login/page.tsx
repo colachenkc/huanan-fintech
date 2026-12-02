@@ -10,7 +10,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
 
   return (
     <div className="flex-1 flex flex-col overflow-y-auto">
-      <div className="bg-brand text-white px-6 pt-14 pb-10">
+      <div className="brand-gradient text-white px-6 pt-14 pb-10 rounded-b-[2rem]">
         <div className="text-3xl mb-2">🏦</div>
         <h1 className="text-2xl font-semibold">安心銀行</h1>
         <p className="text-sm text-white/80 mt-1">行動網銀（模擬平台）</p>

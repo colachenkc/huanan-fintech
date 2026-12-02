@@ -10,7 +10,7 @@ export default async function PayeesPage() {
   const payees = getPayees(user.id);
   return (
     <div className="p-4 space-y-4">
-      <section className="bg-white rounded-2xl shadow-sm px-4 divide-y divide-slate-100">
+      <section className="glass rounded-2xl px-4 divide-y divide-slate-100">
         {payees.map((p) => (
           <div key={p.id} className="py-3 flex items-center gap-3">
             <div className="min-w-0 flex-1">

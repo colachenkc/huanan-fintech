@@ -90,7 +90,7 @@ export default function ChatAnalysisView({ rec }: { rec: ChatRecord }) {
 
       <details className="text-sm">
         <summary className="cursor-pointer text-xs text-slate-500">原始對話</summary>
-        <pre className="whitespace-pre-wrap font-sans text-xs bg-slate-50 rounded-lg p-3 mt-1 max-h-72 overflow-auto">{rec.inputText}</pre>
+        <pre className="whitespace-pre-wrap font-sans text-xs bg-white/50 rounded-lg p-3 mt-1 max-h-72 overflow-auto">{rec.inputText}</pre>
       </details>
     </div>
   );

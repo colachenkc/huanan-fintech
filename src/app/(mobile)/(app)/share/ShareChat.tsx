@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { RiskScoreCard } from "@/components/ui/risk-score-card";
 import { analyzeChatAction, cancelHeldAction, type ShareResult } from "./actions";
+
+// 客戶端不顯示分數，儀表弧長用代表值
+const GAUGE = { low: 20, medium: 50, high: 88 } as const;
 
 type Mode = "paste" | "file" | "image";
 
@@ -69,6 +73,8 @@ export default function ShareChat({ transferId, transferHeld }: { transferId?: s
     const L = LEVEL[result.level];
     return (
       <div className="space-y-4">
+        {/* 給客戶看的儀表只顯示等級、不顯示分數 */}
+        <RiskScoreCard title="AI 詐騙風險判斷" score={GAUGE[result.level]} level={result.level} hideNumber caption="依對話內容判斷" />
         <div className={`rounded-2xl border p-4 ${L.box} ${L.text}`}>
           <div className="text-lg font-semibold">
             {L.icon} {L.title}
@@ -81,7 +87,7 @@ export default function ShareChat({ transferId, transferHeld }: { transferId?: s
         </div>
 
         {result.redFlags.length > 0 && (
-          <div className="bg-white rounded-2xl shadow-sm p-4">
+          <div className="glass rounded-2xl p-4">
             <div className="text-sm font-medium mb-2">可疑的地方</div>
             <ul className="space-y-3">
               {result.redFlags.map((f, i) => (
@@ -113,10 +119,10 @@ export default function ShareChat({ transferId, transferHeld }: { transferId?: s
         )}
 
         <div className="grid grid-cols-2 gap-2">
-          <a href="tel:165" className="bg-white border border-slate-200 rounded-xl py-3 text-sm text-center">
+          <a href="tel:165" className="glass rounded-xl py-3 text-sm text-center">
             📞 撥打 165
           </a>
-          <Link href="/" className="bg-brand text-white rounded-xl py-3 text-sm text-center">
+          <Link href="/" className="brand-gradient text-white rounded-xl py-3 text-sm text-center">
             回首頁
           </Link>
         </div>
@@ -136,13 +142,13 @@ export default function ShareChat({ transferId, transferHeld }: { transferId?: s
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-1 bg-slate-100 rounded-xl p-1">
+      <div className="flex gap-1 bg-white/40 rounded-xl p-1">
         {tab("paste", "貼上文字")}
         {tab("file", "LINE 聊天記錄檔")}
         {tab("image", "截圖")}
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm p-4">
+      <div className="glass rounded-2xl p-4">
         {mode === "paste" && (
           <textarea
             value={text}
@@ -192,7 +198,7 @@ export default function ShareChat({ transferId, transferHeld }: { transferId?: s
       <button
         disabled={!ready || pending}
         onClick={submit}
-        className="w-full bg-brand text-white rounded-xl py-3 text-sm font-medium disabled:opacity-40"
+        className="w-full brand-gradient text-white rounded-xl py-3 text-sm font-medium disabled:opacity-40"
       >
         {pending ? "AI 分析中，約需 10–20 秒…" : "開始檢查"}
       </button>

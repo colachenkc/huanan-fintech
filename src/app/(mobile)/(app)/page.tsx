@@ -13,7 +13,7 @@ export default async function Home() {
 
   return (
     <div className="pb-6">
-      <div className="bg-brand text-white px-5 pb-16">
+      <div className="bg-brand text-white px-5 pb-16 rounded-b-[2rem] shadow-lg shadow-teal-900/10">
         <p className="text-sm text-white/80">{user.name}，您好</p>
       </div>
       <div className="px-4 -mt-12 space-y-4">
@@ -29,12 +29,12 @@ export default async function Home() {
             </div>
           </div>
         )}
-        <section className="bg-white rounded-2xl shadow-sm p-5">
+        <section className="glass rounded-2xl p-5">
           <div className="text-xs text-slate-500">台幣總存款</div>
           <div className="text-2xl font-semibold tabular-nums mt-1">{ntd(total)}</div>
           <div className="mt-4 space-y-2">
             {accounts.map((a) => (
-              <div key={a.account_no} className="flex justify-between text-sm bg-slate-50 rounded-lg px-3 py-2">
+              <div key={a.account_no} className="flex justify-between text-sm bg-white/60 rounded-lg px-3 py-2">
                 <span>
                   {a.type}
                   <span className="block text-[11px] text-slate-400 font-mono">{a.account_no}</span>
@@ -52,14 +52,14 @@ export default async function Home() {
             { href: "/share", icon: "🛡️", label: "對話檢查" },
             { href: "/history?tab=transfers", icon: "🧾", label: "轉帳紀錄" },
           ].map((q) => (
-            <Link key={q.label} href={q.href} className="bg-white rounded-xl py-3 shadow-sm">
+            <Link key={q.label} href={q.href} className="glass rounded-xl py-3">
               <div className="text-xl">{q.icon}</div>
               <div className="text-[11px] text-slate-600 mt-1">{q.label}</div>
             </Link>
           ))}
         </section>
 
-        <section className="bg-white rounded-2xl shadow-sm px-4 pt-4 pb-1">
+        <section className="glass rounded-2xl px-4 pt-4 pb-1">
           <div className="flex justify-between items-center">
             <h2 className="text-sm font-semibold">近期交易</h2>
             <Link href="/history" className="text-xs text-brand">全部 ›</Link>

@@ -40,7 +40,7 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function Panel({ title, children, right }: { title?: string; children: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <section className="bg-white rounded-xl border border-slate-200">
+    <section className="glass rounded-xl">
       {title && (
         <div className="flex items-center px-4 py-3 border-b border-slate-100">
           <h2 className="text-sm font-semibold">{title}</h2>

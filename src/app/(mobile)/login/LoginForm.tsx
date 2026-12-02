@@ -17,7 +17,7 @@ export default function LoginForm({ users, password }: { users: DemoUser[]; pass
 
   return (
     <>
-      <form action={action} className="bg-white rounded-2xl shadow-sm p-5 space-y-3">
+      <form action={action} className="glass rounded-2xl p-5 space-y-3">
         <input
           name="username"
           value={username}
@@ -36,7 +36,7 @@ export default function LoginForm({ users, password }: { users: DemoUser[]; pass
           autoComplete="current-password"
         />
         {error && <p className="text-sm text-red-600">{error}</p>}
-        <button disabled={pending} className="w-full bg-brand text-white rounded-xl py-3 font-medium disabled:opacity-60">
+        <button disabled={pending} className="w-full brand-gradient text-white rounded-xl py-3 font-medium disabled:opacity-60">
           {pending ? "登入中…" : "登入"}
         </button>
       </form>
@@ -51,7 +51,7 @@ export default function LoginForm({ users, password }: { users: DemoUser[]; pass
               setUsername(u.username);
               setPwd(password);
             }}
-            className={`w-full text-left bg-white rounded-xl px-4 py-3 border ${username === u.username ? "border-brand" : "border-transparent"}`}
+            className={`w-full text-left bg-white/60 rounded-xl px-4 py-3 border ${username === u.username ? "border-brand" : "border-transparent"}`}
           >
             <div className="text-sm font-medium">
               {u.name}（{u.age} 歲）<span className="text-slate-400 font-normal ml-1">@{u.username}</span>

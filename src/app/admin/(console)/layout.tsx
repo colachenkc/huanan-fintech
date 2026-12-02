@@ -5,7 +5,7 @@ import { staffLogoutAction } from "../actions";
 export default async function ConsoleLayout({ children }: LayoutProps<"/admin">) {
   const staff = await requireStaff();
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen glass-backdrop">
       <header className="bg-slate-900 text-white">
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center gap-6">
           <span className="font-semibold">🛡️ 安心銀行 交易風控後台</span>
