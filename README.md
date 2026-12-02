@@ -189,3 +189,52 @@ npm run eval:chat -- --only=inv-01,norm-07
 npm run eval:txn                  # 金流評分器
 npm run test:transfer             # 轉帳流程整合測試
 ```
+
+## 部署到 AWS（比賽環境）
+
+比賽提供的 AWS 環境在 2026/12/4 21:00 會整個刪除，程式碼以 GitHub 為準。
+
+### 架構
+
+```
+瀏覽器 ──HTTP 80（網站密碼）──► EC2 t3.small（Amazon Linux 2023，Node 24，Next.js）
+                                  │  SQLite：/var/lib/anxin/bank.db
+                                  │  IAM 角色 anxin-bank-ec2（不需要放任何金鑰）
+                                  ├──► Bedrock（Claude Sonnet 5.5）
+                                  └──◄ S3（部署用的程式碼包）
+本機 ──scripts/aws/deploy.sh──► S3 上傳 ＋ SSM 指令請主機重新 build
+```
+
+### 第一次設定
+
+1. 安裝 AWS CLI：`brew install awscli`
+2. 到 Workshop Studio 的活動頁面取得臨時金鑰（Get AWS CLI credentials），存成 `hackathon` profile：
+   ```bash
+   aws configure set aws_access_key_id <Access Key ID> --profile hackathon
+   aws configure set aws_secret_access_key <Secret Access Key> --profile hackathon
+   aws configure set aws_session_token <Session Token> --profile hackathon
+   aws configure set region us-east-1 --profile hackathon
+   ```
+   臨時金鑰幾個小時後會過期，過期了就重新取得並再設定一次。
+3. 建立資源並啟動主機（只需要做一次）：
+   ```bash
+   SITE_PASSWORD=<給隊友的密碼> scripts/aws/setup.sh
+   ```
+
+### 更新程式
+
+```bash
+scripts/aws/deploy.sh     # 打包目前的程式碼（含尚未 commit 的修改）→ 主機重新 build 並重啟，約 3 分鐘
+```
+
+### 本機改用 Bedrock
+
+在 `.env.local` 設定 `LLM_PROVIDER=bedrock`、`BEDROCK_MODEL=us.anthropic.claude-sonnet-5-5`、`AWS_PROFILE=hackathon`。
+
+### 模型比較（30 段標註對話，使用知識庫）
+
+| 模型 | 詐騙達到標註等級 | 正常誤判為中／高風險 | 類型正確 | 平均耗時 |
+|---|---|---|---|---|
+| **Bedrock Claude Sonnet 5.5**（目前使用） | 100% | **0%** | 94% | **7.2 秒** |
+| Bedrock Claude Haiku 5.5 | 100% | 8%（1 段誤判為高風險） | 94% | 6.2 秒 |
+| OpenAI gpt-5-mini | 100% | 8–17% | 94–100% | 10.5 秒 |

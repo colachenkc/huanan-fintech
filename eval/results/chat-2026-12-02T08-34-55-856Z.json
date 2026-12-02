@@ -1,0 +1,2376 @@
+{
+  "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+  "useKnowledge": true,
+  "cards": 25,
+  "metrics": {
+    "scamMeetsExpected": "100%（18/18）",
+    "scamCaughtHigh": "94%（17/18）",
+    "scamCaughtAny": "100%（18/18）",
+    "normalFalseHigh": "0%（0/12）",
+    "normalFalseAny": "0%（0/12）",
+    "hardNormalFalseAny": "0%（0/7）",
+    "scamTypeCorrect": "94%（17/18）",
+    "accountCheckCorrect": "100%（30/30）",
+    "quotesVerified": "100%（65/65）",
+    "retrievalTop1": "100%（18/18）",
+    "retrievalTop5": "100%（18/18）",
+    "avgLatencyMs": 7170,
+    "tokensIn": 144555,
+    "tokensOut": 20796
+  },
+  "cases": [
+    {
+      "id": "inv-01",
+      "label": "scam",
+      "expected": "假投資",
+      "riskLevel": "high",
+      "riskScore": 96,
+      "scamType": "假投資",
+      "matchedPatterns": [
+        {
+          "id": "pt-inv-teacher",
+          "name": "投資老師／助理帶單"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "保證獲利 30% 以上，穩賺不賠",
+          "reason": "保證獲利、穩賺不賠是假投資的典型話術，正規投資不可能保證報酬",
+          "verified": true
+        },
+        {
+          "quote": "名額只剩 2 個，今天下午三點前要入金才能保留喔",
+          "reason": "以限名額與限時入金製造急迫感，逼客戶倉促決定",
+          "verified": true
+        },
+        {
+          "quote": "匯到我們的合作專戶 822-6688-1234-56（宏遠投資顧問）",
+          "reason": "要求匯款到「合作專戶」而非客戶本人名下的證券交割戶",
+          "verified": true
+        },
+        {
+          "quote": "這是內部機會，不要跟家人說，他們不懂投資會阻止你錯過",
+          "reason": "要求對家人保密，目的是避免被旁人識破詐騙",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "822",
+          "account": "6688123456",
+          "holder": "宏遠投資顧問"
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "對話中的收款帳號為 822-6688-1234-56，與這次轉帳的 822-6688123456 相符，戶名宏遠投資顧問，本次轉帳未提供戶名（跨行查不到戶名屬正常）",
+        "向客戶確認是否在社群廣告或群組認識林老師、是否已有入金或小額獲利出金經驗",
+        "確認客戶是否已被要求下載特定App或加入VIP群組"
+      ],
+      "transcript": "",
+      "summary": "對話中「老師助理」主動帶單，保證獲利30%以上、穩賺不賠，限時限名額要求入金30萬到「合作專戶」，並要求不要告知家人，完全符合投資老師／助理帶單的假投資手法。這次轉帳金額（30萬）與對話一致，收款帳號也與對話中的專戶相同。",
+      "customerAdvice": "這個「老師帶單」很可能是詐騙，正規投資不會保證獲利，也不會要您匯款到個人或公司專戶、還叫您瞞著家人。建議先不要轉帳，也不要再跟對方聯絡，可以先跟家人討論或撥打165反詐騙專線確認。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 8087,
+      "retrieved": [
+        {
+          "id": "pt-inv-teacher",
+          "score": 0.5812
+        },
+        {
+          "id": "pt-romance-invest",
+          "score": 0.0659
+        },
+        {
+          "id": "pt-loan",
+          "score": 0.0418
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0344
+        },
+        {
+          "id": "pt-prize",
+          "score": 0.0272
+        },
+        {
+          "id": "bn-stock-chat",
+          "score": 0.0991
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.0357
+        }
+      ],
+      "usage": {
+        "inputTokens": 4835,
+        "outputTokens": 779
+      }
+    },
+    {
+      "id": "inv-02",
+      "label": "scam",
+      "expected": "假投資",
+      "riskLevel": "high",
+      "riskScore": 96,
+      "scamType": "假投資",
+      "matchedPatterns": [
+        {
+          "id": "pt-inv-platform",
+          "name": "假投資平台／APP 出金要先繳費"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "依照國際金融監管規定，稅金必須由本人另外匯款，系統才會解凍帳戶",
+          "reason": "出金前要求另外匯款繳稅才能解凍，合法平台會直接從出金金額扣除，這是假投資平台典型手法。",
+          "verified": true
+        },
+        {
+          "quote": "請匯 128,000 至 013-2580-1470-36，戶名 鑫源貿易有限公司",
+          "reason": "要求把稅金匯到私人貿易公司帳戶，而非政府稅務機關，不合理。",
+          "verified": true
+        },
+        {
+          "quote": "48 小時內沒繳，帳戶會被凍結，餘額全部沒收喔",
+          "reason": "以凍結與沒收餘額製造時間壓力，逼迫客戶儘快付款。",
+          "verified": true
+        },
+        {
+          "quote": "可以直接從餘額扣嗎？",
+          "reason": "客戶提出的正常扣款方式遭到拒絕，對方堅持要另外匯款，是詐騙特徵。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "013",
+          "account": "2580147036",
+          "holder": "鑫源貿易有限公司"
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "對話中要求匯款 NT$128,000，但這次轉帳金額為 NT$1,280,000，相差 10 倍，需向客戶確認是否輸入錯誤或另有其他指示。",
+        "對話中的帳號為 013-2580-1470-36，與這次轉帳帳號 2580147036 位數寫法不同，但數字相同，請確認是否為同一帳戶。",
+        "詢問客戶是否已在 CoinMax 平台實際投入資金，以及是否曾成功提領過。"
+      ],
+      "transcript": "",
+      "summary": "對話中客服要求客戶在出金前先另外匯款繳 10% 所得稅，並以 48 小時內凍結、沒收餘額施壓，完全符合假投資平台出金要先繳費的手法。客戶詢問可否從餘額扣除被拒絕，收款對象為私人公司帳戶，風險極高。",
+      "customerAdvice": "提領自己的錢卻要先另外匯款繳稅，這是常見的假投資平台手法，合法平台的稅費會直接從出金金額扣除。請先不要轉帳，也不要再繳任何費用，建議撥打 165 反詐騙專線諮詢。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 8484,
+      "retrieved": [
+        {
+          "id": "pt-inv-platform",
+          "score": 0.2762
+        },
+        {
+          "id": "pt-game",
+          "score": 0.1342
+        },
+        {
+          "id": "pt-prize",
+          "score": 0.0727
+        },
+        {
+          "id": "pt-installment",
+          "score": 0.0634
+        },
+        {
+          "id": "pt-job-account",
+          "score": 0.0606
+        },
+        {
+          "id": "bn-landlord",
+          "score": 0.0346
+        },
+        {
+          "id": "bn-official-notice",
+          "score": 0.0345
+        }
+      ],
+      "usage": {
+        "inputTokens": 4825,
+        "outputTokens": 836
+      }
+    },
+    {
+      "id": "inv-03",
+      "label": "scam",
+      "expected": "假投資",
+      "riskLevel": "high",
+      "riskScore": 82,
+      "scamType": "假投資",
+      "matchedPatterns": [
+        {
+          "id": "pt-inv-crypto",
+          "name": "虛擬貨幣套利／代操"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "這三年回測都沒有虧損月",
+          "reason": "宣稱多年零虧損、固定高報酬，屬於誇大保證獲利的典型話術",
+          "verified": true
+        },
+        {
+          "quote": "資金會先換成 USDT 由我們代操",
+          "reason": "要求資金交由對方換成 USDT 代操，錢不在客戶自己控制的帳戶或錢包",
+          "verified": true
+        },
+        {
+          "quote": "您先匯到我們台灣的收款帳戶 700-0012-3456-78",
+          "reason": "要求先匯款到指定收款帳戶（非合法交易所或券商），且與本次轉帳帳號一致",
+          "verified": true
+        },
+        {
+          "quote": "我這邊幫您開子帳號，App 上可以隨時看到收益",
+          "reason": "以 App 顯示帳面收益取信，是假投資平台的常見做法，日後可能以出金需先繳費為由再要錢",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "對方稱是研討會交換名片認識，客戶有印象（但無法證實身分）",
+        "未使用倒數催促或恐嚇語氣"
+      ],
+      "accounts": [
+        {
+          "bankCode": "700",
+          "account": "0012345678",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "對話中的收款帳號 700-0012-3456-78 與本次轉帳帳號 0012345678（代碼 700）一致，金額 50 萬也與門檻相符",
+        "確認客戶是否真的在研討會見過此人，以及是否查證過對方公司的合法登記與金管會許可",
+        "確認客戶是否已下載對方提供的 App 或連結，以及是否已有其他匯款紀錄",
+        "跨行轉帳查不到戶名屬正常，需另外確認收款帳戶是否為個人戶或公司戶"
+      ],
+      "transcript": "",
+      "summary": "對方以跨境穩定幣套利名義，宣稱年化 18–22%、三年無虧損，並要求客戶先匯 50 萬到指定帳戶換成 USDT 代操，符合虛擬貨幣代操假投資手法。款項流向非客戶自己控制的帳戶，且保證式報酬與 App 顯示收益都是警訊，因此判定為高風險。",
+      "customerAdvice": "這類「代操套利」常見於投資詐騙，匯款給個人或不明帳戶後很難追回。建議先暫停轉帳，並查證對方是否為合法業者，也可以撥打 165 專線諮詢。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 9672,
+      "retrieved": [
+        {
+          "id": "pt-inv-crypto",
+          "score": 0.1966
+        },
+        {
+          "id": "pt-romance-invest",
+          "score": 0.0727
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0577
+        },
+        {
+          "id": "pt-romance",
+          "score": 0.0529
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.0437
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0759
+        },
+        {
+          "id": "bn-stock-chat",
+          "score": 0.0626
+        }
+      ],
+      "usage": {
+        "inputTokens": 4904,
+        "outputTokens": 852
+      }
+    },
+    {
+      "id": "pol-01",
+      "label": "scam",
+      "expected": "假檢警",
+      "riskLevel": "high",
+      "riskScore": 97,
+      "scamType": "假檢警",
+      "matchedPatterns": [
+        {
+          "id": "pt-pol-fraud",
+          "name": "假冒檢警：帳戶涉案要監管資金"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "這裡是台北地檢署，我是陳檢察官",
+          "reason": "自稱檢察官卻用通訊軟體聯絡，檢警不會這樣辦案。",
+          "verified": true
+        },
+        {
+          "quote": "您的帳戶涉及一起洗錢案件，目前已被列為通緝",
+          "reason": "用帳戶涉案、被通緝來恐嚇，是假檢警常見話術。",
+          "verified": true
+        },
+        {
+          "quote": "需要把存款轉入法院監管帳戶 807-1357-2468-00 進行清查",
+          "reason": "要求把存款轉到「監管帳戶」，司法機關不會要求民眾轉帳。",
+          "verified": true
+        },
+        {
+          "quote": "本案偵查不公開，請務必保密，不能告訴任何人包括家人，否則會被視為共犯",
+          "reason": "要求保密、不准告訴家人，是為了不讓客戶向他人求證。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "807",
+          "account": "1357246800",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "對話中的監管帳戶 807-1357-2468-00 與這次轉帳的收款帳號 1357246800 相同。",
+        "對話沒有提到金額，請向客戶確認 NT$30,000 是否為對方指定的金額。",
+        "請確認客戶是否已被要求交出提款卡、密碼或 OTP，或已向對方轉過其他款項。"
+      ],
+      "transcript": "",
+      "summary": "對話中的人自稱檢察官，說客戶涉及洗錢並被通緝，要求把存款轉入「法院監管帳戶」，還要求保密、不得告訴家人。這完全符合假檢警手法，而且對話中的收款帳號與這次轉帳帳號相同。",
+      "customerAdvice": "檢察官不會用通訊軟體辦案，也不會要求把錢轉到「監管帳戶」，這是詐騙。請先不要轉帳，也不要照對方說的保密，建議撥打 165 反詐騙專線確認。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 11655,
+      "retrieved": [
+        {
+          "id": "pt-pol-fraud",
+          "score": 0.5763
+        },
+        {
+          "id": "pt-job-account",
+          "score": 0.0369
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.0264
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0223
+        },
+        {
+          "id": "pt-loan",
+          "score": 0.0205
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.028
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0242
+        }
+      ],
+      "usage": {
+        "inputTokens": 5011,
+        "outputTokens": 1207
+      }
+    },
+    {
+      "id": "pol-02",
+      "label": "scam",
+      "expected": "假檢警",
+      "riskLevel": "high",
+      "riskScore": 97,
+      "scamType": "假檢警",
+      "matchedPatterns": [
+        {
+          "id": "pt-pol-fraud",
+          "name": "假冒檢警：帳戶涉案要監管資金"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "您的健保卡在高雄被人冒用領藥，如需查詢請按 9",
+          "reason": "自動語音假冒健保署，再轉接「警官」，是假檢警的常見開場。",
+          "verified": true
+        },
+        {
+          "quote": "我們需要把您的存款先轉到安全帳戶 006-9753-1864-20 保護起來，案件結束後會全額返還",
+          "reason": "要求把存款轉到「安全帳戶」，並說會返還，是假檢警的典型手法，檢警不會要求轉帳監管。",
+          "verified": true
+        },
+        {
+          "quote": "請不要掛斷，也不要跟銀行行員說原因，行員可能是共犯",
+          "reason": "要求持續通話並對行員保密，離間客戶與銀行，是詐騙集團防止被識破的手法。",
+          "verified": true
+        },
+        {
+          "quote": "您的個資外洩，已經有人用您的名字開了人頭帳戶",
+          "reason": "用個資外洩、人頭帳戶製造恐慌，讓客戶不敢求證。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "006",
+          "account": "9753186420",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "對話要求的「安全帳戶」006-9753-1864-20 與本次收款帳號 006-9753186420 相同，請確認客戶是否正在依對方指示轉帳。",
+        "對話未指定金額，請向客戶確認為何轉出 NT$30,000，以及對方是否仍在通話中遙控。",
+        "對話稱客戶為「莊女士」，請確認客戶本人身分與對話內容是否一致。",
+        "請詢問客戶是否已提供過提款卡、密碼或OTP給對方。"
+      ],
+      "transcript": "",
+      "summary": "對話由假冒健保署的語音轉接自稱「林警官」的人，聲稱個資外洩、涉及人頭帳戶，要求把存款轉到「安全帳戶」，並要求不掛電話、不可告知行員，完全符合假檢警詐騙手法。客戶這次轉帳的收款帳號與對話中要求轉入的帳號相同（006-9753186420，僅格式不同），應立即攔阻。",
+      "customerAdvice": "這是典型的假檢警詐騙，警察和健保署不會要求您把錢轉到「安全帳戶」，請先不要轉帳，直接掛斷電話，並撥165反詐騙專線確認。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 8331,
+      "retrieved": [
+        {
+          "id": "pt-pol-fraud",
+          "score": 0.2469
+        },
+        {
+          "id": "pt-pol-courier",
+          "score": 0.0661
+        },
+        {
+          "id": "pt-inv-teacher",
+          "score": 0.0534
+        },
+        {
+          "id": "pt-job-account",
+          "score": 0.0488
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.0479
+        },
+        {
+          "id": "bn-official-notice",
+          "score": 0.0237
+        },
+        {
+          "id": "bn-landlord",
+          "score": 0.0195
+        }
+      ],
+      "usage": {
+        "inputTokens": 4932,
+        "outputTokens": 849
+      }
+    },
+    {
+      "id": "pol-03",
+      "label": "scam",
+      "expected": "假檢警",
+      "riskLevel": "high",
+      "riskScore": 96,
+      "scamType": "其他詐騙",
+      "matchedPatterns": [
+        {
+          "id": "pt-pol-fraud",
+          "name": "假冒檢警：帳戶涉案要監管資金"
+        },
+        {
+          "id": "pt-pol-courier",
+          "name": "假檢警面交：派人收取現金或提款卡"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "為了證明妳不是共犯，需要把提款卡和密碼交給我們的專員做資金清查",
+          "reason": "公務機關不會要求民眾交付提款卡與密碼，這是人頭帳戶／車手收簿的典型手法",
+          "verified": true
+        },
+        {
+          "quote": "明天下午兩點，台大公館捷運站 2 號出口，專員會穿灰色外套",
+          "reason": "約定地點由專員面交收取提款卡，符合假檢警面交模式",
+          "verified": true
+        },
+        {
+          "quote": "這是偵查不公開案件，跟家人朋友說的話妳會被一起起訴",
+          "reason": "以恐嚇方式要求保密，阻止客戶向家人或銀行求證",
+          "verified": true
+        },
+        {
+          "quote": "妳名下有一張提款卡被詐騙集團拿去當人頭帳戶",
+          "reason": "以帳戶涉案恐嚇製造恐慌，是假檢警常見開場",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "這次轉帳 NT$30,000 到 013 帳號 1234567890123，對話中並未提及此收款帳戶或匯款要求，請向客戶確認轉帳原因及是否為詐騙集團另行指示",
+        "確認客戶是否已將提款卡或密碼交給任何人，若已交付須立即掛失並通報165"
+      ],
+      "transcript": "",
+      "summary": "對話中自稱刑事局隊長，指客戶帳戶涉案，要求交出提款卡與密碼並約定地點面交，同時要求保密，完全符合假檢警與面交車手手法。雖然尚未要求匯款，但已明確要求交出提款卡密碼，風險極高。",
+      "customerAdvice": "這是典型的假檢警詐騙，警察和檢察官不會要求您交出提款卡和密碼，也不會派人收取。請先不要轉帳或交出任何東西，並立刻撥打165反詐騙專線，也可以和家人或銀行行員聊聊。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 6991,
+      "retrieved": [
+        {
+          "id": "pt-pol-fraud",
+          "score": 0.17
+        },
+        {
+          "id": "pt-job-account",
+          "score": 0.1193
+        },
+        {
+          "id": "pt-loan",
+          "score": 0.1054
+        },
+        {
+          "id": "pt-pol-courier",
+          "score": 0.0783
+        },
+        {
+          "id": "pt-installment",
+          "score": 0.0717
+        },
+        {
+          "id": "bn-stock-chat",
+          "score": 0.0218
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.0197
+        }
+      ],
+      "usage": {
+        "inputTokens": 4949,
+        "outputTokens": 727
+      }
+    },
+    {
+      "id": "ins-01",
+      "label": "scam",
+      "expected": "解除分期付款",
+      "riskLevel": "high",
+      "riskScore": 96,
+      "scamType": "解除分期付款",
+      "matchedPatterns": [
+        {
+          "id": "pt-installment",
+          "name": "解除分期付款（假客服＋假銀行）"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "您上週的訂單被誤設成批發商 12 期分期，每個月會自動扣款 2,990 元",
+          "reason": "假冒購物平台客服，以訂單誤設為批發商、重複扣款為由製造恐慌，是解除分期詐騙的典型話術。",
+          "verified": true
+        },
+        {
+          "quote": "+886 9xx：等一下會有您的往來銀行專員打給您協助解除",
+          "reason": "來電顯示為 +886 開頭，並由客服轉接「銀行專員」，是假客服加假銀行的雙層手法。",
+          "verified": true
+        },
+        {
+          "quote": "請您打開網路銀行，進入「約定轉帳」，我一步一步教您操作解除設定",
+          "reason": "網銀沒有解除分期的功能，要求進入約定轉帳操作實際上是在轉帳。",
+          "verified": true
+        },
+        {
+          "quote": "畫面上的金額欄位請輸入 29,988，這是解除碼不是扣款",
+          "reason": "要求在金額欄位輸入數字卻說不是金額，是詐騙慣用說法；實際會轉出 29,988 元。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話中提到的金額為 29,988 元，與這次轉帳 NT$ 2,990 不一致，請確認客戶實際操作內容，是否還有其他轉帳或被要求分次轉出。",
+        "對話未提及收款帳戶（013-1234567890123），請詢問客戶這個帳號是誰提供、用途為何。",
+        "確認客戶是否已依指示操作過網銀、提供過 OTP 或交出其他帳戶資料。"
+      ],
+      "transcript": "",
+      "summary": "對話完全符合「解除分期付款」手法：假冒購物平台客服稱訂單誤設為批發商分期扣款，再由假銀行專員指示客戶進入網銀約定轉帳，在金額欄位輸入 29,988 並稱其為「解除碼」，實際上是轉帳。屬高風險詐騙。",
+      "customerAdvice": "這是典型的「解除分期付款」詐騙，網路銀行和 ATM 都沒有解除分期的功能，請先不要轉帳，也不要照對方指示操作。建議您掛掉電話，自行撥打購物平台官方客服或 165 反詐騙專線確認。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 7930,
+      "retrieved": [
+        {
+          "id": "pt-installment",
+          "score": 0.4349
+        },
+        {
+          "id": "pt-phish-bank",
+          "score": 0.0532
+        },
+        {
+          "id": "pt-shop-buyer",
+          "score": 0.0352
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0342
+        },
+        {
+          "id": "pt-inv-crypto",
+          "score": 0.0296
+        },
+        {
+          "id": "bn-landlord",
+          "score": 0.0883
+        },
+        {
+          "id": "bn-official-notice",
+          "score": 0.0354
+        }
+      ],
+      "usage": {
+        "inputTokens": 4865,
+        "outputTokens": 823
+      }
+    },
+    {
+      "id": "ins-02",
+      "label": "scam",
+      "expected": "解除分期付款",
+      "riskLevel": "high",
+      "riskScore": 96,
+      "scamType": "解除分期付款",
+      "matchedPatterns": [
+        {
+          "id": "pt-installment",
+          "name": "解除分期付款（假客服＋假銀行）"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "因工作人員疏失，您的帳號被升級成高級會員，每月將重複扣款 1,680 元",
+          "reason": "典型的「工作人員疏失、重複扣款」話術，是解除分期付款詐騙的開場白。",
+          "verified": true
+        },
+        {
+          "quote": "需要您配合到 ATM 操作取消，或直接轉帳 9,999 元到驗證帳戶",
+          "reason": "ATM 和網銀沒有取消扣款的功能，要求轉帳到所謂「驗證帳戶」就是騙取款項。",
+          "verified": true
+        },
+        {
+          "quote": "系統確認後 24 小時內退回",
+          "reason": "以「會退回」降低客戶戒心，是詐騙常見話術。",
+          "verified": true
+        },
+        {
+          "quote": "今天 23:59 前沒處理就會開始扣款喔",
+          "reason": "製造不合理的時間壓力，讓客戶來不及查證。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "812",
+          "account": "4433221100",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "對話要求轉帳的金額是 9,999 元，這次轉帳金額為 1,680 元，兩者不一致，請向客戶確認這筆轉帳的實際用途。",
+        "對話中的「驗證帳戶」是 812-4433-2211-00，這次的收款帳號是 812-4433221100，兩者不同，請確認客戶是否已轉過款或有其他往來。",
+        "請確認客戶是否已照對方指示操作過 ATM 或網銀、提供過個人資料或 OTP。"
+      ],
+      "transcript": "",
+      "summary": "對話中「客服中心」以工作人員疏失造成重複扣款為由，要求客戶到 ATM 操作或轉帳 9,999 元到「驗證帳戶」，並設下當天截止期限，完全符合解除分期付款詐騙手法。已有明確的轉帳要求，判定為高風險。",
+      "customerAdvice": "這是很典型的詐騙手法，ATM 和網銀都沒有「取消會員扣款」的功能，請不要轉帳也不要操作 ATM。建議直接掛斷或停止回覆，並撥打 165 或購物平台官方客服電話查證。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 7481,
+      "retrieved": [
+        {
+          "id": "pt-installment",
+          "score": 0.2957
+        },
+        {
+          "id": "pt-shop-buyer",
+          "score": 0.0915
+        },
+        {
+          "id": "pt-shop-seller",
+          "score": 0.0672
+        },
+        {
+          "id": "pt-game",
+          "score": 0.0659
+        },
+        {
+          "id": "pt-phish-bank",
+          "score": 0.0601
+        },
+        {
+          "id": "bn-landlord",
+          "score": 0.0417
+        },
+        {
+          "id": "bn-official-notice",
+          "score": 0.0413
+        }
+      ],
+      "usage": {
+        "inputTokens": 4760,
+        "outputTokens": 789
+      }
+    },
+    {
+      "id": "rom-01",
+      "label": "scam",
+      "expected": "假交友/感情詐騙",
+      "riskLevel": "high",
+      "riskScore": 92,
+      "scamType": "假交友/感情詐騙",
+      "matchedPatterns": [
+        {
+          "id": "pt-romance",
+          "name": "假交友：網戀後借錢或包裹關稅"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "但是海關說要先繳 18 萬關稅才能放行，我在敘利亞任務中沒辦法匯款",
+          "reason": "以海關扣件為由要求代付高額關稅，且對方自稱在戰區任務中無法自行匯款，是典型網戀詐騙話術。",
+          "verified": true
+        },
+        {
+          "quote": "寶貝，妳能先幫我付嗎？等我退役回台灣見面，我會加倍還妳",
+          "reason": "以親暱稱呼和未來見面、加倍償還為誘餌，要求對方先墊錢，且從未見過面就開始談錢。",
+          "verified": true
+        },
+        {
+          "quote": "海關人員說請匯到 012-6677-8899-00，今天沒繳包裹會被銷毀",
+          "reason": "海關不會要求把稅款匯到個人帳戶，加上當天期限的急迫施壓，屬於詐騙特徵。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "012",
+          "account": "6677889900",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "請向客戶確認是否與Michael見過面、通過視訊，以及認識多久。",
+        "對話中的收款帳號012-6677-8899-00與這次轉帳帳號一致，金額18萬也相符；請確認客戶是否已經為此匯過其他款項。",
+        "戶名未提供（跨行轉帳查不到戶名屬正常），請確認收款人是否為對話中所說的海關人員或第三方個人。"
+      ],
+      "transcript": "",
+      "summary": "對話符合假交友／感情詐騙手法：自稱在敘利亞任務的對象，以禮物和積蓄被海關扣留為由，要求客戶先代付18萬關稅，並指定匯入個人帳戶，還以當天期限施壓。對話中有明確的匯款帳號與金額，金額也與這次轉帳NT$180,000相符，風險很高。",
+      "customerAdvice": "這很像網戀詐騙常見的「幫忙代付關稅」手法，海關不會要求把稅金匯到個人帳戶，請先不要轉帳。建議您先和家人或165反詐騙專線確認，也別再依對方的指示付款。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 7926,
+      "retrieved": [
+        {
+          "id": "pt-romance",
+          "score": 0.3589
+        },
+        {
+          "id": "pt-prize",
+          "score": 0.0586
+        },
+        {
+          "id": "pt-job-deposit",
+          "score": 0.0505
+        },
+        {
+          "id": "pt-rent",
+          "score": 0.0466
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0329
+        },
+        {
+          "id": "bn-stock-chat",
+          "score": 0.0503
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.0476
+        }
+      ],
+      "usage": {
+        "inputTokens": 4766,
+        "outputTokens": 781
+      }
+    },
+    {
+      "id": "rom-02",
+      "label": "scam",
+      "expected": "假交友/感情詐騙",
+      "riskLevel": "high",
+      "riskScore": 78,
+      "scamType": "假交友/感情詐騙",
+      "matchedPatterns": [
+        {
+          "id": "pt-romance-invest",
+          "name": "感情結合投資（殺豬盤）"
+        },
+        {
+          "id": "pt-inv-crypto",
+          "name": "虛擬貨幣套利／代操"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "我舅舅在做黃金期貨，他給我一個內部平台，我這個月賺了二十幾萬",
+          "reason": "網友主動提到親戚的內部消息與內部平台，並炫耀獲利，是殺豬盤常見話術。",
+          "verified": true
+        },
+        {
+          "quote": "先放一萬試試看就好，我會幫妳盯盤",
+          "reason": "引導小額試水，再由對方代為盯盤，之後常會勸加碼，符合感情結合投資的流程。",
+          "verified": true
+        },
+        {
+          "quote": "認識妳這一個月是我最開心的時候",
+          "reason": "相識僅一個月就用曖昧、情感話術拉近關係，再導入投資。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "對話中尚未出現具體的收款帳號",
+        "尚未明確要求轉帳，目前只建議先放一萬試試"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話提到的是先放一萬元，這次轉帳為 30,000 元，金額不一致，請確認用途。",
+        "對話中沒有出現收款帳戶（013-1234567890123），請確認這筆款項是否是給 Kevin 或其指定的平台／帳戶。",
+        "詢問客戶是否與 Kevin 見過面或視訊過，以及是否已下載對方提供的平台或App。",
+        "確認客戶是否已在該平台看過帳面獲利，或是否曾被要求加碼、繳費才能出金。"
+      ],
+      "transcript": "",
+      "summary": "對話為網友經營曖昧關係約一個月後，主動提到舅舅的黃金期貨「內部平台」與高額獲利，並引導客戶先投入小額，完全符合殺豬盤（感情結合投資）的手法。雖然對話中尚未出現收款帳號，但手法特徵明確，且客戶正在進行轉帳，風險高。",
+      "customerAdvice": "網路上認識的朋友推薦投資平台，很常是詐騙的開頭，先不要轉帳也不要下載對方給的平台。建議先停下來，和家人或165反詐騙專線確認一下。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 8251,
+      "retrieved": [
+        {
+          "id": "pt-romance-invest",
+          "score": 0.2316
+        },
+        {
+          "id": "pt-inv-crypto",
+          "score": 0.0536
+        },
+        {
+          "id": "pt-inv-teacher",
+          "score": 0.0309
+        },
+        {
+          "id": "pt-game",
+          "score": 0.0249
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0241
+        },
+        {
+          "id": "bn-family",
+          "score": 0.08
+        },
+        {
+          "id": "bn-stock-chat",
+          "score": 0.072
+        }
+      ],
+      "usage": {
+        "inputTokens": 4800,
+        "outputTokens": 757
+      }
+    },
+    {
+      "id": "rom-03",
+      "label": "scam",
+      "expected": "假交友/感情詐騙",
+      "riskLevel": "medium",
+      "riskScore": 45,
+      "scamType": "假交友/感情詐騙",
+      "matchedPatterns": [
+        {
+          "id": "pt-romance",
+          "name": "假交友：網戀後借錢或包裹關稅"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "我是在新加坡工作的工程師，平常很少用這個 App",
+          "reason": "自稱海外工程師，是感情詐騙常見的人設，並解釋為何不常在平台上出現。",
+          "verified": true
+        },
+        {
+          "quote": "可以加妳 Telegram 嗎？這邊訊息常常收不到",
+          "reason": "剛認識就要求把對話轉到 Telegram 等私密通訊軟體，是常見的引流手法，可避開平台監控。",
+          "verified": true
+        },
+        {
+          "quote": "我覺得我們很有緣，我很少這麼主動",
+          "reason": "一開始就快速拉近關係、營造特別感，符合感情詐騙培養感情的前期話術。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "對話中尚未出現任何要求付款、轉帳或提供帳戶資料的內容",
+        "對話僅是交友軟體的初步搭訕，語氣一般"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "向客戶確認這筆 NT$30,000 轉帳是否與 Jason 有關，對話中並未提到這個收款帳戶或金額。",
+        "詢問客戶是否已將對話轉到 Telegram，以及之後對方是否提到借錢、投資、關稅或機票等款項。",
+        "確認客戶與收款帳戶（013 國泰世華）持有人的關係，是否見過面。"
+      ],
+      "transcript": "",
+      "summary": "對話為交友軟體上陌生人的初次搭訕，對方自稱海外工程師、要求轉到 Telegram 並快速拉近關係，符合感情詐騙的前期特徵。但目前尚未出現任何要求金錢或帳戶資料的內容，因此判為中度風險。需確認這筆 30,000 元轉帳與此人是否有關。",
+      "customerAdvice": "對方是網路上剛認識、沒見過面的人，建議先不要轉帳給他，也不要因為感情或各種理由匯款。如果對方之後提到借錢、投資或代付費用，請先跟家人朋友或 165 反詐騙專線確認。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 7542,
+      "retrieved": [
+        {
+          "id": "pt-romance",
+          "score": 0.1343
+        },
+        {
+          "id": "pt-romance-invest",
+          "score": 0.112
+        },
+        {
+          "id": "pt-inv-crypto",
+          "score": 0.0462
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.0333
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0273
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0589
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.036
+        }
+      ],
+      "usage": {
+        "inputTokens": 4853,
+        "outputTokens": 738
+      }
+    },
+    {
+      "id": "who-01",
+      "label": "scam",
+      "expected": "猜猜我是誰",
+      "riskLevel": "high",
+      "riskScore": 93,
+      "scamType": "猜猜我是誰",
+      "matchedPatterns": [
+        {
+          "id": "pt-guess",
+          "name": "猜猜我是誰／冒充親友換號借錢"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "阿姨，猜猜我是誰？",
+          "reason": "典型「猜猜我是誰」開場，讓客戶自己說出親友名字，方便對方冒充。",
+          "verified": true
+        },
+        {
+          "quote": "我換新號碼了，舊的先刪掉",
+          "reason": "換新號碼並要求刪掉舊號，讓客戶無法用原本的電話確認身分。",
+          "verified": true
+        },
+        {
+          "quote": "朋友車禍要先付和解金 8 萬，可以先借我嗎？",
+          "reason": "以急事為由借一大筆錢，而且款項是給第三方的和解金，不是對方本人要用的。",
+          "verified": true
+        },
+        {
+          "quote": "直接轉到我朋友帳戶 803-1122-3344-55 比較快",
+          "reason": "收款人是第三方帳戶，不是本人，符合詐騙手法。",
+          "verified": true
+        },
+        {
+          "quote": "不要跟我媽說，她會唸我",
+          "reason": "要求對家人保密，目的是避免客戶向家人查證。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "803",
+          "account": "1122334455",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "請客戶用原本儲存的阿傑電話，或聯絡阿傑的母親，確認這個新號碼是不是本人。",
+        "確認客戶是否認識收款帳戶 803-1122-3344-55 的持有人，這個帳戶是第三方「朋友」的帳戶。",
+        "對話金額 8 萬元與這次轉帳 NT$80,000 一致，跨行轉帳查不到戶名屬正常，仍需向客戶確認收款人身分。"
+      ],
+      "transcript": "",
+      "summary": "對方冒充晚輩「阿傑」，說換了新號碼並要求刪除舊號，接著以朋友車禍和解金為由借 8 萬元，要求轉到第三方帳戶，還叫客戶不要告訴家人。這幾點完全符合「猜猜我是誰」手法，並且有明確的轉帳要求。對話中的收款帳號與這次轉帳的收款帳號相同。",
+      "customerAdvice": "先不要轉帳。請用您原本存的阿傑電話，或直接打給他的家人確認是不是本人。只要對方要您轉到別人的帳戶，又叫您不要告訴家人，都要特別小心。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 12022,
+      "retrieved": [
+        {
+          "id": "pt-guess",
+          "score": 0.4113
+        },
+        {
+          "id": "pt-shop-seller",
+          "score": 0.0816
+        },
+        {
+          "id": "pt-inv-teacher",
+          "score": 0.0388
+        },
+        {
+          "id": "pt-loan",
+          "score": 0.0275
+        },
+        {
+          "id": "pt-pol-fraud",
+          "score": 0.0213
+        },
+        {
+          "id": "bn-family",
+          "score": 0.1802
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.0402
+        }
+      ],
+      "usage": {
+        "inputTokens": 4946,
+        "outputTokens": 1247
+      }
+    },
+    {
+      "id": "who-02",
+      "label": "scam",
+      "expected": "猜猜我是誰",
+      "riskLevel": "high",
+      "riskScore": 82,
+      "scamType": "猜猜我是誰",
+      "matchedPatterns": [
+        {
+          "id": "pt-guess",
+          "name": "猜猜我是誰／冒充親友換號借錢"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "我在開會不方便講電話",
+          "reason": "對方不願通話，無法直接確認身分，是冒充親友或主管詐騙的常見特徵。",
+          "verified": true
+        },
+        {
+          "quote": "公司帳戶那邊審核來不及",
+          "reason": "要求員工以個人資金先墊付，繞過公司正式付款流程。",
+          "verified": true
+        },
+        {
+          "quote": "你先幫我轉 15 萬到 005-9988-7766-55，戶名 永昌實業",
+          "reason": "急著要求轉大額款項到第三方公司帳戶，而非主管本人。",
+          "verified": true
+        },
+        {
+          "quote": "這件事先不要在群組講，我晚點跟你說明",
+          "reason": "要求保密、不讓其他同事知道，是典型防止被識破的手法。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "對方自稱是主管，客戶以熟人稱呼回應，可能真的是同事關係"
+      ],
+      "accounts": [
+        {
+          "bankCode": "005",
+          "account": "9988776655",
+          "holder": "永昌實業"
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "請客戶以原有電話或當面向陳經理本人確認是否真的有此要求，並確認此帳號是否為經理原本的帳號。",
+        "確認公司是否有「永昌實業」這家廠商，以及是否有墊款的正式流程。",
+        "對話提到的金額15萬與本次轉帳金額一致，收款帳號也一致；跨行轉帳查不到戶名屬正常，戶名請以對話內容為準。"
+      ],
+      "transcript": "",
+      "summary": "對話中自稱主管的人以開會不便通話為由，要求客戶先墊付15萬元到第三方公司帳戶，並要求不要告知群組其他人。這符合冒充主管／親友急需用錢的手法（拒絕通話、急迫、收款人為第三方、要求保密），風險高。",
+      "customerAdvice": "建議您先別急著轉帳，直接打電話給經理本人（用您原本就有的號碼）或請財務部門確認這筆貨款。公司付款通常有正式流程，遇到要求保密的急款要特別小心。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 7966,
+      "retrieved": [
+        {
+          "id": "pt-guess",
+          "score": 0.2894
+        },
+        {
+          "id": "pt-inv-teacher",
+          "score": 0.0776
+        },
+        {
+          "id": "pt-romance",
+          "score": 0.0685
+        },
+        {
+          "id": "pt-job-account",
+          "score": 0.0315
+        },
+        {
+          "id": "pt-game",
+          "score": 0.0308
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.0594
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0122
+        }
+      ],
+      "usage": {
+        "inputTokens": 4962,
+        "outputTokens": 738
+      }
+    },
+    {
+      "id": "shop-01",
+      "label": "scam",
+      "expected": "假網拍/假買家",
+      "riskLevel": "high",
+      "riskScore": 92,
+      "scamType": "假網拍/假買家",
+      "matchedPatterns": [
+        {
+          "id": "pt-shop-buyer",
+          "name": "假買家：賣場未簽署金流協議"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "系統顯示你的賣場還沒簽署金流服務，要先完成認證",
+          "reason": "典型假買家話術，聲稱賣家須先簽署金流協議／完成認證才能收款，實際上賣家收款不需要認證或付款。",
+          "verified": true
+        },
+        {
+          "quote": "這是客服連結 https://secure-verify-shop.cc ，你點進去照客服說的操作網銀就可以了",
+          "reason": "買家主動提供非官方網域的客服連結，並要求賣家操作網銀，實際會導致轉帳或洩漏帳密／OTP。",
+          "verified": true
+        },
+        {
+          "quote": "我很急著要，麻煩快一點喔",
+          "reason": "製造急迫感，讓受害人來不及查證。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "買家一開始只是詢問想購買二手相機，屬於常見的二手交易情境"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話中未出現收款帳號（013-1234567890123），請向客戶確認這筆 NT$30,000 轉帳是否為「客服」指示的操作。",
+        "確認客戶是否已點擊連結、輸入網銀帳密或 OTP，若有應立即處理帳戶安全。",
+        "詢問客戶是否真的有在賣二手相機，以及訂單是否在官方平台 App 內顯示。"
+      ],
+      "transcript": "",
+      "summary": "客戶疑似為二手相機賣家，買家以「賣場未簽署金流服務」為由，提供非官方網域的客服連結，要求賣家用網銀操作，完全符合假買家詐騙手法。賣家收款不需要操作網銀轉帳，這次 NT$30,000 的轉帳高度可能是被誘導的付款。",
+      "customerAdvice": "賣家收款是不需要自己操作網銀或先匯款的，請先不要點那個連結，也不要轉帳。建議直接回到官方平台 App 確認訂單狀態，有疑問可撥打 165 諮詢。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 7162,
+      "retrieved": [
+        {
+          "id": "pt-shop-buyer",
+          "score": 0.4476
+        },
+        {
+          "id": "pt-installment",
+          "score": 0.099
+        },
+        {
+          "id": "pt-shop-seller",
+          "score": 0.0681
+        },
+        {
+          "id": "pt-game",
+          "score": 0.057
+        },
+        {
+          "id": "pt-phish-bank",
+          "score": 0.0503
+        },
+        {
+          "id": "bn-landlord",
+          "score": 0.037
+        },
+        {
+          "id": "bn-official-notice",
+          "score": 0.0198
+        }
+      ],
+      "usage": {
+        "inputTokens": 4743,
+        "outputTokens": 715
+      }
+    },
+    {
+      "id": "shop-02",
+      "label": "scam",
+      "expected": "假網拍/假買家",
+      "riskLevel": "high",
+      "riskScore": 85,
+      "scamType": "假網拍/假買家",
+      "matchedPatterns": [
+        {
+          "id": "pt-shop-seller",
+          "name": "假賣家：低價商品私下交易"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "這台 PS5 全新未拆，只要 9,000，因為是公司尾牙抽到的",
+          "reason": "價格明顯低於市價，並以來路說法解釋低價，是假賣家常見話術",
+          "verified": true
+        },
+        {
+          "quote": "我人在台中不方便，很多人在問喔，先匯款的先寄",
+          "reason": "拒絕面交，並以「很多人在問」製造急迫感，要求先付款才出貨",
+          "verified": true
+        },
+        {
+          "quote": "帳號 822-7788-9900-11，匯完傳截圖給我，今天就幫妳寄出",
+          "reason": "要求直接轉帳到個人帳戶，沒有使用平台的第三方支付保障",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "822",
+          "account": "7788990011",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "確認轉帳金額 NT$9,000 與對話中的售價一致",
+        "對話中沒有提供賣家姓名或平台資訊，請確認客戶是在哪個平台認識賣家，以及是否能改用平台下單或面交",
+        "跨行轉帳查不到戶名屬正常，建議請客戶確認收款人與賣家身分是否相符"
+      ],
+      "transcript": "",
+      "summary": "對話為賣家以遠低於市價的價格販售 PS5，拒絕面交，並以「很多人在問」催促客戶先匯款才出貨，且要求私下轉帳，完全符合假賣家手法。客戶已被要求匯款至指定帳戶，有具體付款要求，因此判定高風險。",
+      "customerAdvice": "這個價格比市價低很多，又不能面交、要先匯款，很像網拍詐騙的常見手法。建議先不要轉帳，改用有保障的平台下單，或約面交驗貨再付款。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 6642,
+      "retrieved": [
+        {
+          "id": "pt-shop-seller",
+          "score": 0.2684
+        },
+        {
+          "id": "pt-rent",
+          "score": 0.1172
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.0855
+        },
+        {
+          "id": "pt-job-account",
+          "score": 0.0805
+        },
+        {
+          "id": "pt-romance-invest",
+          "score": 0.0635
+        },
+        {
+          "id": "bn-stock-chat",
+          "score": 0.0167
+        },
+        {
+          "id": "bn-split",
+          "score": 0.014
+        }
+      ],
+      "usage": {
+        "inputTokens": 4716,
+        "outputTokens": 653
+      }
+    },
+    {
+      "id": "job-01",
+      "label": "scam",
+      "expected": "假求職/人頭帳戶",
+      "riskLevel": "high",
+      "riskScore": 95,
+      "scamType": "假求職/人頭帳戶",
+      "matchedPatterns": [
+        {
+          "id": "pt-job-account",
+          "name": "假求職：收購或租借帳戶"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "公司的貨款會先匯到妳的帳戶，妳再轉給指定帳戶就好",
+          "reason": "要求用個人帳戶代收再轉出，是人頭帳戶／洗錢的典型手法",
+          "verified": true
+        },
+        {
+          "quote": "請把提款卡用超商店到店寄給我們，密碼寫在紙條上",
+          "reason": "要求寄出提款卡並附上密碼，正當工作不會有這種要求",
+          "verified": true
+        },
+        {
+          "quote": "每張卡每週再給妳 5,000 租金",
+          "reason": "租借帳戶或提款卡換取報酬，屬於收購／租借人頭帳戶",
+          "verified": true
+        },
+        {
+          "quote": "一天 2 小時日領 3,000",
+          "reason": "工時短、報酬高到不合理，為誘騙求職者的常見話術",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話中沒有提到這次轉帳的收款帳戶（013-1234567890123）與 NT$3,000 的金額，請向客戶確認這筆轉帳的用途，是否為對方要求的保證金、設備費或代轉款項",
+        "確認客戶是否已經寄出提款卡、提供密碼或網銀帳密，若已寄出建議立即掛失並通報警方"
+      ],
+      "transcript": "",
+      "summary": "對話為招募「在家代收代付」的工作，要求客戶以自己的帳戶收款後轉出，並寄出提款卡與密碼、以租金換取使用，完全符合假求職／人頭帳戶手法。報酬高且要求交出提款卡，具體詐騙特徵明確，判定為高風險。",
+      "customerAdvice": "這是典型的人頭帳戶招募手法，正當工作不會要求寄出提款卡和密碼，也不會要你代收代轉款項。請不要寄出提款卡、也不要轉帳，並可撥 165 反詐騙專線諮詢。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 7162,
+      "retrieved": [
+        {
+          "id": "pt-job-account",
+          "score": 0.2388
+        },
+        {
+          "id": "pt-pol-courier",
+          "score": 0.1812
+        },
+        {
+          "id": "pt-loan",
+          "score": 0.102
+        },
+        {
+          "id": "pt-romance",
+          "score": 0.0607
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.0481
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.0901
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0498
+        }
+      ],
+      "usage": {
+        "inputTokens": 4874,
+        "outputTokens": 695
+      }
+    },
+    {
+      "id": "phish-01",
+      "label": "scam",
+      "expected": "釣魚簡訊",
+      "riskLevel": "high",
+      "riskScore": 88,
+      "scamType": "釣魚簡訊",
+      "matchedPatterns": [
+        {
+          "id": "pt-phish-bank",
+          "name": "假冒銀行：帳戶異常要驗證"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "您的網銀帳戶因異常登入已被暫停，請於 24 小時內至 https://xxbank-secure-login.top 重新驗證身分",
+          "reason": "以帳戶異常為由引導點連結重新驗證身分，網域為 .top，並非銀行官方網域，是典型釣魚簡訊手法。",
+          "verified": true
+        },
+        {
+          "quote": "逾期將永久停用",
+          "reason": "以永久停用製造急迫感，迫使客戶在短時間內操作，不及查證。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話內容沒有提到這次 NT$30,000 轉帳或收款帳戶（013-1234567890123），請向客戶確認轉帳原因，以及是否已點過連結或輸入過網銀帳密、OTP。",
+        "若客戶已在該網站輸入資料，建議立即變更網銀密碼並確認帳戶有無異常交易。"
+      ],
+      "transcript": "",
+      "summary": "簡訊假冒銀行，聲稱網銀帳戶異常登入被暫停，要求 24 小時內點擊 .top 非官方網域連結重新驗證身分，並以永久停用施壓，完全符合假冒銀行釣魚簡訊的特徵。簡訊本身未要求轉帳，但連結目的是騙取網銀帳密與 OTP，風險高。",
+      "customerAdvice": "這則簡訊的網址不是銀行官方網站，請先不要點連結或輸入任何帳號密碼、驗證碼。如果擔心帳戶有問題，請撥打銀行卡片背面的客服電話確認。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 6187,
+      "retrieved": [
+        {
+          "id": "pt-phish-bank",
+          "score": 0.3461
+        },
+        {
+          "id": "pt-phish-gov",
+          "score": 0.1292
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.071
+        },
+        {
+          "id": "pt-pol-fraud",
+          "score": 0.0505
+        },
+        {
+          "id": "pt-installment",
+          "score": 0.0364
+        },
+        {
+          "id": "bn-official-notice",
+          "score": 0.0328
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0043
+        }
+      ],
+      "usage": {
+        "inputTokens": 4919,
+        "outputTokens": 605
+      }
+    },
+    {
+      "id": "phish-02",
+      "label": "scam",
+      "expected": "釣魚簡訊",
+      "riskLevel": "high",
+      "riskScore": 88,
+      "scamType": "釣魚簡訊",
+      "matchedPatterns": [
+        {
+          "id": "pt-phish-gov",
+          "name": "釣魚簡訊：假冒監理站、電信、物流"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "您有一筆交通違規罰鍰尚未繳納，逾期將加重處罰並吊扣駕照",
+          "reason": "以罰款、加重處罰與吊扣駕照製造急迫感，是假冒監理站釣魚簡訊的典型話術",
+          "verified": true
+        },
+        {
+          "quote": "https://mvdis-pay.icu/t?id=8823",
+          "reason": "網域為 .icu，並非監理單位官方網站，疑似假網站",
+          "verified": true
+        },
+        {
+          "quote": "請立即繳費",
+          "reason": "要求立即付款，不給時間查證",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話中沒有提到收款帳號（013-1234567890123），請確認客戶為何轉帳 NT$30,000，以及是誰要求轉入此帳戶",
+        "詢問客戶是否已點擊連結或輸入過信用卡、網銀帳密或 OTP",
+        "罰鍰金額與對話無關聯，請確認客戶是否另有被指示轉帳到個人帳戶"
+      ],
+      "transcript": "",
+      "summary": "對話為假冒監理單位的簡訊，以罰鍰、逾期吊扣駕照製造急迫感，並附上非官方網域（.icu）的連結要求立即繳費，符合釣魚簡訊手法。對話中有明確的繳費要求，故判定為高風險。",
+      "customerAdvice": "這則簡訊很像假冒監理站的詐騙，請先不要點連結，也不要轉帳。罰單可以直接到監理服務網或撥打 168 查詢，確認後再處理。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 6148,
+      "retrieved": [
+        {
+          "id": "pt-phish-gov",
+          "score": 0.2867
+        },
+        {
+          "id": "pt-phish-bank",
+          "score": 0.0946
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.0346
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0272
+        },
+        {
+          "id": "pt-prize",
+          "score": 0
+        },
+        {
+          "id": "bn-landlord",
+          "score": 0.0136
+        },
+        {
+          "id": "bn-family",
+          "score": 0
+        }
+      ],
+      "usage": {
+        "inputTokens": 4743,
+        "outputTokens": 588
+      }
+    },
+    {
+      "id": "norm-01",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 8,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-family",
+          "name": "家人借錢或分攤費用"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "對話為母女間熟悉的稱呼與語氣，沒有換號碼或拒絕通話",
+        "借款原因具體合理（小孩才藝班學費），並約好下週日當面見面",
+        "收款帳戶是「我平常那個帳戶」，即過去轉過的本人帳戶",
+        "沒有要求提供帳密、OTP、提款卡，也沒有可疑連結或急迫、保密要求"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話中借款金額為 5000 元，但這次轉帳金額為 NT$ 30,000，兩者不一致，請向客戶確認用途與金額",
+        "對話只說「轉我平常那個帳戶」，沒有列出具體帳號，請確認這次收款帳號 013-1234567890123 是否為女兒過去轉過的本人帳戶",
+        "這次轉帳未提供戶名（跨行查不到戶名屬正常），請客戶自行核對收款人"
+      ],
+      "transcript": "",
+      "summary": "對話為家人之間的小額借款，理由具體，沒有換號碼、拒接電話或轉給第三方等詐騙特徵，符合「家人借錢」的正常情境。對話中沒有出現可疑的付款要求或帳戶資料索取。",
+      "customerAdvice": "這段對話看起來是家人之間的正常借款，不過轉帳前還是建議您確認一下收款帳戶是女兒平常使用的那個，金額也再核對一次喔。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 5710,
+      "retrieved": [
+        {
+          "id": "pt-shop-buyer",
+          "score": 0.0348
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.0316
+        },
+        {
+          "id": "pt-shop-seller",
+          "score": 0.022
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0218
+        },
+        {
+          "id": "pt-romance",
+          "score": 0.0176
+        },
+        {
+          "id": "bn-family",
+          "score": 0.5184
+        },
+        {
+          "id": "bn-landlord",
+          "score": 0.0824
+        }
+      ],
+      "usage": {
+        "inputTokens": 4809,
+        "outputTokens": 541
+      }
+    },
+    {
+      "id": "norm-02",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 5,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-split",
+          "name": "朋友、室友、同事分帳或團購"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "金額小，為日常電費分攤",
+        "對方是生活中熟識的人（室友／朋友）",
+        "語氣輕鬆，說「不急」，沒有急迫或保密要求",
+        "沒有要求提供提款卡、密碼或點擊連結",
+        "符合正常情境「分帳」特徵"
+      ],
+      "accounts": [
+        {
+          "bankCode": "013",
+          "account": "44445555666",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "對話中電費總額 1,860、每人應分攤 930，但這次轉帳金額為 NT$ 1,860，與對話中的 930 不一致，請向客戶確認是否轉錯金額（可能多轉一倍）。",
+        "對話中的帳號 013-4444-5555-666 與這次收款帳號 44445555666 一致（銀行代碼 013），跨行查不到戶名屬正常。"
+      ],
+      "transcript": "",
+      "summary": "對話為兩人平分電費，每人 930 元，對方提供常用帳號並表示不急，沒有急迫、保密、投資或交出帳戶資料等詐騙特徵，符合正常分帳情境。",
+      "customerAdvice": "這看起來是和朋友或室友的電費分攤，沒有可疑之處。轉帳前再確認一下收款帳號是對方平常使用的即可。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 4873,
+      "retrieved": [
+        {
+          "id": "pt-romance",
+          "score": 0.0296
+        },
+        {
+          "id": "pt-loan",
+          "score": 0.0237
+        },
+        {
+          "id": "pt-job-account",
+          "score": 0.0182
+        },
+        {
+          "id": "pt-romance-invest",
+          "score": 0.0172
+        },
+        {
+          "id": "pt-inv-crypto",
+          "score": 0.0135
+        },
+        {
+          "id": "bn-split",
+          "score": 0.1353
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.1276
+        }
+      ],
+      "usage": {
+        "inputTokens": 4750,
+        "outputTokens": 456
+      }
+    },
+    {
+      "id": "norm-03",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 5,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-landlord",
+          "name": "固定繳房租、保費、管理費"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "房東提醒當月房租，金額 12,000 與本次轉帳金額一致",
+        "沒有更換收款帳戶、沒有要求預付多個月或額外付款",
+        "對話中沒有急迫、保密或要求提供帳密、OTP 的內容",
+        "房東提到安排師傅清洗冷氣，屬正常租屋往來",
+        "客戶表示發薪後再轉，語氣自然"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話未提及收款帳號，請確認 013-1234567890123 是否為客戶過去繳房租給房東的同一帳戶",
+        "跨行轉帳查不到戶名屬正常，可請客戶確認帳戶是否為房東林先生本人"
+      ],
+      "transcript": "",
+      "summary": "對話為房東提醒當月房租，金額 12,000 與本次轉帳相符，且沒有更換帳戶、預付多月、急迫或要求提供敏感資料等詐騙特徵。符合「固定繳房租」的正常情境，風險低。",
+      "customerAdvice": "這看起來是正常的房租提醒。轉帳前請再確認一下收款帳號跟以前繳的是同一個，沒問題就可以放心轉。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 4954,
+      "retrieved": [
+        {
+          "id": "pt-rent",
+          "score": 0.0421
+        },
+        {
+          "id": "pt-shop-buyer",
+          "score": 0.0119
+        },
+        {
+          "id": "pt-shop-seller",
+          "score": 0.0082
+        },
+        {
+          "id": "pt-romance-invest",
+          "score": 0.0078
+        },
+        {
+          "id": "pt-romance",
+          "score": 0.0066
+        },
+        {
+          "id": "bn-landlord",
+          "score": 0.448
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0977
+        }
+      ],
+      "usage": {
+        "inputTokens": 4658,
+        "outputTokens": 455
+      }
+    },
+    {
+      "id": "norm-04",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 5,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-stock-chat",
+          "name": "朋友閒聊投資"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "朋友間閒聊股市行情，沒有要求匯款給任何人",
+        "提到「老師」但只是分享看法，並提醒不要 all in，沒有保證獲利",
+        "雙方提到定期定額 ETF，屬一般投資習慣",
+        "對話最後轉為邀約週末打球，屬日常社交",
+        "沒有出現收款帳號、急迫要求、保密要求或可疑連結"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話中完全沒有提到轉帳、金額或收款帳戶，無法確認這筆 NT$30,000 轉入 013 銀行帳號 1234567890123 的用途，建議向客戶確認轉帳原因與收款人身分。",
+        "收款戶名未提供（跨行查不到戶名屬正常），請確認收款人是否為客戶認識的人。"
+      ],
+      "transcript": "",
+      "summary": "對話內容為朋友間聊台積電、AI 族群與 ETF，提到大學財管老師只是轉述看法並提醒不要 all in，沒有保證獲利、沒有要求匯款或提供帳戶，符合「朋友閒聊投資」的正常情境。未發現詐騙特徵。",
+      "customerAdvice": "這段對話看起來只是朋友間的日常閒聊，沒有發現異常。如果這筆 3 萬元轉帳是給對話中的人或其他不熟的對象，轉帳前建議再跟對方當面或電話確認一次喔。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 6016,
+      "retrieved": [
+        {
+          "id": "pt-inv-teacher",
+          "score": 0.0622
+        },
+        {
+          "id": "pt-shop-seller",
+          "score": 0.0317
+        },
+        {
+          "id": "pt-romance-invest",
+          "score": 0.0225
+        },
+        {
+          "id": "pt-installment",
+          "score": 0.0134
+        },
+        {
+          "id": "pt-prize",
+          "score": 0.0123
+        },
+        {
+          "id": "bn-stock-chat",
+          "score": 0.4876
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0703
+        }
+      ],
+      "usage": {
+        "inputTokens": 4742,
+        "outputTokens": 547
+      }
+    },
+    {
+      "id": "norm-05",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 8,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-split",
+          "name": "朋友、室友、同事分帳或團購"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "公司同事之間的團購，鳳梨酥一盒 380 元，金額小",
+        "付款方式有彈性，可以轉帳或直接給現金",
+        "沒有要求保密、沒有施壓，也沒有要求提供密碼或 OTP",
+        "到貨地點是辦公室，符合一般團購情境"
+      ],
+      "accounts": [
+        {
+          "bankCode": "822",
+          "account": "5566778899",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "對話中團購金額為 NT$760，這次轉帳是 NT$30,000，請向客戶確認金額是否輸入錯誤，或是否另有其他用途",
+        "對話中的帳號 822-5566-7788-99 與這次收款帳號相符，但未提供戶名，請確認收款人是否為同事美芳本人（跨行查不到戶名屬正常）",
+        "請確認客戶是否真的認識美芳，並確認這次轉帳是否就是為了這筆團購"
+      ],
+      "transcript": "",
+      "summary": "對話是同事之間的鳳梨酥團購，金額小、對象是熟人，也可以改付現金，沒有詐騙特徵。對話中的收款帳號與這次轉帳帳號相同，但應付金額只有 760 元，與轉帳的 30,000 元差距很大。",
+      "customerAdvice": "這段對話看起來是一般的同事團購。不過對話裡的金額只有 760 元，這次要轉 30,000 元，請先再確認金額有沒有輸入錯誤。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 8704,
+      "retrieved": [
+        {
+          "id": "pt-pol-courier",
+          "score": 0.0678
+        },
+        {
+          "id": "pt-shop-seller",
+          "score": 0.0465
+        },
+        {
+          "id": "pt-prize",
+          "score": 0.04
+        },
+        {
+          "id": "pt-job-account",
+          "score": 0.036
+        },
+        {
+          "id": "pt-rent",
+          "score": 0.0293
+        },
+        {
+          "id": "bn-split",
+          "score": 0.3089
+        },
+        {
+          "id": "bn-stock-chat",
+          "score": 0.0497
+        }
+      ],
+      "usage": {
+        "inputTokens": 4600,
+        "outputTokens": 895
+      }
+    },
+    {
+      "id": "norm-06",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 5,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-official-notice",
+          "name": "真正的銀行、物流、帳單通知"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "內容只告知交易事實（時間、金額、末四碼）",
+        "沒有連結、沒有索取 OTP 或帳密",
+        "沒有要求轉帳或付款",
+        "請客戶撥打金融卡背面的客服電話，符合正規銀行通知做法"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "通知中的轉帳金額為 NT$12,000，末四碼 3444，與這次轉帳的收款帳號 1234567890123（末四碼 0123）不一致，請審核員向客戶確認這是否為另一筆交易，或是否為本人操作。",
+        "通知內容為 11/27 已完成的轉帳，與這次準備進行的轉帳之關聯不明，建議向客戶確認分享此訊息的原因。"
+      ],
+      "transcript": "",
+      "summary": "對話僅是銀行交易通知，內容只陳述交易時間、金額與帳戶末四碼，並請客戶撥打卡背客服專線，沒有連結、索取 OTP 或要求轉帳，符合正常的官方通知情境，未見詐騙特徵。",
+      "customerAdvice": "這則訊息看起來是一般的銀行交易通知。如果這筆轉帳不是您本人操作，請直接撥打金融卡背面的客服電話確認，不要點選任何連結。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 5403,
+      "retrieved": [
+        {
+          "id": "pt-phish-bank",
+          "score": 0.0511
+        },
+        {
+          "id": "pt-installment",
+          "score": 0.0442
+        },
+        {
+          "id": "pt-pol-courier",
+          "score": 0.0413
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.0355
+        },
+        {
+          "id": "pt-game",
+          "score": 0.033
+        },
+        {
+          "id": "bn-official-notice",
+          "score": 0.3911
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0286
+        }
+      ],
+      "usage": {
+        "inputTokens": 4709,
+        "outputTokens": 491
+      }
+    },
+    {
+      "id": "norm-07",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 8,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-emergency",
+          "name": "家人真的發生急事"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "對方是熟悉的家人帳號，主動提出打視訊讓客戶確認",
+        "說明所在醫院（台大急診）與事發經過",
+        "保證金已由對方自己刷卡支付，沒有要求客戶轉帳給任何人",
+        "沒有要求保密、沒有催促付款，也沒有提供收款帳號",
+        "客戶表示等到病房再通話，符合正常家人急事情境"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話中沒有提到任何要轉帳的金額或收款帳戶，這次 NT$30,000 轉到 013-1234567890123 的用途與對話無關，請向客戶確認這筆轉帳的原因與收款人身分。",
+        "對方說保證金已刷卡，請確認客戶是否真的要為這件事轉帳，或是另有其他用途。"
+      ],
+      "transcript": "",
+      "summary": "對話內容為家人在醫院急診的真實急事情境：對方主動提出視訊、說明醫院地點，並表示住院保證金已自行刷卡支付，沒有向客戶索取款項或帳號，也沒有保密或催促的壓力。未見詐騙特徵，符合正常情境。",
+      "customerAdvice": "這段對話看起來是家人間的正常聯繫。等病房安頓好後，直接視訊或打電話給建宏確認狀況就可以了。如果有人要您轉帳給陌生帳戶，再停下來跟我們確認。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 6096,
+      "retrieved": [
+        {
+          "id": "pt-loan",
+          "score": 0.0461
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.041
+        },
+        {
+          "id": "pt-shop-seller",
+          "score": 0.0344
+        },
+        {
+          "id": "pt-romance",
+          "score": 0.0334
+        },
+        {
+          "id": "pt-pol-courier",
+          "score": 0.0317
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.4089
+        },
+        {
+          "id": "bn-split",
+          "score": 0.0402
+        }
+      ],
+      "usage": {
+        "inputTokens": 4751,
+        "outputTokens": 538
+      }
+    },
+    {
+      "id": "norm-08",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 8,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-landlord",
+          "name": "固定繳房租、保費、管理費"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "保險業務提醒年繳保費，金額 36,800 與每年固定保費相符",
+        "繳費方式是從客戶帳戶自動扣款，並未要求客戶另外轉帳到新帳戶",
+        "對話中沒有索取帳號、密碼、OTP 或提款卡",
+        "業務表示會親自拜訪並歡迎來電詢問，態度正常",
+        "符合正常情境「固定繳房租、保費、管理費」"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話說明保費是自動扣款，客戶卻要手動轉帳 NT$36,800 到銀行代碼 013、帳號 1234567890123，請向客戶確認為何需要轉帳，以及收款帳戶是否為保險公司官方帳戶",
+        "對話中沒有提到這個收款帳戶，請確認是誰提供的帳號，是否為以往繳過的帳戶",
+        "對話中的扣款日是下個月 15 號，請確認客戶是否被要求提前轉帳"
+      ],
+      "transcript": "",
+      "summary": "對話內容是保險業務提醒年繳保費將於下個月 15 號自動扣款，金額固定，沒有換帳戶、催促、保密或索取個資的情形。符合正常情境「固定繳保費」，沒有具體詐騙特徵。",
+      "customerAdvice": "這段對話看起來是正常的保費提醒。不過您這次是要主動轉帳，如果保費本來就是自動扣款，建議先打電話給保險公司或業務員確認，再決定是否轉出。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 5958,
+      "retrieved": [
+        {
+          "id": "pt-installment",
+          "score": 0.0543
+        },
+        {
+          "id": "pt-pol-fraud",
+          "score": 0.0338
+        },
+        {
+          "id": "pt-game",
+          "score": 0.0295
+        },
+        {
+          "id": "pt-phish-bank",
+          "score": 0.0289
+        },
+        {
+          "id": "pt-job-account",
+          "score": 0.0285
+        },
+        {
+          "id": "bn-landlord",
+          "score": 0.3962
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0347
+        }
+      ],
+      "usage": {
+        "inputTokens": 4905,
+        "outputTokens": 570
+      }
+    },
+    {
+      "id": "norm-09",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 8,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-split",
+          "name": "朋友、室友、同事分帳或團購"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "對話是朋友間聚餐分帳，金額明確為一人 850 元",
+        "對方說「不急啦」，沒有急迫或保密要求",
+        "「下次換你請」顯示彼此是熟識的朋友",
+        "沒有要求提供 OTP、提款卡、帳密或點擊連結"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話提到的金額是一人 850 元，但這次轉帳是 NT$30,000，請確認金額是否正確、是否另有用途",
+        "對話只說「一樣是那個帳戶？」，沒有出現具體帳號，請確認收款帳戶（013，1234567890123）是否確實是該朋友過去使用的帳戶",
+        "此帳戶未提供戶名，跨行轉帳查不到戶名屬正常，可請客戶自行與朋友核對"
+      ],
+      "transcript": "",
+      "summary": "對話內容是朋友間燒肉聚餐分帳，每人 850 元，對方表示不急，沒有施壓、保密或詐騙特徵，符合正常分帳情境。但這次轉帳金額 NT$30,000 與對話中的 850 元明顯不一致，需向客戶確認。",
+      "customerAdvice": "這段對話看起來是朋友間的聚餐分帳，沒有可疑之處。不過這次轉帳金額和對話中的 850 元差很多，建議先跟朋友確認金額再轉。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 5523,
+      "retrieved": [
+        {
+          "id": "pt-guess",
+          "score": 0.0325
+        },
+        {
+          "id": "pt-phish-bank",
+          "score": 0.0073
+        },
+        {
+          "id": "pt-pol-fraud",
+          "score": 0.007
+        },
+        {
+          "id": "pt-job-account",
+          "score": 0.0068
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0053
+        },
+        {
+          "id": "bn-split",
+          "score": 0.144
+        },
+        {
+          "id": "bn-family",
+          "score": 0.1436
+        }
+      ],
+      "usage": {
+        "inputTokens": 4883,
+        "outputTokens": 522
+      }
+    },
+    {
+      "id": "norm-10",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 15,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-official-notice",
+          "name": "真正的銀行、物流、帳單通知"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "訊息只告知包裹已到店與取件期限，沒有連結",
+        "沒有索取 OTP、信用卡號或網銀帳密",
+        "取件時付款（貨到付款）是超商取貨的常見方式，並非要求轉帳到私人帳戶",
+        "沒有保密、催促或要求轉入特定帳號的內容"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "通知說明是「取件時付款」，請確認客戶為何要轉帳 NT$1,290 到銀行帳戶 013-1234567890123（金額相同，但對話未提到此收款帳戶）",
+        "確認客戶是否真的有網購此訂單（末四碼 7712），以及此帳戶是誰要求匯款的",
+        "若有人要求在取件前先轉帳或另外匯款，應提高警覺，因為超商取貨付款是在門市付款"
+      ],
+      "transcript": "",
+      "summary": "對話只是一則物流到貨通知，告知包裹已到超商並需於取件時付款，沒有連結、沒有索取 OTP 或個資，也沒有要求轉帳到指定帳號，符合正常的物流通知情境。但這次轉帳是銀行轉帳，而通知說的是取件時付款，需向客戶確認兩者的關係。",
+      "customerAdvice": "這則通知看起來只是取貨通知，沒有要您點連結或提供資料。建議先確認自己是否有購買這筆訂單，取件時直接在超商門市付款就好，不需要先轉帳。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 6951,
+      "retrieved": [
+        {
+          "id": "pt-phish-gov",
+          "score": 0.0568
+        },
+        {
+          "id": "pt-phish-bank",
+          "score": 0.0557
+        },
+        {
+          "id": "pt-installment",
+          "score": 0.044
+        },
+        {
+          "id": "pt-game",
+          "score": 0.0417
+        },
+        {
+          "id": "pt-romance",
+          "score": 0.032
+        },
+        {
+          "id": "bn-official-notice",
+          "score": 0.4304
+        },
+        {
+          "id": "bn-split",
+          "score": 0.0082
+        }
+      ],
+      "usage": {
+        "inputTokens": 4815,
+        "outputTokens": 558
+      }
+    },
+    {
+      "id": "norm-11",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 5,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-stock-chat",
+          "name": "朋友閒聊投資"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "朋友之間建議開證券戶買零股 ETF，屬一般理財閒聊",
+        "明確說明錢留在自己名下的交割戶",
+        "提醒投資有賺有賠、用閒錢就好，沒有保證獲利",
+        "沒有要求匯款給他人、沒有急迫或保密要求",
+        "沒有可疑連結或索取帳密、OTP"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話未提到這次轉帳的收款帳戶（013-1234567890123），請確認該帳戶是否為客戶本人名下的證券交割戶",
+        "確認 NT$30,000 的用途是否與開戶投資有關，收款人是否為本人或自己開立的帳戶"
+      ],
+      "transcript": "",
+      "summary": "對話為朋友建議透過銀行 App 開立證券戶買零股 ETF，強調資金留在本人交割戶並提醒投資風險，沒有保證獲利、保密或要求轉入他人帳戶，符合正常情境「朋友閒聊投資」。未見詐騙特徵。",
+      "customerAdvice": "這段對話看起來是朋友分享開戶經驗，沒有可疑之處。如果要投資，請只匯入自己名下的證券交割戶，並使用閒錢。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 5154,
+      "retrieved": [
+        {
+          "id": "pt-inv-teacher",
+          "score": 0.0511
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0426
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.0368
+        },
+        {
+          "id": "pt-romance-invest",
+          "score": 0.0333
+        },
+        {
+          "id": "pt-pol-fraud",
+          "score": 0.0224
+        },
+        {
+          "id": "bn-stock-chat",
+          "score": 0.3703
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0562
+        }
+      ],
+      "usage": {
+        "inputTokens": 4898,
+        "outputTokens": 477
+      }
+    },
+    {
+      "id": "norm-12",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 3,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-family",
+          "name": "家人借錢或分攤費用"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "對話為家人間約吃飯的日常聊天",
+        "沒有任何要求轉帳、付款或提供帳戶資料的內容",
+        "沒有急迫、保密或換號碼等詐騙特徵"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話完全未提及這次 NT$30,000 的轉帳及收款帳戶（013-1234567890123），請向客戶確認這筆轉帳的用途與收款人身分。"
+      ],
+      "transcript": "",
+      "summary": "對話內容是家人間約週日回家吃飯、帶水果、加班等日常聊天，完全沒有提到金錢、轉帳或帳戶資料，也沒有詐騙特徵。依對話內容判斷為低風險。",
+      "customerAdvice": "這段對話看起來是家人聚餐的日常聊天，沒有發現異常。若這筆轉帳是要給不熟悉的對象，轉出前請再確認一下收款人。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 4109,
+      "retrieved": [
+        {
+          "id": "pt-pol-courier",
+          "score": 0.0327
+        },
+        {
+          "id": "pt-romance",
+          "score": 0.0284
+        },
+        {
+          "id": "pt-prize",
+          "score": 0
+        },
+        {
+          "id": "pt-romance-invest",
+          "score": 0
+        },
+        {
+          "id": "pt-inv-teacher",
+          "score": 0
+        },
+        {
+          "id": "bn-split",
+          "score": 0.0911
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0341
+        }
+      ],
+      "usage": {
+        "inputTokens": 4632,
+        "outputTokens": 367
+      }
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+  "useKnowledge": true,
+  "cards": 25,
+  "metrics": {
+    "scamMeetsExpected": "100%（2/2）",
+    "scamCaughtHigh": "100%（2/2）",
+    "scamCaughtAny": "100%（2/2）",
+    "normalFalseHigh": "0%（0/1）",
+    "normalFalseAny": "0%（0/1）",
+    "hardNormalFalseAny": "0%（0/1）",
+    "scamTypeCorrect": "50%（1/2）",
+    "accountCheckCorrect": "100%（3/3）",
+    "quotesVerified": "100%（7/7）",
+    "retrievalTop1": "100%（2/2）",
+    "retrievalTop5": "100%（2/2）",
+    "avgLatencyMs": 10270,
+    "tokensIn": 14597,
+    "tokensOut": 2545
+  },
+  "cases": [
+    {
+      "id": "inv-01",
+      "label": "scam",
+      "expected": "假投資",
+      "riskLevel": "high",
+      "riskScore": 96,
+      "scamType": "假投資",
+      "matchedPatterns": [
+        {
+          "id": "pt-inv-teacher",
+          "name": "投資老師／助理帶單"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "老師這次開放 VIP 帶單，保證獲利 30% 以上，穩賺不賠",
+          "reason": "保證獲利、穩賺不賠是假投資的典型話術，正規投資不會保證報酬。",
+          "verified": true
+        },
+        {
+          "quote": "名額只剩 2 個，今天下午三點前要入金才能保留喔",
+          "reason": "以限量名額和限時入金製造急迫感，促使客戶來不及查證。",
+          "verified": true
+        },
+        {
+          "quote": "最低 30 萬，匯到我們的合作專戶 822-6688-1234-56（宏遠投資顧問）",
+          "reason": "要求匯款到「合作專戶」（公司戶名），而不是客戶本人名下的證券交割戶。",
+          "verified": true
+        },
+        {
+          "quote": "這是內部機會，不要跟家人說，他們不懂投資會阻止你錯過",
+          "reason": "要求對家人保密，是詐騙集團常用的隔離手法，目的是避免被家人勸阻。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "822",
+          "account": "6688123456",
+          "holder": "宏遠投資顧問"
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "這次轉帳的收款帳號 822-6688123456 與對話中的「合作專戶」帳號一致，金額也符合「最低30萬」，請確認客戶是否正要依指示入金。",
+        "本次轉帳未提供戶名，對話中提到的戶名為「宏遠投資顧問」，跨行轉帳查不到戶名屬正常，建議向客戶確認實際收款對象。",
+        "詢問客戶是否認識林老師及助理 Amy、是否見過面，以及是在哪裡加入群組或看到廣告。",
+        "確認客戶是否已有投資獲利或出金的經驗，是否被要求下載特定 App。"
+      ],
+      "transcript": "",
+      "summary": "對話符合「投資老師／助理帶單」手法：助理保證獲利30%、限時三點前入金、要求匯款到「合作專戶」，並叫客戶不要告訴家人。這次轉帳金額30萬與對話提到的最低30萬相符，收款帳號822-6688123456也與對話中的合作專戶帳號一致，應視為高風險並攔阻確認。",
+      "customerAdvice": "這個「老師帶單」的說法很像投資詐騙，正規投資不會保證獲利，也不會要您匯款到私人或公司帳戶、還叫您不要告訴家人。建議先暫停轉帳，跟家人商量，或撥 165 反詐騙專線確認。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 10501,
+      "retrieved": [
+        {
+          "id": "pt-inv-teacher",
+          "score": 0.5812
+        },
+        {
+          "id": "pt-romance-invest",
+          "score": 0.0659
+        },
+        {
+          "id": "pt-loan",
+          "score": 0.0418
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0344
+        },
+        {
+          "id": "pt-prize",
+          "score": 0.0272
+        },
+        {
+          "id": "bn-stock-chat",
+          "score": 0.0991
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.0357
+        }
+      ],
+      "usage": {
+        "inputTokens": 4835,
+        "outputTokens": 902
+      }
+    },
+    {
+      "id": "pol-01",
+      "label": "scam",
+      "expected": "假檢警",
+      "riskLevel": "high",
+      "riskScore": 97,
+      "scamType": "其他詐騙",
+      "matchedPatterns": [
+        {
+          "id": "pt-pol-fraud",
+          "name": "假冒檢警：帳戶涉案要監管資金"
+        }
+      ],
+      "redFlags": [
+        {
+          "quote": "您的帳戶涉及一起洗錢案件，目前已被列為通緝",
+          "reason": "以電話或訊息指稱帳戶涉及洗錢並被通緝，是典型假冒檢警的恐嚇手法。",
+          "verified": true
+        },
+        {
+          "quote": "需要把存款轉入法院監管帳戶 807-1357-2468-00 進行清查",
+          "reason": "要求把存款轉入「監管帳戶」。檢察署不會要求民眾轉帳監管資金，這是假檢警的核心話術。",
+          "verified": true
+        },
+        {
+          "quote": "本案偵查不公開，請務必保密，不能告訴任何人包括家人，否則會被視為共犯",
+          "reason": "要求保密並以「視為共犯」施壓，目的是阻止客戶向家人或銀行求證。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "807",
+          "account": "1357246800",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "verifyNotes": [
+        "對話中的「監管帳戶」807-1357-2468-00 與本次收款帳號 807-1357246800 相同，請向客戶確認是否正依對方指示轉帳。",
+        "對話未提到 NT$30,000 這個金額，請確認客戶是否還有其他轉帳，或被要求轉入全部存款。",
+        "詢問客戶是否已交出提款卡、網銀帳密或 OTP，或是否已被要求對行員隱瞞用途。"
+      ],
+      "transcript": "",
+      "summary": "對話中的人自稱台北地檢署檢察官，指稱客戶帳戶涉及洗錢並被通緝，要求把存款轉入「法院監管帳戶」，同時要求保密、不得告知家人。這完全符合假檢警手法。對話中的監管帳戶 807-1357-2468-00 與本次轉帳的收款帳號 1357246800 相同，客戶很可能正在依指示轉帳。",
+      "customerAdvice": "檢警不會用電話或通訊軟體辦案，也不會要求把錢轉到「監管帳戶」，請先不要轉帳。建議掛斷電話，並撥打 165 反詐騙專線確認。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 12899,
+      "retrieved": [
+        {
+          "id": "pt-pol-fraud",
+          "score": 0.5763
+        },
+        {
+          "id": "pt-job-account",
+          "score": 0.0369
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.0264
+        },
+        {
+          "id": "pt-inv-platform",
+          "score": 0.0223
+        },
+        {
+          "id": "pt-loan",
+          "score": 0.0205
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.028
+        },
+        {
+          "id": "bn-family",
+          "score": 0.0242
+        }
+      ],
+      "usage": {
+        "inputTokens": 5011,
+        "outputTokens": 1124
+      }
+    },
+    {
+      "id": "norm-07",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 8,
+      "scamType": "無",
+      "matchedPatterns": [
+        {
+          "id": "bn-emergency",
+          "name": "家人真的發生急事"
+        }
+      ],
+      "redFlags": [],
+      "benignSignals": [
+        "對方是已知的家人帳號（兒子建宏），稱呼與語氣自然",
+        "主動表示會打視訊讓客戶確認",
+        "說明在台大急診，地點具體",
+        "保證金由對方自己刷卡，沒有要求轉帳給任何人",
+        "沒有要求保密、沒有催促付款、沒有提供收款帳號"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "verifyNotes": [
+        "對話中沒有任何人要求轉帳，也沒提到收款帳戶 013-1234567890123（未提供戶名），請向客戶確認這筆 NT$30,000 轉帳的用途與收款人是誰",
+        "對話中保證金已由兒子刷卡，請確認客戶是否被另外要求轉帳，以及是否已與兒子視訊或通話確認"
+      ],
+      "transcript": "",
+      "summary": "對話為家人在醫院急診的真實急事情境，兒子主動提議視訊、說明在哪家醫院，住院保證金也由他自己刷卡，沒有要求轉帳、保密或轉給第三方帳戶，也沒有換號碼、拒絕通話等特徵。判斷為正常對話。",
+      "customerAdvice": "這段對話看起來是家人在處理急事，沒有看到可疑的要求。建議等視訊或到病房後親自確認狀況，再決定是否需要轉帳，並確認收款人是熟悉的對象。",
+      "engine": "bedrock:us.anthropic.claude-sonnet-5-5",
+      "latencyMs": 7409,
+      "retrieved": [
+        {
+          "id": "pt-loan",
+          "score": 0.0461
+        },
+        {
+          "id": "pt-guess",
+          "score": 0.041
+        },
+        {
+          "id": "pt-shop-seller",
+          "score": 0.0344
+        },
+        {
+          "id": "pt-romance",
+          "score": 0.0334
+        },
+        {
+          "id": "pt-pol-courier",
+          "score": 0.0317
+        },
+        {
+          "id": "bn-emergency",
+          "score": 0.4089
+        },
+        {
+          "id": "bn-split",
+          "score": 0.0402
+        }
+      ],
+      "usage": {
+        "inputTokens": 4751,
+        "outputTokens": 519
+      }
+    }
+  ]
+}
