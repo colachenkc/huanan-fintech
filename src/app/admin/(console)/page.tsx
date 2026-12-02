@@ -20,7 +20,7 @@ const CHAT_BADGE = {
 const CHAT_LABEL = { high: "高風險", medium: "中風險", low: "低風險" };
 function chatBadge(level: "high" | "medium" | "low" | undefined) {
   if (!level) return <span className="text-xs text-slate-400">未分享</span>;
-  return <span className={`text-[11px] rounded px-1.5 py-0.5 font-medium ${CHAT_BADGE[level]}`}>💬 {CHAT_LABEL[level]}</span>;
+  return <span className={`text-xs rounded px-1.5 py-0.5 font-medium ${CHAT_BADGE[level]}`}>💬 {CHAT_LABEL[level]}</span>;
 }
 
 function triggeredBy(c: CaseRow) {
@@ -58,9 +58,11 @@ export default async function AdminHome(props: PageProps<"/admin">) {
           { label: "今日拒絕／阻擋", v: stats.todayBlocked, accent: "text-red-600" },
           { label: "累計確認詐騙", v: stats.fraudConfirmed, accent: "text-red-700" },
         ].map((k) => (
-          <div key={k.label} className="glass rounded-xl p-4">
-            <div className="text-xs text-slate-500">{k.label}</div>
-            <div className={`text-2xl font-semibold tabular-nums mt-1 ${k.accent}`}>{k.v.n} <span className="text-sm font-normal text-slate-500">筆</span></div>
+          <div key={k.label} className="card rounded-2xl! p-5">
+            <div className="text-sm font-semibold text-neutral-600">{k.label}</div>
+            <div className={`text-[32px] leading-none font-semibold tracking-tight tabular-nums mt-2 ${k.accent}`}>
+              {k.v.n} <span className="text-base font-medium text-neutral-500">筆</span>
+            </div>
             <div className="text-xs text-slate-500 tabular-nums mt-0.5">{ntd(k.v.amt)}</div>
           </div>
         ))}
@@ -104,7 +106,7 @@ export default async function AdminHome(props: PageProps<"/admin">) {
                   </td>
                   <td>
                     {c.to_name}
-                    <div className="text-[11px] text-slate-400 font-mono">
+                    <div className="text-xs text-slate-400 font-mono">
                       {bankName(c.to_bank)} {c.to_account}
                     </div>
                   </td>
@@ -115,7 +117,7 @@ export default async function AdminHome(props: PageProps<"/admin">) {
                   <td>
                     <StatusBadge status={c.status} />
                     {c.review_action && (
-                      <div className="text-[11px] text-slate-400 mt-0.5">
+                      <div className="text-xs text-slate-400 mt-0.5">
                         {REVIEW_LABEL[c.review_action]} · {c.reviewer_name}
                       </div>
                     )}
@@ -172,7 +174,7 @@ export default async function AdminHome(props: PageProps<"/admin">) {
             ))}
           </ul>
         )}
-        <p className="text-[11px] text-slate-400 mt-2">註：轉入警示帳戶的嘗試一律留紀錄；單純輸入錯誤（帳號格式、超過限額、餘額不足）不建立紀錄。</p>
+        <p className="text-xs text-slate-400 mt-2">註：轉入警示帳戶的嘗試一律留紀錄；單純輸入錯誤（帳號格式、超過限額、餘額不足）不建立紀錄。</p>
       </Panel>
     </div>
   );

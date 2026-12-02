@@ -10,6 +10,7 @@ import { EcommerceDash } from "@/components/ui/hero-financial-utils/assets-index
 import MotionDrawer from "@/components/ui/hero-financial-utils/motion-drawer";
 import { TimelineAnimation } from "@/components/ui/hero-financial-utils/timeline-animation";
 import { useMediaQuery } from "@/components/ui/hero-financial-utils/use-media-query";
+import { LightStreaks } from "@/components/ui/light-streaks";
 
 const NAV = [
   { href: "#features", label: "功能" },
@@ -28,39 +29,6 @@ function Logo({ className = "" }: { className?: string }) {
       </span>
       <span className="text-xl font-bold tracking-tight text-slate-900">安心銀行</span>
     </div>
-  );
-}
-
-function LightStreaks() {
-  return (
-    <svg width="358" height="483" viewBox="0 0 358 483" className="absolute top-0 z-1 left-0 pointer-events-none" fill="none" aria-hidden="true">
-      <g filter="url(#hero_blur_a)">
-        <rect x="-86.9961" y="-33.114" width="72" height="541" rx="36" transform="rotate(-30.8182 -86.9961 -33.114)" fill="url(#hero_grad_a)" />
-      </g>
-      <g filter="url(#hero_blur_b)">
-        <rect x="-17" y="-135.113" width="50.0937" height="541" rx="25.0469" transform="rotate(-30.8182 -17 -135.113)" fill="url(#hero_grad_b)" />
-      </g>
-      <defs>
-        <filter id="hero_blur_a" x="-137.641" y="-120.646" width="440.285" height="602.787" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-          <feFlood floodOpacity="0" result="BackgroundImageFix" />
-          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
-          <feGaussianBlur stdDeviation="32" />
-        </filter>
-        <filter id="hero_blur_b" x="-71.707" y="-215.486" width="429.598" height="599.69" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-          <feFlood floodOpacity="0" result="BackgroundImageFix" />
-          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
-          <feGaussianBlur stdDeviation="32" />
-        </filter>
-        <linearGradient id="hero_grad_a" x1="-50.9961" y1="-33.114" x2="-50.9961" y2="507.886" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#91bbfb" />
-          <stop offset="1" stopColor="#E6F1FF" />
-        </linearGradient>
-        <linearGradient id="hero_grad_b" x1="8.04686" y1="-135.113" x2="8.04686" y2="405.887" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#8dbafd" />
-          <stop offset="1" stopColor="#c1d9f8" />
-        </linearGradient>
-      </defs>
-    </svg>
   );
 }
 
@@ -103,7 +71,7 @@ export const HeroFinancial = () => {
     <div className="bg-[#f7f9fc] text-[#1e293b]">
       <section ref={timelineRef} className="min-h-screen relative overflow-hidden flex flex-col items-center pb-16">
         <div className="absolute inset-0 z-0 bg-[radial-gradient(70%_50%_at_50%_0%,#dbeafe_0%,transparent_70%),radial-gradient(40%_40%_at_90%_30%,#e0e7ff_0%,transparent_70%)]" />
-        <LightStreaks />
+        <LightStreaks className="absolute top-0 left-0 z-1 pointer-events-none" />
         <TimelineAnimation
           timelineRef={timelineRef}
           animationNum={5}

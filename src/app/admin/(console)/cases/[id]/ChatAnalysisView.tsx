@@ -56,7 +56,7 @@ export default function ChatAnalysisView({ rec }: { rec: ChatRecord }) {
             {r.redFlags.map((f, i) => (
               <li key={i} className="text-sm">
                 <span className="bg-red-50 border-l-4 border-red-300 px-2 py-0.5">「{f.quote}」</span>
-                <span className={`ml-1 text-[11px] ${f.verified ? "text-emerald-700" : "text-slate-400"}`}>
+                <span className={`ml-1 text-xs ${f.verified ? "text-emerald-700" : "text-slate-400"}`}>
                   {f.verified ? "✓ 已核對原文" : "未能核對原文"}
                 </span>
                 <div className="text-slate-600 text-xs mt-0.5 pl-1">{f.reason}</div>

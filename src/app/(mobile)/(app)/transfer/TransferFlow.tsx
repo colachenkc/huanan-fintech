@@ -1,8 +1,11 @@
 "use client";
 
+import { AlertTriangle, CheckCircle2, MessageSquareText, PauseCircle, Plus, ShieldAlert, Undo2, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { IconTile, PageTitle, Tag } from "@/components/bank-ui";
 import { OWN_BANK, bankName, ntd } from "@/lib/banks";
+import { cn } from "@/lib/utils";
 import { cancelTransferAction, confirmTransferAction, startTransferAction, type RiskNotice, type TransferView } from "./actions";
 
 interface AccountOpt {
@@ -24,6 +27,35 @@ interface Limits {
 }
 
 type Step = { kind: "form" } | { kind: "confirm"; transfer: TransferView; sms: string; notice?: RiskNotice } | { kind: "result"; transfer: TransferView };
+
+const LABEL = "text-sm font-semibold text-neutral-700";
+
+function Steps({ current }: { current: 1 | 2 | 3 }) {
+  const items = ["填寫資料", "簡訊驗證", "完成"];
+  return (
+    <ol className="flex items-center gap-2 px-1">
+      {items.map((label, i) => {
+        const n = i + 1;
+        const done = n < current;
+        const on = n === current;
+        return (
+          <li key={label} className="flex items-center gap-2 flex-1 last:flex-none">
+            <span
+              className={cn(
+                "grid place-items-center w-6 h-6 rounded-full text-xs font-bold shrink-0",
+                on ? "bg-linear-to-br from-blue-500 to-blue-300 text-white shadow-sm shadow-blue-500/30" : done ? "bg-blue-100 text-blue-600" : "bg-neutral-200 text-neutral-500",
+              )}
+            >
+              {n}
+            </span>
+            <span className={cn("text-[13px] font-semibold whitespace-nowrap", on ? "text-neutral-900" : "text-neutral-500")}>{label}</span>
+            {n < 3 && <span className="h-px flex-1 bg-neutral-200" />}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 export default function TransferFlow({
   accounts,
@@ -54,17 +86,21 @@ export default function TransferFlow({
   const designated = Boolean(payee?.designated);
   const limit = designated ? limits.designated.single : limits.nonDesignated.single;
 
+  // 換步驟時捲回頂端（否則會停在「下一步」按鈕的位置，看不到上方的簡訊與風險提醒）
+  function go(next: Step) {
+    setStep(next);
+    document.querySelector("main")?.scrollTo({ top: 0 });
+  }
+
   function submit() {
     setError("");
-    const target = payee
-      ? { toBank: payee.bankCode, toAccount: payee.accountNo, toName: payee.name }
-      : manual;
+    const target = payee ? { toBank: payee.bankCode, toAccount: payee.accountNo, toName: payee.name } : manual;
     startTransition(async () => {
       const r = await startTransferAction({ fromAccount, ...target, amount: Number(amount), memo });
       if (!r.ok) return setError(r.error);
-      if (r.transfer.status !== "pending_otp") return setStep({ kind: "result", transfer: r.transfer });
+      if (r.transfer.status !== "pending_otp") return go({ kind: "result", transfer: r.transfer });
       setOtp("");
-      setStep({ kind: "confirm", transfer: r.transfer, sms: r.simulatedSms ?? "", notice: r.notice });
+      go({ kind: "confirm", transfer: r.transfer, sms: r.simulatedSms ?? "", notice: r.notice });
     });
   }
 
@@ -73,12 +109,12 @@ export default function TransferFlow({
     startTransition(async () => {
       const r = await confirmTransferAction(t.id, otp);
       if (!r.ok) return setError(r.error);
-      setStep({ kind: "result", transfer: r.transfer });
+      go({ kind: "result", transfer: r.transfer });
     });
   }
 
   function reset() {
-    setStep({ kind: "form" });
+    go({ kind: "form" });
     setAmount("");
     setMemo("");
     setError("");
@@ -88,30 +124,42 @@ export default function TransferFlow({
   if (step.kind === "result") {
     const t = step.transfer;
     const meta = {
-      completed: { icon: "✅", title: "轉帳成功", color: "text-emerald-600" },
-      held: { icon: "⏸️", title: "交易審核中", color: "text-amber-600" },
-      rejected: { icon: "⛔", title: "交易未完成", color: "text-red-600" },
-      cancelled: { icon: "↩️", title: "交易已取消", color: "text-slate-500" },
-    }[t.status as "completed" | "held" | "rejected" | "cancelled"] ?? { icon: "ℹ️", title: t.status, color: "" };
+      completed: { icon: CheckCircle2, tone: "green" as const, title: "轉帳成功", color: "text-emerald-700" },
+      held: { icon: PauseCircle, tone: "amber" as const, title: "交易審核中", color: "text-amber-700" },
+      rejected: { icon: XCircle, tone: "red" as const, title: "交易未完成", color: "text-red-700" },
+      cancelled: { icon: Undo2, tone: "neutral" as const, title: "交易已取消", color: "text-neutral-700" },
+    }[t.status as "completed" | "held" | "rejected" | "cancelled"] ?? { icon: CheckCircle2, tone: "neutral" as const, title: t.status, color: "" };
     return (
-      <div className="p-4 space-y-4">
-        <div className="glass rounded-2xl p-6 text-center">
-          <div className="text-4xl">{meta.icon}</div>
-          <h2 className={`text-lg font-semibold mt-2 ${meta.color}`}>{meta.title}</h2>
-          <div className="text-3xl font-semibold tabular-nums mt-3">{ntd(t.amount)}</div>
-          {t.statusReason && <p className="text-sm text-slate-600 mt-3 bg-white/50 rounded-lg p-3">{t.statusReason}</p>}
-        </div>
+      <div className="px-4 pt-6 pb-6 space-y-4">
+        <Steps current={3} />
+        <section className="card p-6 text-center">
+          <div className="flex justify-center">
+            <IconTile icon={meta.icon} tone={meta.tone} size="lg" />
+          </div>
+          <h2 className={`text-xl font-semibold mt-4 ${meta.color}`}>{meta.title}</h2>
+          <div className="text-[36px] leading-none font-semibold tracking-tight tabular-nums mt-3 text-neutral-900">{ntd(t.amount)}</div>
+          {t.statusReason && <p className="text-[15px] text-neutral-700 mt-4 bg-neutral-50 border border-neutral-100 rounded-2xl p-4 text-left leading-relaxed">{t.statusReason}</p>}
+        </section>
         {t.status === "held" && (
-          <Link href={`/share?transfer=${t.id}`} className="block glass-strong ring-2 ring-brand/30 rounded-2xl p-4">
-            <div className="font-medium text-brand">🛡️ 有人叫您轉這筆錢嗎？</div>
-            <p className="text-sm text-slate-600 mt-1">把對話分享給我們，AI 會立刻幫您檢查是不是詐騙，也能加快審核。</p>
-            <div className="text-sm text-brand mt-2">分享對話 ›</div>
+          <Link href={`/share?transfer=${t.id}`} className="block card p-5 ring-2 ring-blue-200">
+            <div className="flex items-start gap-3">
+              <IconTile icon={MessageSquareText} size="sm" />
+              <div>
+                <div className="text-[15px] font-semibold text-neutral-900">有人叫您轉這筆錢嗎？</div>
+                <p className="text-sm text-neutral-600 mt-1 leading-relaxed">把對話分享給我們，AI 會立刻幫您檢查是不是詐騙，也能加快審核。</p>
+                <div className="text-sm font-semibold text-blue-600 mt-2">分享對話 ›</div>
+              </div>
+            </div>
           </Link>
         )}
         <Receipt t={t} />
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={reset} className="glass rounded-xl py-3 text-sm">再轉一筆</button>
-          <Link href="/" className="brand-gradient text-white rounded-xl py-3 text-sm text-center">回首頁</Link>
+          <button onClick={reset} className="btn-soft rounded-xl py-3 text-[15px]">
+            再轉一筆
+          </button>
+          <Link href="/" className="btn-primary rounded-xl py-3 text-[15px] text-center">
+            回首頁
+          </Link>
         </div>
       </div>
     );
@@ -120,49 +168,53 @@ export default function TransferFlow({
   // ─────────── 確認 + OTP ───────────
   if (step.kind === "confirm") {
     const t = step.transfer;
+    const high = step.notice?.level === "high";
     return (
-      <div className="p-4 space-y-4">
+      <div className="px-4 pt-6 pb-6 space-y-4">
+        <Steps current={2} />
         {/* 模擬手機簡訊通知 */}
-        <div className="bg-slate-800/95 text-white rounded-2xl p-3 shadow-lg text-xs">
-          <div className="flex justify-between text-white/60 mb-1">
-            <span>💬 訊息（模擬簡訊）</span>
+        <div className="ink-button rounded-2xl p-4 text-sm leading-relaxed">
+          <div className="flex justify-between text-white/60 text-xs font-semibold mb-1.5">
+            <span>訊息・模擬簡訊</span>
             <span>現在</span>
           </div>
           {step.sms}
         </div>
 
-        <h2 className="font-semibold">確認轉帳資料</h2>
-        <Receipt t={t} />
-
         {step.notice && (
-          <div className={`rounded-2xl p-4 text-sm border ${step.notice.level === "high" ? "bg-red-50 border-red-200 text-red-900" : "bg-amber-50 border-amber-200 text-amber-900"}`}>
-            <p className="font-semibold">{step.notice.level === "high" ? "⏸️ 這筆轉帳需要專員確認" : "⚠️ 轉帳前請再確認一下"}</p>
-            {step.notice.level === "high" && (
-              <p className="mt-1 font-medium">送出後，這筆轉帳將暫停並由專員與您確認，款項不會立即扣除。</p>
-            )}
-            <p className="mt-1">這筆轉帳和您平常的習慣不太一樣：</p>
-            <ul className="mt-1 list-disc pl-5 space-y-0.5">
-              {step.notice.reasons.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-            <p className="mt-2">
-              如果是有人透過電話、LINE 或網路要求您轉帳（例如投資老師、檢警、客服、網友），請先停止，撥打 <b>165</b> 反詐騙專線確認。
-            </p>
-          </div>
+          <section className={cn("rounded-3xl border p-5", high ? "bg-red-50/90 border-red-200 text-red-950" : "bg-amber-50/90 border-amber-200 text-amber-950")}>
+            <div className="flex items-start gap-3">
+              <IconTile icon={high ? ShieldAlert : AlertTriangle} tone={high ? "red" : "amber"} size="sm" />
+              <div className="min-w-0">
+                <p className="text-[15px] font-semibold">{high ? "這筆轉帳需要專員確認" : "轉帳前請再確認一下"}</p>
+                {high && <p className="text-sm font-semibold mt-1">送出後，這筆轉帳將暫停並由專員與您確認，款項不會立即扣除。</p>}
+                <p className="text-sm mt-2">這筆轉帳和您平常的習慣不太一樣：</p>
+                <ul className="text-sm mt-1 list-disc pl-5 space-y-0.5">
+                  {step.notice.reasons.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+                <p className="text-sm mt-2 leading-relaxed">
+                  如果是有人透過電話、LINE 或網路要求您轉帳（例如投資老師、檢警、客服、網友），請先停止，撥打 <b>165</b> 反詐騙專線確認。
+                </p>
+              </div>
+            </div>
+          </section>
         )}
 
-        <div className="glass rounded-2xl p-4">
-          <label className="text-sm text-slate-600">簡訊驗證碼（OTP）</label>
+        <Receipt t={t} />
+
+        <section className="card p-5">
+          <label className={LABEL}>簡訊驗證碼</label>
           <input
             value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
             inputMode="numeric"
-            placeholder="請輸入 6 位數驗證碼"
-            className="mt-2 w-full border border-slate-200 rounded-xl px-4 py-3 text-center text-lg tracking-[0.5em] font-mono"
+            placeholder="6 位數驗證碼"
+            className="field mt-2 text-center text-xl! tracking-[0.5em] font-mono placeholder:tracking-normal placeholder:text-base placeholder:font-sans"
           />
-          {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
-        </div>
+          {error && <p className="text-sm font-medium text-red-600 mt-2">{error}</p>}
+        </section>
 
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -172,15 +224,11 @@ export default function TransferFlow({
                 reset();
               });
             }}
-            className="glass rounded-xl py-3 text-sm"
+            className="btn-soft rounded-xl py-3 text-[15px]"
           >
             取消
           </button>
-          <button
-            onClick={() => confirm(t)}
-            disabled={pending || otp.length !== 6}
-            className="brand-gradient text-white rounded-xl py-3 text-sm disabled:opacity-50"
-          >
+          <button onClick={() => confirm(t)} disabled={pending || otp.length !== 6} className="btn-primary rounded-xl py-3 text-[15px] disabled:opacity-50">
             {pending ? "處理中…" : "確認轉帳"}
           </button>
         </div>
@@ -190,55 +238,80 @@ export default function TransferFlow({
 
   // ─────────── 填寫表單 ───────────
   return (
-    <div className="p-4 space-y-4">
-      <section className="glass rounded-2xl p-4">
-        <label className="text-xs text-slate-500">轉出帳戶</label>
-        <select value={fromAccount} onChange={(e) => setFromAccount(e.target.value)} className="mt-1 w-full bg-white/60 rounded-lg px-3 py-2 text-sm">
+    <div className="px-4 pt-6 pb-6 space-y-4">
+      <PageTitle title="轉帳" subtitle="每一筆轉帳都會經過 AI 防詐檢查。" />
+      <Steps current={1} />
+
+      <section className="card p-5">
+        <label className={LABEL}>轉出帳戶</label>
+        <select value={fromAccount} onChange={(e) => setFromAccount(e.target.value)} className="field mt-2">
           {accounts.map((a) => (
             <option key={a.accountNo} value={a.accountNo}>
               {a.type} {a.accountNo}
             </option>
           ))}
         </select>
-        {from && <p className="text-xs text-slate-500 mt-2">可用餘額 <b className="tabular-nums text-slate-800">{ntd(from.balance)}</b></p>}
+        {from && (
+          <p className="text-sm text-neutral-600 mt-2">
+            可用餘額 <b className="tabular-nums text-neutral-900">{ntd(from.balance)}</b>
+          </p>
+        )}
       </section>
 
-      <section className="glass rounded-2xl p-4">
-        <label className="text-xs text-slate-500">轉入對象</label>
-        <div className="mt-2 space-y-2">
-          {payees.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPayeeId(p.id)}
-              className={`w-full text-left rounded-xl border px-3 py-2.5 ${payeeId === p.id ? "border-brand bg-brand-light/40" : "border-slate-200"}`}
-            >
-              <div className="flex items-center gap-2 text-sm">
-                <span className="font-medium">{p.nickname ?? p.name}</span>
-                {p.nickname && <span className="text-slate-500">{p.name}</span>}
-                {p.designated && <span className="ml-auto text-[10px] bg-brand text-white rounded px-1.5 py-0.5">約定</span>}
-              </div>
-              <div className="text-[11px] text-slate-400 font-mono">
-                {bankName(p.bankCode)} {p.bankCode}-{p.accountNo}
-              </div>
-            </button>
-          ))}
+      <section className="card p-5">
+        <label className={LABEL}>轉入對象</label>
+        <div className="mt-3 space-y-2">
+          {payees.map((p) => {
+            const on = payeeId === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPayeeId(p.id)}
+                className={cn(
+                  "w-full text-left rounded-2xl border px-4 py-3 flex items-center gap-3 transition",
+                  on ? "border-blue-400 bg-blue-50/70 ring-4 ring-blue-500/10" : "border-neutral-200 bg-white hover:border-neutral-300",
+                )}
+              >
+                <span
+                  className={cn(
+                    "grid place-items-center w-10 h-10 rounded-full text-[15px] font-bold shrink-0",
+                    on ? "bg-linear-to-br from-blue-500 to-blue-300 text-white" : "bg-neutral-100 text-neutral-600",
+                  )}
+                >
+                  {(p.nickname ?? p.name).slice(0, 1)}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="text-[15px] font-semibold text-neutral-900">{p.nickname ?? p.name}</span>
+                    {p.nickname && <span className="text-sm text-neutral-500 truncate">{p.name}</span>}
+                    {p.designated && <Tag tone="blue">約定</Tag>}
+                  </span>
+                  <span className="block text-[13px] text-neutral-500 mt-0.5">
+                    {bankName(p.bankCode)} <span className="font-mono">{p.bankCode}-{p.accountNo}</span>
+                  </span>
+                </span>
+              </button>
+            );
+          })}
           <button
             type="button"
             onClick={() => setPayeeId("new")}
-            className={`w-full text-left rounded-xl border px-3 py-2.5 text-sm ${payeeId === "new" ? "border-brand bg-brand-light/40" : "border-slate-200 border-dashed"}`}
+            className={cn(
+              "w-full rounded-2xl border px-4 py-3 flex items-center gap-3 text-[15px] font-semibold transition",
+              payeeId === "new" ? "border-blue-400 bg-blue-50/70 text-blue-700 ring-4 ring-blue-500/10" : "border-dashed border-neutral-300 text-neutral-600",
+            )}
           >
-            ＋ 輸入其他帳號（非約定）
+            <span className="grid place-items-center w-10 h-10 rounded-full bg-neutral-100 text-neutral-600">
+              <Plus size={18} />
+            </span>
+            輸入其他帳號（非約定）
           </button>
         </div>
 
         {payeeId === "new" && (
           <div className="mt-3 space-y-2">
-            <select
-              value={manual.toBank}
-              onChange={(e) => setManual({ ...manual, toBank: e.target.value })}
-              className="w-full bg-white/60 rounded-lg px-3 py-2 text-sm"
-            >
+            <select value={manual.toBank} onChange={(e) => setManual({ ...manual, toBank: e.target.value })} className="field">
               {banks.map((b) => (
                 <option key={b.code} value={b.code}>
                   {b.code} {b.name}
@@ -250,47 +323,47 @@ export default function TransferFlow({
               onChange={(e) => setManual({ ...manual, toAccount: e.target.value })}
               inputMode="numeric"
               placeholder="轉入帳號"
-              className="w-full bg-white/60 rounded-lg px-3 py-2 text-sm font-mono"
+              className="field font-mono"
             />
             <input
               value={manual.toName}
               onChange={(e) => setManual({ ...manual, toName: e.target.value })}
               placeholder={manual.toBank === OWN_BANK.code ? "戶名（同行帳戶會自動帶出）" : "戶名（選填）"}
-              className="w-full bg-white/60 rounded-lg px-3 py-2 text-sm"
+              className="field"
             />
           </div>
         )}
       </section>
 
-      <section className="glass rounded-2xl p-4 space-y-3">
+      <section className="card p-5 space-y-4">
         <div>
-          <label className="text-xs text-slate-500">轉帳金額</label>
-          <div className="flex items-center mt-1 bg-white/60 rounded-lg px-3">
-            <span className="text-slate-400 text-sm">NT$</span>
+          <label className={LABEL}>轉帳金額</label>
+          <div className="mt-2 flex items-baseline gap-2 rounded-2xl bg-white border border-neutral-200 px-4 py-3 focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-500/10">
+            <span className="text-lg font-semibold text-neutral-500">NT$</span>
             <input
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
               inputMode="numeric"
               placeholder="0"
-              className="flex-1 bg-transparent px-2 py-2.5 text-xl tabular-nums outline-none"
+              className="flex-1 min-w-0 bg-transparent text-[30px] leading-none font-semibold tracking-tight tabular-nums outline-none text-neutral-900 placeholder:text-neutral-300"
             />
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">
+          <p className="text-[13px] text-neutral-500 mt-2">
             {designated ? "約定帳戶" : "非約定帳戶"}單筆上限 {ntd(limit)}
             {!designated && `，每日 ${ntd(limits.nonDesignated.daily)}，每月 ${ntd(limits.nonDesignated.monthly)}`}
           </p>
         </div>
         <div>
-          <label className="text-xs text-slate-500">附言（選填，20 字內）</label>
-          <input value={memo} onChange={(e) => setMemo(e.target.value)} maxLength={20} className="mt-1 w-full bg-white/60 rounded-lg px-3 py-2 text-sm" />
+          <label className={LABEL}>附言（選填，20 字內）</label>
+          <input value={memo} onChange={(e) => setMemo(e.target.value)} maxLength={20} className="field mt-2" />
         </div>
       </section>
 
-      {error && <p className="text-sm text-red-600 bg-red-50 rounded-xl p-3">{error}</p>}
+      {error && <p className="text-[15px] font-medium text-red-700 bg-red-50 border border-red-100 rounded-2xl p-4">{error}</p>}
       <button
         onClick={submit}
         disabled={pending || !amount || (payeeId === "new" && !manual.toAccount)}
-        className="w-full brand-gradient text-white rounded-xl py-3.5 font-medium disabled:opacity-50"
+        className="w-full btn-primary rounded-xl py-3.5 text-base disabled:opacity-50"
       >
         {pending ? "檢查中…" : "下一步"}
       </button>
@@ -304,17 +377,17 @@ function Receipt({ t }: { t: TransferView }) {
     ["轉入銀行", `${t.toBank} ${bankName(t.toBank)}`],
     ["轉入帳號", <span key="a" className="font-mono">{t.toAccount}</span>],
     ["戶名", t.toName],
-    ["金額", <b key="m" className="tabular-nums">{ntd(t.amount)}</b>],
+    ["金額", <b key="m" className="tabular-nums text-neutral-900">{ntd(t.amount)}</b>],
     ["附言", t.memo || "—"],
     ["帳號類型", t.designated ? "約定轉入帳號" : "非約定轉入帳號"],
-    ["交易序號", <span key="i" className="font-mono text-xs">{t.id}</span>],
+    ["交易序號", <span key="i" className="font-mono text-[13px]">{t.id}</span>],
   ];
   return (
-    <dl className="glass rounded-2xl p-4 text-sm divide-y divide-slate-100">
+    <dl className="card px-5 py-2 divide-y divide-neutral-100">
       {rows.map(([k, v]) => (
-        <div key={k} className="flex justify-between py-2 gap-4">
-          <dt className="text-slate-500 shrink-0">{k}</dt>
-          <dd className="text-right break-all">{v}</dd>
+        <div key={k} className="flex justify-between py-3 gap-4 text-[15px]">
+          <dt className="text-neutral-500 shrink-0">{k}</dt>
+          <dd className="text-right break-all text-neutral-800 font-medium">{v}</dd>
         </div>
       ))}
     </dl>

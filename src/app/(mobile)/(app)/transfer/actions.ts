@@ -31,12 +31,34 @@ export type ActionResult =
   | { ok: true; transfer: TransferView; simulatedSms?: string; notice?: RiskNotice }
   | { ok: false; error: string };
 
+/**
+ * 給客戶看的白話說明（後台的因素說明含「P90」「高齡客戶」等內部用語，不適合直接給客戶看）。
+ * null 表示這個因素不對客戶顯示。
+ */
+const CUSTOMER_REASON: Record<string, string | null> = {
+  newPayee: "第一次轉帳給這個帳戶",
+  amountSpike: "金額比您平常的轉帳高出許多",
+  balanceDrain: "這筆會轉出您大部分的存款",
+  payeeJustAdded: "收款人是剛剛才新增的帳號",
+  night: "在深夜時段轉帳",
+  memo: "附言內容和常見的詐騙說法相似",
+  velocity: "短時間內轉給了好幾個新帳戶",
+  sharedRecipient: "這個收款帳戶近期有異常的轉入紀錄",
+  chat: "您分享的對話有詐騙的跡象",
+  elderly: null,
+  noHistory: null,
+};
+
 function riskNotice(guardResults: string): RiskNotice | undefined {
   const risk = (JSON.parse(guardResults) as GuardResult[]).findLast((g) => g.guard === "risk")?.detail as
-    | { level: string; factors: { label: string; points: number }[] }
+    | { level: string; factors: { key: string; label: string; points: number }[] }
     | undefined;
   if (!risk || (risk.level !== "medium" && risk.level !== "high")) return undefined;
-  return { level: risk.level, reasons: risk.factors.filter((f) => f.points > 0).map((f) => f.label) };
+  const reasons = risk.factors
+    .filter((f) => f.points > 0)
+    .map((f) => (f.key in CUSTOMER_REASON ? CUSTOMER_REASON[f.key] : f.label))
+    .filter((r): r is string => Boolean(r));
+  return { level: risk.level, reasons };
 }
 
 function view(t: Awaited<ReturnType<typeof createTransfer>> & { ok: true }): TransferView {

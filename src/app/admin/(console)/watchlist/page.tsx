@@ -28,7 +28,7 @@ export default async function WatchlistPage() {
               <tr key={`${w.bank_code}-${w.account_no}`}>
                 <td className="py-2">
                   <div className="font-mono">{w.bank_code}-{w.account_no}</div>
-                  <div className="text-[11px] text-slate-400">{bankName(w.bank_code)}</div>
+                  <div className="text-xs text-slate-400">{bankName(w.bank_code)}</div>
                 </td>
                 <td className="text-slate-600 max-w-xs">{w.reason}</td>
                 <td className="text-xs">{SOURCE[w.source] ?? w.source}</td>

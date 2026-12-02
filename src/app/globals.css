@@ -24,11 +24,22 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-sans: var(--font-latin), var(--font-cjk), "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-mono: var(--font-geist-mono);
   --color-brand: #2563eb;
   --color-brand-dark: #1d4ed8;
   --color-brand-light: #dbeafe;
+
+  /* 字級：最小字從 12px 提高到 13px；淺灰色加深，避免「又細又小又淡」 */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --color-slate-400: #64748b;
+  --color-slate-500: #4b5563;
+  --color-slate-600: #374151;
+  --color-neutral-400: #737373;
+  --color-neutral-500: #525252;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -56,6 +67,10 @@
 body {
   background: var(--background);
   color: var(--foreground);
+  letter-spacing: 0.005em;
+}
+h1, h2, h3 {
+  letter-spacing: -0.01em;
 }
 
 /*
@@ -117,4 +132,54 @@ body {
 /* 頁首用：同樣的漸層但不帶陰影，避免和下方區塊之間出現接縫 */
 @utility brand-gradient-flat {
   background: linear-gradient(180deg, #60a5fa -40%, #3b82f6 40%, #2563eb 100%);
+}
+
+/* ───── 按鈕（與產品介紹頁一致） ───── */
+@utility btn-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #60a5fa 100%);
+  color: #fff;
+  border: 1px solid #93c5fd;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 8px 20px rgba(37, 99, 235, 0.18);
+  font-weight: 600;
+}
+@utility btn-soft {
+  background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 50%, #d4d4d4 120%);
+  color: #171717;
+  border: 1px solid #d4d4d4;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  font-weight: 600;
+}
+
+/* 卡片：白色毛玻璃（產品介紹頁的卡片樣式） */
+@utility card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #ffffff;
+  border-radius: 1.5rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px rgba(37, 99, 235, 0.06);
+}
+
+/* 輸入框 */
+@utility field {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.875rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.9375rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  &:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+  }
+}
+
+/* App 背景：淡藍底＋頂部藍色光暈（產品介紹頁的背景） */
+@utility app-backdrop {
+  background:
+    radial-gradient(80% 35% at 50% 0%, #dbeafe 0%, transparent 70%),
+    radial-gradient(50% 30% at 100% 25%, #e0e7ff 0%, transparent 70%),
+    #f7f9fc;
 }

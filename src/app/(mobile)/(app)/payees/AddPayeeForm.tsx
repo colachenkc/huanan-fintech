@@ -6,20 +6,20 @@ import { addPayeeAction } from "./actions";
 export default function AddPayeeForm({ banks }: { banks: { code: string; name: string }[] }) {
   const [error, action, pending] = useActionState(addPayeeAction, null);
   return (
-    <form action={action} className="glass rounded-2xl p-4 space-y-2">
-      <h2 className="text-sm font-semibold mb-1">新增常用帳號</h2>
-      <select name="bank" className="w-full bg-white/60 rounded-lg px-3 py-2 text-sm">
+    <form action={action} className="card p-5 space-y-2.5">
+      <h2 className="text-[17px] font-semibold tracking-tight text-neutral-900 mb-1">新增常用帳號</h2>
+      <select name="bank" className="field">
         {banks.map((b) => (
           <option key={b.code} value={b.code}>
             {b.code} {b.name}
           </option>
         ))}
       </select>
-      <input name="account" inputMode="numeric" placeholder="帳號" className="w-full bg-white/60 rounded-lg px-3 py-2 text-sm font-mono" />
-      <input name="name" placeholder="戶名" className="w-full bg-white/60 rounded-lg px-3 py-2 text-sm" />
-      <input name="nickname" placeholder="暱稱（選填）" className="w-full bg-white/60 rounded-lg px-3 py-2 text-sm" />
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <button disabled={pending} className="w-full brand-gradient text-white rounded-xl py-2.5 text-sm disabled:opacity-50">
+      <input name="account" inputMode="numeric" placeholder="帳號" className="field font-mono" />
+      <input name="name" placeholder="戶名" className="field" />
+      <input name="nickname" placeholder="暱稱（選填）" className="field" />
+      {error && <p className="text-sm font-medium text-red-600">{error}</p>}
+      <button disabled={pending} className="w-full btn-primary rounded-xl py-3 text-[15px] disabled:opacity-50">
         {pending ? "新增中…" : "新增"}
       </button>
     </form>

@@ -79,7 +79,7 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
                       ))}
                     </tbody>
                   </table>
-                  <p className="text-[11px] text-slate-500 mt-2">
+                  <p className="text-xs text-slate-500 mt-2">
                     中風險 ≥ {RISK_CONFIG.thresholds.medium}（提醒、列入觀察）・高風險 ≥ {RISK_CONFIG.thresholds.high}（暫停審核）
                   </p>
                 </>
@@ -154,14 +154,14 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
                       {guardSummary(g) && <div className="text-slate-700">{guardSummary(g)}</div>}
                       {g.reason && <div>{g.reason}</div>}
                       {g.detail && g.guard !== "risk" && g.guard !== "chat" && (
-                        <div className="font-mono text-[11px] text-slate-400 mt-0.5 break-all">{JSON.stringify(g.detail)}</div>
+                        <div className="font-mono text-xs text-slate-400 mt-0.5 break-all">{JSON.stringify(g.detail)}</div>
                       )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="text-[11px] text-slate-400 mt-2">每筆交易會檢查兩次（按「下一步」時、輸入 OTP 後），所以同一項目可能出現兩次。</p>
+            <p className="text-xs text-slate-400 mt-2">每筆交易會檢查兩次（按「下一步」時、輸入 OTP 後），所以同一項目可能出現兩次。</p>
           </Panel>
 
           <Panel title="客戶近期交易">
@@ -180,7 +180,7 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
                 ))}
               </tbody>
             </table>
-            <p className="text-[11px] text-slate-400 mt-2">
+            <p className="text-xs text-slate-400 mt-2">
               歷史轉帳支出 {stats.n} 筆，平均 {ntd(Math.round(stats.avgDebit))}，最大單筆 {ntd(stats.maxDebit)}
             </p>
           </Panel>

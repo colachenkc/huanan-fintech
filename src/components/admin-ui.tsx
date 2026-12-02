@@ -20,7 +20,7 @@ const DECISION_STYLE: Record<Decision, string> = {
 const DECISION_LABEL: Record<Decision, string> = { allow: "通過", challenge: "需確認", hold: "暫停", block: "阻擋" };
 
 export function DecisionBadge({ d }: { d: Decision }) {
-  return <span className={`text-[11px] rounded px-1.5 py-0.5 font-medium ${DECISION_STYLE[d]}`}>{DECISION_LABEL[d]}</span>;
+  return <span className={`text-xs rounded px-1.5 py-0.5 font-medium ${DECISION_STYLE[d]}`}>{DECISION_LABEL[d]}</span>;
 }
 
 export const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
@@ -35,19 +35,19 @@ export const REVIEW_LABEL: Record<string, string> = { release: "放行", reject:
 
 export function StatusBadge({ status }: { status: string }) {
   const s = STATUS_LABEL[status] ?? { label: status, cls: "bg-slate-100" };
-  return <span className={`text-[11px] rounded px-1.5 py-0.5 font-medium ${s.cls}`}>{s.label}</span>;
+  return <span className={`text-xs rounded-full px-2 py-0.5 font-semibold ${s.cls}`}>{s.label}</span>;
 }
 
 export function Panel({ title, children, right }: { title?: string; children: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <section className="glass rounded-xl">
+    <section className="card rounded-2xl!">
       {title && (
-        <div className="flex items-center px-4 py-3 border-b border-slate-100">
-          <h2 className="text-sm font-semibold">{title}</h2>
+        <div className="flex items-center px-5 pt-4 pb-3 border-b border-neutral-100">
+          <h2 className="text-base font-semibold tracking-tight text-neutral-900">{title}</h2>
           <div className="ml-auto">{right}</div>
         </div>
       )}
-      <div className="p-4">{children}</div>
+      <div className="p-5">{children}</div>
     </section>
   );
 }

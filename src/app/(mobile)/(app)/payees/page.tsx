@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageTitle, Tag } from "@/components/bank-ui";
 import { BANKS, bankName } from "@/lib/banks";
 import { requireUser } from "@/server/auth";
 import { getPayees } from "@/server/queries";
@@ -9,36 +10,37 @@ export default async function PayeesPage() {
   const user = await requireUser();
   const payees = getPayees(user.id);
   return (
-    <div className="p-4 space-y-4">
-      <section className="glass rounded-2xl px-4 divide-y divide-slate-100">
+    <div className="px-4 pt-6 pb-6 space-y-4">
+      <PageTitle title="常用帳號" subtitle="約定帳號需臨櫃設定，額度較高；App 新增的為常用帳號，適用非約定轉帳限額。" />
+      <section className="card px-5 py-1 divide-y divide-neutral-100">
         {payees.map((p) => (
-          <div key={p.id} className="py-3 flex items-center gap-3">
+          <div key={p.id} className="py-3.5 flex items-center gap-3">
+            <span className="grid place-items-center w-10 h-10 rounded-full bg-neutral-100 text-neutral-600 text-[15px] font-bold shrink-0">
+              {(p.nickname ?? p.name).slice(0, 1)}
+            </span>
             <div className="min-w-0 flex-1">
-              <div className="text-sm flex items-center gap-2">
-                <span className="font-medium">{p.nickname ?? p.name}</span>
-                {p.nickname && <span className="text-slate-500">{p.name}</span>}
-                {p.designated ? (
-                  <span className="text-[10px] bg-brand text-white rounded px-1.5 py-0.5">約定</span>
-                ) : (
-                  <span className="text-[10px] bg-slate-100 text-slate-500 rounded px-1.5 py-0.5">常用</span>
-                )}
+              <div className="flex items-center gap-2">
+                <span className="text-[15px] font-semibold text-neutral-900">{p.nickname ?? p.name}</span>
+                {p.nickname && <span className="text-sm text-neutral-500 truncate">{p.name}</span>}
+                {p.designated ? <Tag tone="blue">約定</Tag> : <Tag>常用</Tag>}
               </div>
-              <div className="text-[11px] text-slate-400 font-mono">
+              <div className="text-[13px] text-neutral-500 font-mono mt-0.5 truncate">
                 {bankName(p.bank_code)} {p.bank_code}-{p.account_no}
               </div>
             </div>
-            <Link href={`/transfer?payee=${p.id}`} className="text-xs text-brand border border-brand rounded-full px-3 py-1">轉帳</Link>
-            {!p.designated && (
-              <form action={deletePayeeAction.bind(null, p.id)}>
-                <button className="text-xs text-slate-400">刪除</button>
-              </form>
-            )}
+            <div className="flex flex-col items-end gap-1.5">
+              <Link href={`/transfer?payee=${p.id}`} className="btn-primary rounded-lg px-3 py-1.5 text-[13px]">
+                轉帳
+              </Link>
+              {!p.designated && (
+                <form action={deletePayeeAction.bind(null, p.id)}>
+                  <button className="text-[13px] font-semibold text-neutral-500 hover:text-red-600">刪除</button>
+                </form>
+              )}
+            </div>
           </div>
         ))}
       </section>
-      <p className="text-[11px] text-slate-500 px-1">
-        「約定帳號」需臨櫃或線上身分驗證後設定，可享較高轉帳額度；App 新增的為「常用帳號」，適用非約定轉帳限額。
-      </p>
       <AddPayeeForm banks={BANKS} />
     </div>
   );
