@@ -3,6 +3,7 @@ import { OWN_BANK, bankName } from "../../lib/banks";
 import type { SessionUser } from "../auth";
 import { db, newId, tx } from "../db";
 import { getAccount, type Payee, type Transfer } from "../queries";
+import { needsEvidence } from "../fraud/care";
 import { GUARDS } from "./guards";
 import type { Decision, GuardResult, TransferContext, TransferDraft } from "./types";
 
@@ -126,7 +127,13 @@ function insertTransfer(
 }
 
 /** 第二步：輸入 OTP → 再跑一次 guards → 執行 */
-export async function confirmTransfer(user: SessionUser, transferId: string, otp: string, careAnswers: Record<string, string> = {}): Promise<EngineResult> {
+export async function confirmTransfer(
+  user: SessionUser,
+  transferId: string,
+  otp: string,
+  careAnswers: Record<string, string> = {},
+  evidence?: "uploaded" | "skipped",
+): Promise<EngineResult> {
   const t = getTransferRow(transferId);
   if (!t || t.user_id !== user.id) return { ok: false, error: "找不到交易" };
   if (t.status !== "pending_otp") return { ok: false, error: "此交易已處理" };
@@ -140,6 +147,8 @@ export async function confirmTransfer(user: SessionUser, transferId: string, otp
   const asked =
     ((JSON.parse(t.guard_results) as GuardResult[]).findLast((g) => g.guard === "risk")?.detail?.careQuestions as string[] | undefined) ?? [];
   if (asked.some((q) => !careAnswers[q])) return { ok: false, error: "請先回答小燈的問題" };
+  // 回答「和收款人不熟」時，要上傳對話截圖或選擇略過
+  if (needsEvidence(careAnswers, asked) && !evidence) return { ok: false, error: "請上傳和收款人的對話截圖，或選擇略過" };
 
   const draft: TransferDraft = {
     fromAccount: t.from_account,
@@ -151,7 +160,7 @@ export async function confirmTransfer(user: SessionUser, transferId: string, otp
   };
   const ctx = buildContext(user, draft, "confirm", t.id);
   if (typeof ctx === "string") return { ok: false, error: ctx };
-  if (asked.length) ctx.care = { answers: careAnswers, asked };
+  if (asked.length) ctx.care = { answers: careAnswers, asked, evidence };
   const { decision, results } = await runGuards(ctx);
   const all = [...(JSON.parse(t.guard_results) as GuardResult[]), ...results];
   db().prepare("UPDATE transfers SET guard_results = ?, otp_code = NULL WHERE id = ?").run(JSON.stringify(all), t.id);

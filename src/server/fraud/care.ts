@@ -9,6 +9,8 @@ export interface CareOption {
   points: number;
   /** 加分時在後台顯示的說明（也用於客戶端的白話原因） */
   factor?: string;
+  /** 選了這個選項，要請客戶上傳和收款人的對話截圖（可略過，略過會加分） */
+  needsEvidence?: boolean;
 }
 
 export interface CareQuestion {
@@ -21,6 +23,16 @@ export interface CareQuestion {
 export type CareAnswers = Record<string, string>;
 
 export const CARE_QUESTIONS: Record<string, CareQuestion> = {
+  // 新收款人信任確認：轉給新收款人、金額達單筆額度一定比例（後台設定，預設 50%）時一定會問
+  trust: {
+    id: "trust",
+    text: "您和收款人熟嗎？信任對方嗎？",
+    options: [
+      { id: "close", label: "很熟，是家人、朋友或長期往來的對象", points: 0 },
+      { id: "online", label: "不太熟，在網路或電話上認識", points: 10, factor: "客戶表示和收款人不太熟（網路或電話上認識）", needsEvidence: true },
+      { id: "unknown", label: "不認識，帳號是別人給的", points: 20, factor: "客戶表示不認識收款人，帳號是別人提供", needsEvidence: true },
+    ],
+  },
   purpose: {
     id: "purpose",
     text: "這筆錢主要是做什麼用？",
@@ -65,11 +77,39 @@ export const CARE_QUESTIONS: Record<string, CareQuestion> = {
  * - 首次轉帳的對象問「見過面嗎」，否則問「有沒有要求保密」
  * - 高風險時四題都問（首次轉帳時），讓專員有更多資訊
  */
-export function pickQuestions(level: "medium" | "high", factorKeys: string[]): CareQuestion[] {
-  const isNew = factorKeys.includes("newPayee") || factorKeys.includes("payeeJustAdded");
-  const ids = ["purpose", "guided", isNew ? "relation" : "secret"];
-  if (level === "high" && isNew) ids.push("secret");
-  return ids.map((id) => CARE_QUESTIONS[id]);
+export function pickQuestions(level: "low" | "medium" | "high", factorKeys: string[], opts: { trust?: boolean } = {}): CareQuestion[] {
+  const ids: string[] = [];
+  // 信任確認放第一題；它已經問了和收款人的關係，就不再問「見過面嗎」
+  if (opts.trust) ids.push("trust");
+  if (level !== "low") {
+    const isNew = factorKeys.includes("newPayee") || factorKeys.includes("payeeJustAdded");
+    ids.push("purpose", "guided");
+    if (isNew && !opts.trust) ids.push("relation");
+    if (!isNew || level === "high" || opts.trust) ids.push("secret");
+  }
+  return [...new Set(ids)].map((id) => CARE_QUESTIONS[id]);
+}
+
+/** 客戶的回答是否需要補上對話截圖 */
+export function needsEvidence(answers: CareAnswers, asked: string[]) {
+  return asked.some((qid) => CARE_QUESTIONS[qid]?.options.find((o) => o.id === answers[qid])?.needsEvidence);
+}
+
+/**
+ * 信任確認的佐證：客戶說和收款人不熟時，可以上傳對話截圖給小燈判讀，或選擇略過
+ * - 上傳：依小燈判讀結果加分（高 +40、中 +20、低 0）
+ * - 略過：+25（不熟又不願提供對話，風險較高，但不強迫）
+ */
+export const EVIDENCE_POINTS = { high: 40, medium: 20, low: 0, skipped: 25 } as const;
+
+export function scoreEvidence(evidence: "high" | "medium" | "low" | "skipped", scamType?: string): RiskFactor | null {
+  const points = EVIDENCE_POINTS[evidence];
+  if (!points) return null;
+  const label =
+    evidence === "skipped"
+      ? "客戶表示和收款人不熟，且未提供和對方的對話紀錄"
+      : `客戶上傳和收款人的對話，小燈判定為${evidence === "high" ? "高" : "中"}風險${scamType ? `（${scamType}）` : ""}`;
+  return { key: "care_evidence", label, points };
 }
 
 export interface CareResult {
@@ -96,4 +136,6 @@ export const CARE_CUSTOMER_REASON: Record<string, string> = {
   care_guided: "有人在電話或網路上教您操作",
   care_secret: "對方要求您保密",
   care_relation: "您沒有見過收款人",
+  care_trust: "您和收款人不熟",
+  care_evidence: "您和收款人的對話有可疑的地方",
 };

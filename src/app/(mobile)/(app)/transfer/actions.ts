@@ -22,12 +22,14 @@ export interface TransferView {
   balanceAfter?: number;
 }
 
-/** OTP 頁的風險提醒（金流評分為中、高風險時顯示） */
+/** OTP 頁的風險提醒（金流評分為中、高風險，或觸發新收款人信任確認時） */
 export interface RiskNotice {
-  level: "medium" | "high";
+  level: "low" | "medium" | "high";
   reasons: string[];
-  /** 小燈關懷提問（客戶要全部回答才能送出） */
-  questions: { id: string; text: string; options: { id: string; label: string }[] }[];
+  /** 小燈關懷提問（客戶要全部回答才能送出）；needsEvidence 的選項要再上傳對話截圖或略過 */
+  questions: { id: string; text: string; options: { id: string; label: string; needsEvidence?: boolean }[] }[];
+  /** 觸發新收款人信任確認：金額達非約定單筆額度的 percent% */
+  trustCheck?: { percent: number };
 }
 
 export type ActionResult =
@@ -54,9 +56,9 @@ const CUSTOMER_REASON: Record<string, string | null> = {
 
 function riskNotice(guardResults: string): RiskNotice | undefined {
   const risk = (JSON.parse(guardResults) as GuardResult[]).findLast((g) => g.guard === "risk")?.detail as
-    | { level: string; factors: { key: string; label: string; points: number }[]; careQuestions?: string[] }
+    | { level: "low" | "medium" | "high"; factors: { key: string; label: string; points: number }[]; careQuestions?: string[]; trustCheck?: { percent: number } }
     | undefined;
-  if (!risk || (risk.level !== "medium" && risk.level !== "high")) return undefined;
+  if (!risk || (risk.level === "low" && !risk.careQuestions?.length)) return undefined;
   const reasons = risk.factors
     .filter((f) => f.points > 0)
     .map((f) => (f.key in CUSTOMER_REASON ? CUSTOMER_REASON[f.key] : f.label))
@@ -64,9 +66,9 @@ function riskNotice(guardResults: string): RiskNotice | undefined {
   // 只把題目和選項文字給客戶端，配分留在伺服器
   const questions = (risk.careQuestions ?? []).map((id) => {
     const q = CARE_QUESTIONS[id];
-    return { id: q.id, text: q.text, options: q.options.map((o) => ({ id: o.id, label: o.label })) };
+    return { id: q.id, text: q.text, options: q.options.map((o) => ({ id: o.id, label: o.label, ...(o.needsEvidence && { needsEvidence: true }) })) };
   });
-  return { level: risk.level, reasons, questions };
+  return { level: risk.level, reasons, questions, ...(risk.trustCheck && { trustCheck: { percent: risk.trustCheck.percent } }) };
 }
 
 function view(t: Awaited<ReturnType<typeof createTransfer>> & { ok: true }): TransferView {
@@ -101,10 +103,16 @@ export async function startTransferAction(draft: TransferDraft): Promise<ActionR
   };
 }
 
-export async function confirmTransferAction(transferId: string, otp: string, careAnswers: Record<string, string> = {}): Promise<ActionResult> {
+export async function confirmTransferAction(
+  transferId: string,
+  otp: string,
+  careAnswers: Record<string, string> = {},
+  evidence?: "uploaded" | "skipped",
+): Promise<ActionResult> {
   const user = await requireUser();
   const answers = Object.fromEntries(Object.entries(careAnswers ?? {}).filter(([k, v]) => typeof k === "string" && typeof v === "string").slice(0, 10));
-  const res = await confirmTransfer(user, transferId, otp, answers);
+  const ev = evidence === "uploaded" || evidence === "skipped" ? evidence : undefined;
+  const res = await confirmTransfer(user, transferId, otp, answers, ev);
   if (!res.ok) return { ok: false, error: res.error };
   revalidatePath("/", "layout");
   return { ok: true, transfer: view(res) };

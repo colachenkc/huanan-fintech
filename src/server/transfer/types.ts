@@ -24,7 +24,12 @@ export interface TransferContext {
   now: Date;
   transferId?: string; // confirm 階段才有
   /** 小燈關懷提問的回答（confirm 階段；中、高風險時客戶在驗證碼頁作答） */
-  care?: { answers: Record<string, string>; asked: string[] };
+  care?: {
+    answers: Record<string, string>;
+    asked: string[];
+    /** 信任確認回答「不熟」時的佐證：uploaded = 已上傳對話截圖給小燈判讀；skipped = 略過 */
+    evidence?: "uploaded" | "skipped";
+  };
   user: SessionUser;
   from: Account;
   draft: TransferDraft;

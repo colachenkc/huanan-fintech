@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { AGENT_NAME, IconTile } from "@/components/bank-ui";
 import { RiskScoreCard } from "@/components/ui/risk-score-card";
+import { shrinkImage as shrink } from "@/lib/image";
 import { cn } from "@/lib/utils";
 import { analyzeChatAction, cancelHeldAction, type ShareResult } from "./actions";
 
@@ -12,18 +13,6 @@ import { analyzeChatAction, cancelHeldAction, type ShareResult } from "./actions
 const GAUGE = { low: 20, medium: 50, high: 88 } as const;
 
 type Mode = "paste" | "file" | "image";
-
-/** 截圖先在手機上縮小（最長邊 1600px、JPEG），減少上傳量 */
-async function shrink(file: File): Promise<{ data: string; mediaType: string }> {
-  const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bmp.width * scale);
-  canvas.height = Math.round(bmp.height * scale);
-  canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  const url = canvas.toDataURL("image/jpeg", 0.85);
-  return { data: url.slice(url.indexOf(",") + 1), mediaType: "image/jpeg" };
-}
 
 const LEVEL = {
   high: { icon: ShieldAlert, tone: "red" as const, title: "這很可能是詐騙", box: "bg-red-50/90 border-red-200", text: "text-red-950" },

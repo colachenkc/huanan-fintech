@@ -9,10 +9,29 @@ const clean = () => [DB_FILE, `${DB_FILE}-wal`, `${DB_FILE}-shm`].forEach((f) =>
 clean();
 process.env.BANK_DB_PATH = DB_FILE;
 
+// 固定在台北時間下午 2 點執行：金流評分有「深夜轉帳 +10」，否則半夜跑測試結果會不同
+{
+  const RealDate = Date;
+  const realNow = RealDate.now;
+  const t = new RealDate(realNow() + 8 * 3600e3);
+  const offset = RealDate.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate(), 14 - 8) - realNow();
+  class FixedDate extends RealDate {
+    constructor(...args: ConstructorParameters<typeof Date> | []) {
+      if (args.length) super(...(args as ConstructorParameters<typeof Date>));
+      else super(realNow() + offset);
+    }
+    static now() {
+      return realNow() + offset;
+    }
+  }
+  globalThis.Date = FixedDate as DateConstructor;
+}
+
 const { db } = await import("../src/server/db");
 const { createTransfer, confirmTransfer } = await import("../src/server/transfer/engine");
 const { getCase, listWatching, reviewCase } = await import("../src/server/admin");
 const { CARE_QUESTIONS } = await import("../src/server/fraud/care");
+const { setTrustCheck } = await import("../src/server/settings");
 type GuardResult = import("../src/server/transfer/types").GuardResult;
 
 const user = (username: string) => db().prepare("SELECT id, username, name, age, phone FROM users WHERE username = ?").get(username) as never as {
@@ -51,6 +70,7 @@ async function transfer(username: string, from: string, toBank: string, toAccoun
 
 const MEI = "99810234567801";
 const MING = "99820876543210";
+const HAO = "99830246813579";
 
 await check("長輩首次轉 3 萬給陌生帳戶 → 高風險暫停、不扣款", async () => {
   const before = balance(MEI);
@@ -115,6 +135,63 @@ await check("附言「投資」＋金額暴增＋過半餘額 → 高風險暫�
   const t = await transfer("ming", MING, "013", "25801470360099", 45_000, "投資");
   assert.equal(t.status, "held");
   assert.ok(risk(t.guard_results)[1].score >= 60);
+});
+
+// ── 新收款人信任確認（ming、hao 非約定單筆額度 5 萬 → 預設 50% = 2.5 萬以上觸發；非約定每日上限 10 萬，所以分兩位客戶測）──
+type RiskDetail = { level: string; score: number; factors: { key: string; points: number }[]; care?: { question: string; answer: string }[] };
+const finalRisk = (guardResults: string) => risk(guardResults)[1] as unknown as RiskDetail;
+const factor = (d: RiskDetail, key: string) => d.factors.find((f) => f.key === key)?.points;
+
+await check("信任確認：轉給新帳戶 3 萬（達額度 50%）→ 第一題問「和收款人熟嗎」", async () => {
+  const u = user("ming");
+  const r = await createTransfer(u, { fromAccount: MING, toBank: "807", toAccount: "36925814700011", toName: "", amount: 30_000, memo: "" });
+  assert.ok(r.ok);
+  assert.equal(askedQuestions(r.transfer.guard_results)[0], "trust");
+  // 2.4 萬沒達門檻 → 不問
+  const small = await createTransfer(u, { fromAccount: MING, toBank: "807", toAccount: "36925814700012", toName: "", amount: 24_000, memo: "" });
+  assert.ok(small.ok && !askedQuestions(small.transfer.guard_results).includes("trust"));
+});
+
+await check("信任確認：回答不熟 → 必須上傳或略過；略過 +25", async () => {
+  const u = user("ming");
+  const r = await createTransfer(u, { fromAccount: MING, toBank: "807", toAccount: "36925814700021", toName: "", amount: 30_000, memo: "" });
+  assert.ok(r.ok);
+  const answers = Object.fromEntries(askedQuestions(r.transfer.guard_results).map((q) => [q, q === "trust" ? "online" : CARE_QUESTIONS[q].options.find((o) => o.points === 0)!.id]));
+  const noEvidence = await confirmTransfer(u, r.transfer.id, r.transfer.otp_code!, answers);
+  assert.ok(!noEvidence.ok && noEvidence.error.includes("截圖"));
+  const c = await confirmTransfer(u, r.transfer.id, r.transfer.otp_code!, answers, "skipped");
+  assert.ok(c.ok);
+  const d = finalRisk(c.transfer.guard_results);
+  assert.equal(factor(d, "care_trust"), 10);
+  assert.equal(factor(d, "care_evidence"), 25);
+  assert.ok(d.care!.some((a) => a.answer.includes("略過")));
+});
+
+await check("信任確認：上傳的對話被判為高風險 → +40，暫停", async () => {
+  const u = user("hao");
+  const r = await createTransfer(u, { fromAccount: HAO, toBank: "807", toAccount: "36925814700031", toName: "", amount: 30_000, memo: "" });
+  assert.ok(r.ok);
+  // 模擬客戶在驗證碼頁上傳截圖、小燈判讀為高風險（不呼叫 LLM）
+  db()
+    .prepare("INSERT INTO chat_analyses (id, user_id, transfer_id, source, input_text, result, engine, created_at) VALUES (?, ?, ?, 'image', '', ?, 'test', ?)")
+    .run("ca_test", u.id, r.transfer.id, JSON.stringify({ riskLevel: "high", scamType: "假投資", accounts: [] }), new Date().toISOString());
+  const answers = Object.fromEntries(askedQuestions(r.transfer.guard_results).map((q) => [q, q === "trust" ? "unknown" : CARE_QUESTIONS[q].options.find((o) => o.points === 0)!.id]));
+  const c = await confirmTransfer(u, r.transfer.id, r.transfer.otp_code!, answers, "uploaded");
+  assert.ok(c.ok);
+  const d = finalRisk(c.transfer.guard_results);
+  assert.equal(factor(d, "care_evidence"), 40);
+  assert.equal(c.transfer.status, "held");
+});
+
+await check("信任確認：後台把門檻調到 100% 或關閉 → 3 萬不再觸發", async () => {
+  const u = user("hao");
+  const staffId = (db().prepare("SELECT id FROM staff LIMIT 1").get() as { id: string }).id;
+  for (const s of [{ enabled: true, percent: 100 }, { enabled: false, percent: 50 }]) {
+    setTrustCheck(s, staffId);
+    const r = await createTransfer(u, { fromAccount: HAO, toBank: "807", toAccount: "36925814700041", toName: "", amount: 30_000, memo: "" });
+    assert.ok(r.ok && !askedQuestions(r.transfer.guard_results).includes("trust"));
+  }
+  setTrustCheck({ enabled: true, percent: 50 }, staffId);
 });
 
 await check("後台放行暫停的交易 → 扣款", async () => {

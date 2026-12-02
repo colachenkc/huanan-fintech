@@ -173,6 +173,13 @@ CREATE TABLE IF NOT EXISTS chat_analyses (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_chat_transfer ON chat_analyses(transfer_id);
+-- 銀行後台可調整的設定（key → JSON 值），例如轉帳信任確認的觸發比例
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_by TEXT,
+  updated_at TEXT NOT NULL
+);
 `;
 
 const g = globalThis as unknown as { __bankDb?: DatabaseSync };

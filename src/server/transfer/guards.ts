@@ -1,6 +1,7 @@
 import { OWN_BANK, ntd } from "../../lib/banks";
 import { db } from "../db";
-import { pickQuestions, scoreCare } from "../fraud/care";
+import { needsEvidence, pickQuestions, scoreCare, scoreEvidence } from "../fraud/care";
+import { getTrustCheck } from "../settings";
 import { scoreTransfer, withExtraFactors } from "../fraud/txn-risk";
 import { getAccount } from "../queries";
 import type { GuardResult, TransferGuard } from "./types";
@@ -118,11 +119,23 @@ export const riskGuard: TransferGuard = {
       excludeTransferId: transferId,
     });
     const careResult = care ? scoreCare(care.answers, care.asked) : null;
+    if (careResult && care && needsEvidence(care.answers, care.asked)) {
+      const ev = evidenceFactor(transferId, care.evidence, base.factors);
+      if (ev.factor) careResult.factors.push(ev.factor);
+      careResult.answers.push({ question: "和收款人的對話紀錄", answer: ev.answer, points: ev.factor?.points ?? 0 });
+    }
     let risk = careResult ? withExtraFactors(base, careResult.factors, draft.amount) : base;
     // 回答只能讓風險升高、不能降級：詐騙集團常會教被害人怎麼回答（例如「說你見過面」）
     const RANK = { low: 0, medium: 1, high: 2 };
     if (RANK[risk.level] < RANK[base.level]) risk = { ...risk, level: base.level };
-    const careQuestions = stage === "preview" && risk.level !== "low" ? pickQuestions(risk.level, risk.factors.map((f) => f.key)).map((q) => q.id) : undefined;
+    // 新收款人信任確認：首次轉帳給這個帳戶，且金額達非約定單筆額度的一定比例（後台「轉帳防護設定」）
+    const trustSetting = getTrustCheck();
+    const trustThreshold = Math.ceil((limitsFor(user).nonDesignated.single * trustSetting.percent) / 100);
+    const trustCheck = trustSetting.enabled && base.factors.some((f) => f.key === "newPayee") && draft.amount >= trustThreshold;
+    const careQuestions =
+      stage === "preview" && (risk.level !== "low" || trustCheck)
+        ? pickQuestions(risk.level, risk.factors.map((f) => f.key), { trust: trustCheck }).map((q) => q.id)
+        : undefined;
     const detail = {
       stage,
       score: risk.score,
@@ -130,6 +143,7 @@ export const riskGuard: TransferGuard = {
       factors: risk.factors,
       baseline: risk.baseline,
       ...(careQuestions && { careQuestions }),
+      ...(trustCheck && { trustCheck: { percent: trustSetting.percent, threshold: trustThreshold } }),
       ...(careResult && { care: careResult.answers, scoreBeforeCare: base.score }),
     };
     if (stage === "confirm" && risk.level === "high") {
@@ -147,6 +161,23 @@ export const riskGuard: TransferGuard = {
     return { guard: "risk", decision: "allow", detail };
   },
 };
+
+/**
+ * 信任確認佐證的加分。上傳的對話如果已經提到這個收款帳號，金流評分的「對話判讀連動」已經加過分，這裡就不重複加。
+ */
+function evidenceFactor(transferId: string | undefined, evidence: "uploaded" | "skipped" | undefined, baseFactors: { key: string }[]) {
+  const skipped = { factor: scoreEvidence("skipped"), answer: "略過，未提供" };
+  if (evidence !== "uploaded" || !transferId) return skipped;
+  const row = db()
+    .prepare("SELECT result FROM chat_analyses WHERE transfer_id = ? ORDER BY created_at DESC LIMIT 1")
+    .get(transferId) as { result: string } | undefined;
+  if (!row) return skipped;
+  const r = JSON.parse(row.result) as { riskLevel: "high" | "medium" | "low"; scamType: string };
+  const LV = { high: "高", medium: "中", low: "低" };
+  const answer = `已上傳，小燈判讀為${LV[r.riskLevel]}風險${r.riskLevel !== "low" && r.scamType ? `（${r.scamType}）` : ""}`;
+  if (baseFactors.some((f) => f.key === "chat")) return { factor: null, answer: `${answer}；已計入對話判讀連動` };
+  return { factor: scoreEvidence(r.riskLevel, r.riskLevel === "low" ? undefined : r.scamType), answer };
+}
 
 /**
  * Guard 註冊表：依序執行。

@@ -7,6 +7,7 @@ import { AGENT_NAME, AgentAvatar, IconTile, PageTitle, Tag } from "@/components/
 import { OWN_BANK, bankName, ntd } from "@/lib/banks";
 import { cn } from "@/lib/utils";
 import { cancelTransferAction, confirmTransferAction, startTransferAction, type RiskNotice, type TransferView } from "./actions";
+import EvidenceUpload, { type Evidence } from "./EvidenceUpload";
 
 interface AccountOpt {
   accountNo: string;
@@ -79,6 +80,7 @@ export default function TransferFlow({
   const [memo, setMemo] = useState("");
   const [otp, setOtp] = useState("");
   const [care, setCare] = useState<Record<string, string>>({}); // 小燈關懷提問的回答
+  const [evidence, setEvidence] = useState<Evidence>(null); // 回答「和收款人不熟」時上傳的對話截圖（或略過）
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -102,14 +104,15 @@ export default function TransferFlow({
       if (r.transfer.status !== "pending_otp") return go({ kind: "result", transfer: r.transfer });
       setOtp("");
       setCare({});
+      setEvidence(null);
       go({ kind: "confirm", transfer: r.transfer, sms: r.simulatedSms ?? "", notice: r.notice });
     });
   }
 
-  function confirm(t: TransferView) {
+  function confirm(t: TransferView, needEvidence: boolean) {
     setError("");
     startTransition(async () => {
-      const r = await confirmTransferAction(t.id, otp, care);
+      const r = await confirmTransferAction(t.id, otp, care, needEvidence && evidence ? evidence.kind : undefined);
       if (!r.ok) return setError(r.error);
       go({ kind: "result", transfer: r.transfer });
     });
@@ -142,7 +145,8 @@ export default function TransferFlow({
           <div className="text-[36px] leading-none font-semibold tracking-tight tabular-nums mt-3 text-neutral-900">{ntd(t.amount)}</div>
           {t.statusReason && <p className="text-[15px] text-neutral-700 mt-4 bg-neutral-50 border border-neutral-100 rounded-2xl p-4 text-left leading-relaxed">{t.statusReason}</p>}
         </section>
-        {t.status === "held" && (
+        {/* 在驗證碼頁已經上傳過對話截圖的，就不再請他分享 */}
+        {t.status === "held" && evidence?.kind !== "uploaded" && (
           <Link href={`/share?transfer=${t.id}`} className="block card p-5 ring-2 ring-blue-200">
             <div className="flex items-start gap-3">
               <AgentAvatar />
@@ -171,8 +175,13 @@ export default function TransferFlow({
   if (step.kind === "confirm") {
     const t = step.transfer;
     const high = step.notice?.level === "high";
+    const warn = step.notice && step.notice.level !== "low";
     const questions = step.notice?.questions ?? [];
     const unanswered = questions.filter((q) => !care[q.id]).length;
+    const trust = step.notice?.trustCheck;
+    // 回答「和收款人不熟」→ 要上傳對話截圖或略過
+    const evidenceQ = questions.find((q) => q.options.find((o) => o.id === care[q.id])?.needsEvidence);
+    const waitingEvidence = Boolean(evidenceQ) && !evidence;
     return (
       <div key="confirm" className="page-enter px-4 pt-6 pb-6 space-y-4">
         <Steps current={2} />
@@ -185,7 +194,7 @@ export default function TransferFlow({
           {step.sms}
         </div>
 
-        {step.notice && (
+        {warn && step.notice && (
           <section className={cn("rounded-3xl border p-5", high ? "bg-red-50/90 border-red-200 text-red-950" : "bg-amber-50/90 border-amber-200 text-amber-950")}>
             {/* 不放左側圖示欄，文字用滿整張卡片寬度，避免一直換行 */}
             <div className="flex items-center gap-2.5">
@@ -222,7 +231,17 @@ export default function TransferFlow({
               <AgentAvatar />
               <div>
                 <p className="text-base font-semibold text-neutral-900">{AGENT_NAME}想跟您確認幾件事</p>
-                <p className="text-[13px] text-neutral-500">據實回答能幫您避開詐騙，不影響您的權益</p>
+                <p className="text-[13px] text-neutral-500">
+                  {trust ? (
+                    <>
+                      第一次轉給這位收款人，
+                      <br />
+                      金額達單筆額度的 {trust.percent}% 以上
+                    </>
+                  ) : (
+                    "據實回答能幫您避開詐騙，不影響您的權益"
+                  )}
+                </p>
               </div>
             </div>
             <ol className="mt-4 space-y-4">
@@ -250,6 +269,7 @@ export default function TransferFlow({
                       );
                     })}
                   </div>
+                  {evidenceQ?.id === q.id && <EvidenceUpload transferId={t.id} value={evidence} onChange={setEvidence} />}
                 </li>
               ))}
             </ol>
@@ -283,14 +303,18 @@ export default function TransferFlow({
             取消
           </button>
           <button
-            onClick={() => confirm(t)}
-            disabled={pending || otp.length !== 6 || unanswered > 0}
+            onClick={() => confirm(t, Boolean(evidenceQ))}
+            disabled={pending || otp.length !== 6 || unanswered > 0 || waitingEvidence}
             className="btn-primary rounded-xl py-3 text-[15px] disabled:opacity-50"
           >
             {pending ? "處理中…" : "確認轉帳"}
           </button>
         </div>
-        {unanswered > 0 && <p className="text-center text-[13px] text-neutral-500 -mt-1">請先回答{AGENT_NAME}的 {unanswered} 個問題</p>}
+        {unanswered > 0 ? (
+          <p className="text-center text-[13px] text-neutral-500 -mt-1">請先回答{AGENT_NAME}的 {unanswered} 個問題</p>
+        ) : (
+          waitingEvidence && <p className="text-center text-[13px] text-neutral-500 -mt-1">請上傳對話截圖，或選擇略過</p>
+        )}
       </div>
     );
   }
