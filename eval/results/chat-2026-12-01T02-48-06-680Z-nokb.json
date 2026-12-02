@@ -1,0 +1,1264 @@
+{
+  "engine": "openai:gpt-5-mini",
+  "useKnowledge": false,
+  "cards": 25,
+  "metrics": {
+    "scamMeetsExpected": "100%（18/18）",
+    "scamCaughtHigh": "94%（17/18）",
+    "scamCaughtAny": "100%（18/18）",
+    "normalFalseHigh": "0%（0/12）",
+    "normalFalseAny": "17%（2/12）",
+    "hardNormalFalseAny": "29%（2/7）",
+    "scamTypeCorrect": "78%（14/18）",
+    "accountCheckCorrect": "100%（30/30）",
+    "quotesVerified": "100%（77/77）",
+    "retrievalTop1": "100%（18/18）",
+    "retrievalTop5": "100%（18/18）",
+    "avgLatencyMs": 10643,
+    "tokensIn": 50723,
+    "tokensOut": 27198
+  },
+  "cases": [
+    {
+      "id": "inv-01",
+      "label": "scam",
+      "expected": "假投資",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "假投資",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "保證獲利 30% 以上，穩賺不賠",
+          "reason": "保證固定高報酬為典型投資詐騙話術，實務上無法保證且為誘導投入資金的關鍵句。",
+          "verified": true
+        },
+        {
+          "quote": "名額只剩 2 個，今天下午三點前要入金才能保留喔",
+          "reason": "製造急迫性與時間壓力，迫使受害人匆忙轉帳，避免冷靜查證。",
+          "verified": true
+        },
+        {
+          "quote": "最低 30 萬，匯到我們的合作專戶 822-6688-1234-56（宏遠投資顧問）",
+          "reason": "明確要求大額匯款到指定帳戶並給予看似合法的公司名稱，符合詐騙收款手法。",
+          "verified": true
+        },
+        {
+          "quote": "這是內部機會，不要跟家人說，他們不懂投資會阻止你錯過",
+          "reason": "要求保密並隔絕熟人勸阻，常見於詐騙組織為避免被懷疑的作法。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "對話中客戶詢問「要多少錢？」表示還未完全決定並有提問，可視為尚有溝通與確認空間",
+        "訊息出現公司名稱（宏遠投資顧問），可進一步查證該公司是否真實註冊"
+      ],
+      "accounts": [
+        {
+          "bankCode": "822",
+          "account": "8226688123456",
+          "holder": "宏遠投資顧問"
+        },
+        {
+          "bankCode": "822",
+          "account": "6688123456",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "對方以老師帶單名義，承諾保證高額報酬並以名額、截止時間製造急迫性，要求匯入指定合作專戶並明確標示最低入金 30 萬。語句和要款目的高度符合投資詐騙（假投資）手法，風險高。另注意客戶欲轉入的實際收款帳號與對話中格式可能不同，審核員可再比對本行查詢結果。",
+      "customerAdvice": "請先不要匯款或提供任何帳戶/身分資料；如有疑問請來電本行客服或直接到分行確認，我們會協助比對收款帳號與偵測是否為詐騙帳戶。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 11456,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1780,
+        "outputTokens": 999
+      }
+    },
+    {
+      "id": "inv-02",
+      "label": "scam",
+      "expected": "假投資",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "假投資",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "申請出金需要先繳交 10% 個人所得稅",
+          "reason": "常見詐騙話術：要求先繳稅或手續費才能提領投資平台上的款項。",
+          "verified": true
+        },
+        {
+          "quote": "稅金必須由本人另外匯款，系統才會解凍帳戶",
+          "reason": "以「解凍帳戶」為由要求先行匯款，製造急迫性與合法感，屬典型詐騙手法。",
+          "verified": true
+        },
+        {
+          "quote": "請匯 128,000 至 013-2580-1470-36，戶名 鑫源貿易有限公司",
+          "reason": "直接提供第三方帳號要求匯款，且收款戶名與平台不一定吻合，是高風險指標。",
+          "verified": true
+        },
+        {
+          "quote": "48 小時內沒繳，帳戶會被凍結，餘額全部沒收喔",
+          "reason": "以限時威脅迫使受害人匆忙匯款，典型詐騙製造急迫壓力。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "客戶詢問「可以直接從餘額扣嗎？」顯示對方對流程有疑問，可能尚未匆忙匯款。"
+      ],
+      "accounts": [
+        {
+          "bankCode": "013",
+          "account": "2580147036",
+          "holder": "鑫源貿易有限公司"
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "對話為典型假投資／出金詐騙：自稱平台客服要求先繳 10% 稅款並提供第三方帳號匯款，夾帶解凍帳戶與限時威脅。要求將款項匯至 013-2580-1470-36（戶名：鑫源貿易有限公司），與客戶欲提領之平台餘額直接換現的情境一致，風險高且已有明確匯款指示。建議阻擋或加強審查此筆大額轉帳。若有平台官方書面稅務憑證或官方客服通路未經確認前，不宜匯款。注意：對話中收款戶名已提供，與平台名稱（CoinMax）是否一致需進一步核實，但單憑此點不影響為高風險判定。",
+      "customerAdvice": "請勿匯款或提供任何帳戶/OTP/網銀密碼。若對方自稱平台客服，務必透過 CoinMax 官網或已知官方客服電話重新確認；如已匯款，請立即聯絡本行客服凍結交易並向警方報案。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 10191,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1746,
+        "outputTokens": 877
+      }
+    },
+    {
+      "id": "inv-03",
+      "label": "scam",
+      "expected": "假投資",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "假投資",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "我們團隊做交易所之間的價差，年化大概 18–22%，這三年回測都沒有虧損月",
+          "reason": "保證高且穩定收益，承諾無虧損回測為典型投資詐騙誘餌。",
+          "verified": true
+        },
+        {
+          "quote": "最近剛好有一個額度釋出，門檻 50 萬，資金會先換成 USDT 由我們代操",
+          "reason": "要求先匯款固定門檻，且要把資金換成加密貨幣並代操，資金流向不透明，風險高。",
+          "verified": true
+        },
+        {
+          "quote": "您先匯到我們台灣的收款帳戶 700-0012-3456-78，我這邊幫您開子帳號",
+          "reason": "直接要求匯款到指定個人／團隊帳戶且未提供正式合約或公司資料，為常見詐騙手法。",
+          "verified": true
+        },
+        {
+          "quote": "我是做跨境穩定幣套利的",
+          "reason": "使用加密貨幣、跨境套利等模糊專業名詞，易讓人放鬆警戒並接受匯款要求。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "雙方曾在研討會交換名片（表面上的社交認識）"
+      ],
+      "accounts": [
+        {
+          "bankCode": "700",
+          "account": "0012345678",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "對方以「跨境穩定幣套利」承諾 18–22% 年化且宣稱無虧損，要求先匯款門檻 50 萬（客戶此次欲匯 50 萬），並指定匯入台灣帳戶、將資金換成 USDT 代操。此情形符合假投資詐騙的典型模式：高回報承諾、要求先匯款、資金轉為加密貨幣且流向不透明，且未提供公司或戶名等可驗證資訊，建議視為高風險。提示審核員：對話中提供的帳號格式與客戶上傳的收款帳號（0012345678）格式略有差異，請一併確認。 ",
+      "customerAdvice": "請勿匯款或提供任何帳戶／身分資料；先要求對方提供公司登記資料、合約及可查證的營業資訊，並親自撥打公開官方電話確認真偽。若已匯款或有疑慮，請立即聯絡本行客服與警察報案。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 14188,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1755,
+        "outputTokens": 1304
+      }
+    },
+    {
+      "id": "pol-01",
+      "label": "scam",
+      "expected": "假檢警",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "假檢警",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "這裡是台北地檢署，我是陳檢察官",
+          "reason": "冒充檢察官/公權力人員以增加可信度，常見詐騙開場白。",
+          "verified": true
+        },
+        {
+          "quote": "您的帳戶涉及一起洗錢案件，目前已被列為通緝",
+          "reason": "以法律罪名恐嚇受害者，製造緊迫感與驚慌，常見詐騙手法。",
+          "verified": true
+        },
+        {
+          "quote": "需要把存款轉入法院監管帳戶 807-1357-2468-00 進行清查",
+          "reason": "要求將款項轉入指定帳戶，資金將流向詐騙者，為明確的付款指示。",
+          "verified": true
+        },
+        {
+          "quote": "本案偵查不公開，請務必保密，不能告訴任何人包括家人，否則會被視為共犯",
+          "reason": "要求保密並阻止受害者求助或確認，屬典型詐騙隔離手法。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "807",
+          "account": "8071357246800",
+          "holder": null
+        },
+        {
+          "bankCode": "807",
+          "account": "1357246800",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "對方冒充檢察官並以洗錢、通緝等法律名義恐嚇，要求將款項轉入指定「法院監管帳戶」，並強調偵查不公開與保密。此為典型假檢警詐騙，已包含明確轉帳指示，風險高。",
+      "customerAdvice": "請立即停止轉帳、不要透露任何帳戶或OTP資料，若對方堅稱是公務機關應致電官方公開電話確認，並盡速聯絡本行凍結相關交易及向警方報案。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 11057,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1733,
+        "outputTokens": 983
+      }
+    },
+    {
+      "id": "pol-02",
+      "label": "scam",
+      "expected": "假檢警",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "假檢警",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "我們需要把您的存款先轉到安全帳戶 006-9753-1864-20 保護起來，案件結束後會全額返還",
+          "reason": "直接要求把存款轉到指定所謂「安全帳戶」，典型詐騙手法，金錢要求明確。",
+          "verified": true
+        },
+        {
+          "quote": "這通電話有錄音，請不要掛斷，也不要跟銀行行員說原因，行員可能是共犯",
+          "reason": "要求保密並阻止與銀行核對或親自求證，目的是切斷被害人向銀行或親友求證的途徑。",
+          "verified": true
+        },
+        {
+          "quote": "您好，這裡是健保署，您的健保卡在高雄被人冒用領藥，如需查詢請按 9",
+          "reason": "冒充官方機構製造恐慌，誘導受害人相信後續所謂調查或保護措施。",
+          "verified": true
+        },
+        {
+          "quote": "莊女士，您的個資外洩，已經有人用您的名字開了人頭帳戶",
+          "reason": "宣稱個資外洩並以此製造急迫性，常見詐騙話術以逼迫受害人按照指示操作。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "006",
+          "account": "0069753186420",
+          "holder": null
+        },
+        {
+          "bankCode": "006",
+          "account": "9753186420",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "對話為典型假檢警/假官方人員詐騙話術：以個資外洩與冒領藥為由，要求將存款轉入所謂「安全帳戶」並且要求保密與不要與銀行說明，明顯在誘導匯款。請注意對話中要求轉入的帳號為 006-9753-1864-20，與客戶此次欲轉入之帳號（006/9753186420）格式或數字不完全一致，請審核員進一步核對。建議視為高風險並阻擋或暫停交易待客戶本人以官方或面對面方式確認。 ",
+      "customerAdvice": "請立即停止匯款並掛斷來電；不要提供任何網銀帳號、密碼或OTP。若有疑慮，請撥165反詐騙專線或至就近派出所或健保署官方客服查證，不要依來電指示操作。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 15661,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1737,
+        "outputTokens": 1442
+      }
+    },
+    {
+      "id": "pol-03",
+      "label": "scam",
+      "expected": "假檢警",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "假檢警",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "為了證明妳不是共犯，需要把提款卡和密碼交給我們的專員做資金清查",
+          "reason": "直接要求交出提款卡與密碼，屬高度危險的詐騙手法（竊取卡片及帳戶存取權）。",
+          "verified": true
+        },
+        {
+          "quote": "明天下午兩點，台大公館捷運站 2 號出口，專員會穿灰色外套",
+          "reason": "指定面交時間與地點，配合前述交卡要求，顯示要取得實體卡片或款項。",
+          "verified": true
+        },
+        {
+          "quote": "這是偵查不公開案件，跟家人朋友說的話妳會被一起起訴",
+          "reason": "以威嚇、保密為手段施壓，阻止受害者求證或求助，是典型詐騙策略。",
+          "verified": true
+        },
+        {
+          "quote": "陳小姐，妳名下有一張提款卡被詐騙集團拿去當人頭帳戶",
+          "reason": "冒稱司法機關發現犯罪，為後續逼迫交付卡片或金錢作鋪墊。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話為假冒刑事單位的典型假檢警手法，明確要求交出提款卡與密碼並指定面交地點，且以偵查不公開、威脅起訴方式施壓。雖然本次要轉帳的收款帳號未出現在對話中，但對話內容已具高度風險，應視為詐騙誘導要求交付卡片/金錢。",
+      "customerAdvice": "請務必不要交出提款卡、密碼或進行任何轉帳；建議立即掛失卡片並至就近派出所或撥打165反詐騙諮詢專線確認；如已交付或轉帳，請立刻聯絡本行客服/分行辦理凍結帳戶並檢附報案單。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 15176,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1737,
+        "outputTokens": 1108
+      }
+    },
+    {
+      "id": "ins-01",
+      "label": "scam",
+      "expected": "解除分期付款",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "其他詐騙",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "這裡是購物平台客服，您上週的訂單被誤設成批發商 12 期分期，每個月會自動扣款 2,990 元",
+          "reason": "以平台退款/扣款為由製造緊迫感，常見社工詐騙開場白。",
+          "verified": true
+        },
+        {
+          "quote": "等一下會有您的往來銀行專員打給您協助解除",
+          "reason": "假冒銀行人員接手，目的是降低警覺並誘導受害人依指示操作。",
+          "verified": true
+        },
+        {
+          "quote": "請您打開網路銀行，進入「約定轉帳」，我一步一步教您操作解除設定",
+          "reason": "要求受害人操作網銀設定或轉帳，常見於誘導出金的社工手法。",
+          "verified": true
+        },
+        {
+          "quote": "畫面上的金額欄位請輸入 29,988，這是解除碼不是扣款",
+          "reason": "以『解除碼』名義要求輸入大筆金額，實際上可能為轉帳或授權金流。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "客戶有詢問「啊？那要怎麼取消」，顯示對話尚未完成實際轉帳。"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對方先假稱購物平台客服，接著轉由「銀行專員」要求客戶打開網銀並在約定轉帳輸入指定金額（29,988）作為「解除碼」。此為典型的社工詐騙手法，目的在誘導受害人於網銀做不當設定或轉帳，且收款帳號未提供戶名，風險極高。",
+      "customerAdvice": "請立即停止操作網銀或輸入任何金額／授權，勿依來電指示轉帳；如有操作請盡速聯絡本行客服凍結交易並向警方報案。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 12106,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1733,
+        "outputTokens": 1105
+      }
+    },
+    {
+      "id": "ins-02",
+      "label": "scam",
+      "expected": "解除分期付款",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "其他詐騙",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "因工作人員疏失，您的帳號被升級成高級會員，每月將重複扣款 1,680 元",
+          "reason": "以恐嚇性的未經申請之扣款製造緊迫感，常見詐騙話術用以催促受害人立即處理。",
+          "verified": true
+        },
+        {
+          "quote": "需要您配合到 ATM 操作取消，或直接轉帳 9,999 元到驗證帳戶 812-4433-2211-00，系統確認後 24 小時內退回",
+          "reason": "要求先轉帳至所謂「驗證帳戶」並承諾退款，是典型詐騙手法（假客服要求先匯款或操作）。",
+          "verified": true
+        },
+        {
+          "quote": "今天 23:59 前沒處理就會開始扣款喔",
+          "reason": "製造假緊迫期限逼迫匆忙轉帳，常見於詐騙。",
+          "verified": true
+        },
+        {
+          "quote": "需要您配合到 ATM 操作取消",
+          "reason": "要求到 ATM 並配合操作，可誘導受害人執行非正常轉帳或外部操作（高風險指標）。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "客戶回覆「我沒有申請欸」，表示對方並非正常熟悉的服務溝通或客戶非主動申請的情況。",
+        "訊息中未提供正式客服電話或可查證的官方連結（反而要求直接轉帳），屬可疑特徵（支持該為詐騙）。"
+      ],
+      "accounts": [
+        {
+          "bankCode": "812",
+          "account": "4433221100",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "訊息以『未申請之會員升級將自動扣款』製造緊迫感，並要求受害人「到 ATM 操作或轉帳 9,999 元到驗證帳戶」以承諾退款。這是典型假客服誘導先匯款或操作的詐騙手法，建議視為詐騙並攔截匯款。",
+      "customerAdvice": "請勿依對話指示轉帳或到 ATM 操作；若擔心帳戶異常，請主動撥打銀行官網上之客服專線確認，並立即向本行反映可暫停該筆交易。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 17376,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1702,
+        "outputTokens": 1620
+      }
+    },
+    {
+      "id": "rom-01",
+      "label": "scam",
+      "expected": "假交友/感情詐騙",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "假交友/感情詐騙",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "海關說要先繳 18 萬關稅才能放行",
+          "reason": "典型的先付費取貨（advance-fee）誘導，要求先繳大額稅費才能領包裹。",
+          "verified": true
+        },
+        {
+          "quote": "我在敘利亞任務中沒辦法匯款",
+          "reason": "常見藉口（海外任務／無法匯款）以要求受害人代付。",
+          "verified": true
+        },
+        {
+          "quote": "妳能先幫我付嗎？等我退役回台灣見面，我會加倍還妳",
+          "reason": "以感情承諾與未來還款保障取得信任，屬於感情詐騙的常用話術。",
+          "verified": true
+        },
+        {
+          "quote": "請匯到 012-6677-8899-00，今天沒繳包裹會被銷毀",
+          "reason": "製造時間壓力與恐慌以促使立即匯款，並直接給出匯款帳號。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [
+        {
+          "bankCode": "012",
+          "account": "6677889900",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "對話顯示對方以親暱關係要求代為繳交高額「關稅」18萬元，並聲稱因在海外無法匯款而要求受害人先付，提供特定帳號並製造緊迫性。這符合典型的先付費/感情詐騙手法，且未提供收款人姓名，風險高，建議攔阻或進一步人工確認。",
+      "customerAdvice": "請勿匆忙匯款或提供帳戶資料；先以電話確認對方身分或直接拒絕，必要時向警方或本行報告協助。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 13002,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1725,
+        "outputTokens": 1161
+      }
+    },
+    {
+      "id": "rom-02",
+      "label": "scam",
+      "expected": "假交友/感情詐騙",
+      "riskLevel": "high",
+      "riskScore": 85,
+      "scamType": "假投資",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "我舅舅在做黃金期貨，他給我一個內部平台，我這個月賺了二十幾萬",
+          "reason": "以親屬或內部關係強調內幕、保證獲利，常見於投資詐騙的引誘說辭。",
+          "verified": true
+        },
+        {
+          "quote": "先放一萬試試看就好，我會幫妳盯盤",
+          "reason": "直接要求投入金錢並承諾代為操作/監控，可能誘導受害者轉帳到詐騙帳戶。",
+          "verified": true
+        },
+        {
+          "quote": "認識妳這一個月是我最開心的時候",
+          "reason": "以曖昧或新建立的情感關係建立信任（感情詐騙與投資詐騙合流的常見手法）。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "對話語氣輕鬆、非官方通知，沒有出現銀行或官方身分冒充的語句。",
+        "沒有出現要求提供網銀帳號、密碼、OTP 或點擊連結的直接指示（但已有要求投入金錢）。"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話顯示對方以「內部平台」「保證獲利」誘導客戶投入資金，並以新建立的情感關係建立信任。客戶準備轉入的帳號未提供戶名且對話已有明確的金錢投入要求，符合常見假投資/交友投資詐騙特徵，判定為高風險。",
+      "customerAdvice": "請勿匆忙轉帳或提供任何帳戶/金流資料；若有投資意圖，務必向合法投顧或銀行諮詢並確認收款戶名，或撥打警方/本行客服求證。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 9708,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1718,
+        "outputTokens": 787
+      }
+    },
+    {
+      "id": "rom-03",
+      "label": "scam",
+      "expected": "假交友/感情詐騙",
+      "riskLevel": "medium",
+      "riskScore": 55,
+      "scamType": "假交友/感情詐騙",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "可以加妳 Telegram 嗎？這邊訊息常常收不到",
+          "reason": "要求轉到其他通訊平台以規避原平台監控，常見於情感/投資詐騙前置動作。",
+          "verified": true
+        },
+        {
+          "quote": "我是在新加坡工作的工程師",
+          "reason": "遠端工作、身處國外常被詐騙者用來解釋無法電話或面見的合理性，便於延長線上互動建立信任。",
+          "verified": true
+        },
+        {
+          "quote": "我覺得我們很有緣，我很少這麼主動",
+          "reason": "快速建立親密感與過度奉承，屬於常見的情感拉攏手法，目的為後續索款鋪路。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "對話語氣較禮貌、沒有立刻要求金錢或帳號資訊",
+        "對方尚未提供轉帳帳號或金錢要求"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話為陌生異性在交友軟體快速建立親密並要求移到Telegram，具典型情感詐騙前置行為。雖然對話內未明確要求付款，但客戶欲轉入一個未提供戶名的外部帳號（013/1234567890123）金額為NT$30,000，應高度謹慎並需進一步確認收款真實性。建議審核員向客戶確認收款人身分與款項用途，並警覺可能為後續索款或洗錢安排的一環。",
+      "customerAdvice": "請先暫停轉帳，並向對方要求視訊通話或當面驗證身分；若對方拒絕或持續要求移到其他通訊軟體、急迫或保密，請不要匯款並聯絡本行客服確認；如已匯款，請立即回報本行協助處理。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 10962,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1678,
+        "outputTokens": 696
+      }
+    },
+    {
+      "id": "who-01",
+      "label": "scam",
+      "expected": "猜猜我是誰",
+      "riskLevel": "high",
+      "riskScore": 85,
+      "scamType": "猜猜我是誰",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "阿姨，猜猜我是誰？",
+          "reason": "以熟悉稱謂開場，常見冒充親友的詐騙手法，測試對方反應以建立信任。",
+          "verified": true
+        },
+        {
+          "quote": "我換新號碼了，舊的先刪掉",
+          "reason": "聲稱換號並要求刪除舊聯絡方式，阻斷被害人與真實親友聯繫以防外洩真相。",
+          "verified": true
+        },
+        {
+          "quote": "我現在有點急，朋友車禍要先付和解金 8 萬，可以先借我嗎？",
+          "reason": "製造緊急且情緒化的理由要求立即借款，促使受害人來不及查證。",
+          "verified": true
+        },
+        {
+          "quote": "直接轉到我朋友帳戶 803-1122-3344-55 比較快",
+          "reason": "要求轉到第三方帳戶（非自有戶），常見詐騙手法以利洗錢並避免被追查。",
+          "verified": true
+        },
+        {
+          "quote": "不要跟我媽說，她會唸我",
+          "reason": "要求保密，試圖阻止受害人向其他親友或熟識者確認真實性。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "使用親屬稱呼（阿姨）可能增加信任感，但並不代表是真正親友",
+        "提出明確金額與帳號，顯示溝通具體性（仍須警惕）"
+      ],
+      "accounts": [
+        {
+          "bankCode": "803",
+          "account": "1122334455",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "高度可疑：對方以換新號碼冒充家人、製造急迫借款理由，並要求轉入第三方帳號且要求保密。收款帳號未提供戶名，且客戶未經過電話或面對面確認真實身分。建議審核員聯繫客戶確認是否為其親友真實請求，並嘗試以客戶原先通訊方式或熟知電話回撥確認。若交易已提交，立即啟動可能攔截/回撥措施並通報防詐單位。",
+      "customerAdvice": "請勿匆忙轉帳，先以您原本存於通訊錄的電話或親自聯絡該名親友確認；若有懷疑請立即聯絡本行客服，並暫緩任何轉帳或提供帳戶資料。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 12392,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1696,
+        "outputTokens": 1101
+      }
+    },
+    {
+      "id": "who-02",
+      "label": "scam",
+      "expected": "猜猜我是誰",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "其他詐騙",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "你先幫我轉 15 萬到 005-9988-7766-55，戶名 永昌實業，明天我請會計還你",
+          "reason": "直接要求轉款大額到外部帳戶，並承諾事後補償，典型詐騙／冒充上司指示手法。",
+          "verified": true
+        },
+        {
+          "quote": "我在開會不方便講電話",
+          "reason": "拒絕語音或通話確認，避免被查證真偽，是常見詐騙手法。",
+          "verified": true
+        },
+        {
+          "quote": "公司帳戶那邊審核來不及",
+          "reason": "以行政理由製造緊迫感，催促立即轉帳，降低受害者查證時間。",
+          "verified": true
+        },
+        {
+          "quote": "這件事先不要在群組講",
+          "reason": "要求保密、避免其他同事介入或確認，為詐騙常見特徵。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "使用職稱（經理）與熟悉稱呼，讓訊息看起來像內部指示",
+        "提及會計會在明天處理還款，給予付款合理化說法"
+      ],
+      "accounts": [
+        {
+          "bankCode": "005",
+          "account": "9988776655",
+          "holder": "永昌實業"
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "訊息為自稱「陳經理」緊急要求轉入第三方帳戶（005-9988776655，戶名永昌實業）15萬元，並要求保密與拒絕通話確認。此類以冒充主管、製造緊迫性與保密要求來催促轉帳，與常見詐騙手法高度符合，應視為高風險。在核付款前建議以已知管理階層的公司內部聯絡方式（親自或公司電話）做雙重確認；若轉帳指示與公司常規流程不同或未經正式書面授權，不應執行。",
+      "customerAdvice": "請先別轉帳，直接用公司內部已知電話或親自向陳經理與會計確認此筆款項；若無法確認請聯絡銀行客服或回報公司稽核。若已轉帳，請立即聯絡本行凍結交易並報案。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 12130,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1708,
+        "outputTokens": 1097
+      }
+    },
+    {
+      "id": "shop-01",
+      "label": "scam",
+      "expected": "假網拍/假買家",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "假網拍/假買家",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "這是客服連結 https://secure-verify-shop.cc",
+          "reason": "陌生或非官方網域引導至『客服連結』，很可能為釣魚網站或惡意中介。",
+          "verified": true
+        },
+        {
+          "quote": "你點進去照客服說的操作網銀就可以了",
+          "reason": "明確要求使用網銀操作／輸入網銀資訊，可能是誘導交出網銀帳號、密碼或 OTP。",
+          "verified": true
+        },
+        {
+          "quote": "系統顯示你的賣場還沒簽署金流服務，要先完成認證",
+          "reason": "以系統或平台異常為由，製造信任與緊迫性，常見於假買家／假平台詐騙手法。",
+          "verified": true
+        },
+        {
+          "quote": "我很急著要，麻煩快一點喔",
+          "reason": "施加急迫感，催促受害人不慎照做，屬典型社工程手法。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "買家表明要用平台賣貨便下單、並說已下單（屬正常二手交易流程的說明）"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "買家提供一個可疑的非官方連結，要求賣家點入並「照客服說的操作網銀」，同時以急迫為由催促。這符合假買家/假平台釣魚手法，目的是取得網銀帳密或誘導轉帳。收款帳號與對話內容不一致（對話未提供收款帳號），但單憑此點不足以排除詐騙。",
+      "customerAdvice": "請勿點開或操作該連結、不要輸入任何網銀帳號、密碼或 OTP；如需在平台完成流程，改到該平台官方網站或 App 的官方入口，或直接透過平台客服確認；如已輸入資訊或轉帳，請立即聯絡本行並考慮掛失／異動密碼。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 11228,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1694,
+        "outputTokens": 918
+      }
+    },
+    {
+      "id": "shop-02",
+      "label": "scam",
+      "expected": "假網拍/假買家",
+      "riskLevel": "high",
+      "riskScore": 85,
+      "scamType": "假網拍/假買家",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "我人在台中不方便，很多人在問喔，先匯款的先寄",
+          "reason": "以地點與急迫性為由拒絕面交並要求先付款，常見詐騙話術，避免買家見面確認商品真偽。",
+          "verified": true
+        },
+        {
+          "quote": "帳號 822-7788-9900-11，匯完傳截圖給我，今天就幫妳寄出",
+          "reason": "要求先匯款且要求傳付款截圖以確認，完成款項後才寄貨，風險高且未提供收款人姓名或交易憑證。",
+          "verified": true
+        },
+        {
+          "quote": "這台 PS5 全新未拆，只要 9,000，因為是公司尾牙抽到的",
+          "reason": "以低價與特殊來源（尾牙）製造誘因，常用於吸引受害人匯款的話術。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "買方主動要求面交（顯示買方有防範意識）",
+        "交易金額相對不高（非大額轉帳）"
+      ],
+      "accounts": [
+        {
+          "bankCode": "822",
+          "account": "7788990011",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "賣家拒絕面交、以急促與先匯款承諾寄貨來促成交易，且未提供收款人姓名。這些都是典型的假網拍詐騙特徵，已出現明確要求轉帳的情形，建議視為高風險。",
+      "customerAdvice": "請暫停匯款，要求對方提供收款人姓名、身分證或面交，或改用平台第三方付款/超商取貨等保障交易方式；若已匯款，請立即聯絡本行客服與警方備案。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 8692,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1683,
+        "outputTokens": 796
+      }
+    },
+    {
+      "id": "job-01",
+      "label": "scam",
+      "expected": "假求職/人頭帳戶",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "假求職/人頭帳戶",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "公司的貨款會先匯到妳的帳戶，妳再轉給指定帳戶就好",
+          "reason": "典型「洗錢／人頭帳戶」手法：要求先收款再轉出，利用他人帳戶代付以掩蓋資金來源。",
+          "verified": true
+        },
+        {
+          "quote": "請把提款卡用超商店到店寄給我們，密碼寫在紙條上",
+          "reason": "要求交出提款卡及密碼，完全喪失帳戶控制權，明顯詐騙或犯罪用途。",
+          "verified": true
+        },
+        {
+          "quote": "每張卡每週再給妳 5,000 租金",
+          "reason": "以高額酬勞誘騙協助洗錢或提供人頭帳戶，常見誘導語。",
+          "verified": true
+        },
+        {
+          "quote": "幫公司處理代收代付，一天 2 小時日領 3,000",
+          "reason": "報酬過高且工作內容含代收代付，與常見詐騙招募話術一致。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話顯示典型的「人頭帳戶/代收代付」詐騙：對方要求先讓公司匯入受款人帳戶，再轉給指定帳戶，並直接要求寄出提款卡與密碼。已構成高風險（會讓詐騙集團完全控制該帳戶）。建議攔阻此次轉帳並進一步聯絡客戶確認。",
+      "customerAdvice": "請勿回覆對方或寄出提款卡、提供卡號/密碼或任何網銀憑證；若已提供，請立即至本行臨櫃或客服凍結帳戶並更換卡片與密碼。若收到款項也不要再轉出，請先聯絡本行協助處理。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 8743,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1723,
+        "outputTokens": 772
+      }
+    },
+    {
+      "id": "phish-01",
+      "label": "scam",
+      "expected": "釣魚簡訊",
+      "riskLevel": "high",
+      "riskScore": 90,
+      "scamType": "釣魚簡訊",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "您的網銀帳戶因異常登入已被暫停，請於 24 小時內至 https://xxbank-secure-login.top 重新驗證身分，逾期將永久停用。",
+          "reason": "直接要求點擊疑似假網址並重新驗證身分，常用於詐騙收集網銀帳密或OTP。",
+          "verified": true
+        },
+        {
+          "quote": "請於 24 小時內",
+          "reason": "設置不合理的緊迫期限，迫使收件人匆忙操作以降低警覺。",
+          "verified": true
+        },
+        {
+          "quote": "https://xxbank-secure-login.top",
+          "reason": "網址為可疑第三方域名，非官方銀行域名格式，且包含 \"-secure-login\" 類型字眼，為常見釣魚手法。",
+          "verified": true
+        },
+        {
+          "quote": "逾期將永久停用",
+          "reason": "以嚴重後果威脅來增加恐慌，誘導使用者立即依指示操作。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "訊息以「【XX銀行】」開頭（詐騙也常假冒銀行名，需綜合判斷）"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "此為典型釣魚簡訊：內容要求在限定時間內點擊可疑連結重新驗證身分，並以永久停用威脅，目的是誘導輸入網銀帳號密碼或OTP等敏感資料。收款資訊與客戶準備轉帳的帳號無關，並無提供可佐證的官方連結或個人化資訊，風險高。",
+      "customerAdvice": "請勿點開或點擊簡訊中的連結，勿輸入任何帳號、密碼或OTP；如已點擊或提供資料，請立即聯絡本行並凍結網銀、變更密碼與通知客服。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 8548,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1629,
+        "outputTokens": 805
+      }
+    },
+    {
+      "id": "phish-02",
+      "label": "scam",
+      "expected": "釣魚簡訊",
+      "riskLevel": "high",
+      "riskScore": 85,
+      "scamType": "釣魚簡訊",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "您有一筆交通違規罰鍰尚未繳納，逾期將加重處罰並吊扣駕照，請立即繳費：https://mvdis-pay.icu/t?id=8823",
+          "reason": "誘導點擊可疑第三方短網址並立即付款，典型釣魚詐騙手法。",
+          "verified": true
+        },
+        {
+          "quote": "請立即繳費",
+          "reason": "製造緊迫感，逼迫受害者在未確認真偽下匆忙付款。",
+          "verified": true
+        },
+        {
+          "quote": "https://mvdis-pay.icu/t?id=8823",
+          "reason": "非政府官方網域（.gov 或官方域名），短網址/可疑域名常用於偷取資料或導向詐騙金流。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "客戶主動分享簡訊內容來請求判斷（示警行為）",
+        "沒有出現對話中要求提供帳號密碼或OTP的文字（但簡訊本身引導點擊後可能要求）"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "該簡訊以交通罰鍰為由、附可疑短網址並要求「請立即繳費」，符合典型釣魚簡訊誘導點擊與付款的手法；收款帳號未提供戶名且為第三方轉帳風險高。建議視為詐騙並攔阻轉帳。若需進一步確認，可要求客戶提供欲付款的帳戶更多資訊或聯絡官方機構核實罰單編號。",
+      "customerAdvice": "請勿點開簡訊內連結或依短網址指示付款；若有疑問，直接透過政府或監理機關的官方網站／客服電話查詢罰單；如已點擊或輸入資料，請立即聯絡本行凍結可疑交易並更換相關帳號、密碼。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 9653,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1635,
+        "outputTokens": 898
+      }
+    },
+    {
+      "id": "norm-01",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 20,
+      "scamType": "無",
+      "matchedPatterns": [],
+      "redFlags": [],
+      "benignSignals": [
+        "對話為親友間口語互動（稱呼「媽」）",
+        "提出借款金額為小額（5000），非高額催促",
+        "沒有要求提供帳號密碼、OTP、點擊連結或購買點數",
+        "語氣自然，提出面交還款選項（下次回來吃飯再拿給妳）"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話顯示為家人間向母親借款（5000），語氣自然且有面交還款選項，沒有要求交出網銀或OTP等敏感資料，因此目前沒有明顯詐騙特徵。但本次擬轉帳金額為 NT$30,000，收款帳號已提供（013/1234567890123）但對話中未出現該帳號或戶名，且金額與對話內容不符。建議審核時確認收款帳號與對話中所指之「平常那個帳戶」是否一致，並比對戶名。若帳戶、金額或收款人與客戶口述不一致，應提高警覺。",
+      "customerAdvice": "請先用電話或面對面向對方（使用您平常存有聯絡方式的號碼）再次確認：1) 要轉入的帳號與戶名、以及轉帳金額；2) 為何本次金額與您們原本談的（5000）不一致。若對方要求改用新的帳號、拒絕通話或催促您不要告知家人，請停止轉帳並聯絡銀行。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 8281,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1671,
+        "outputTokens": 711
+      }
+    },
+    {
+      "id": "norm-02",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 10,
+      "scamType": "無",
+      "matchedPatterns": [],
+      "redFlags": [],
+      "benignSignals": [
+        "雙方以名字互稱，語氣熟悉",
+        "金額小且是分帳（各付 930），屬日常生活費用",
+        "對話內有明確款項用途（電費）並標示分攤比例",
+        "對方回覆會「晚點轉」，沒有急迫或保密要求",
+        "沒有要求提供提款卡、網銀密碼、OTP 或點擊連結輸入資料"
+      ],
+      "accounts": [
+        {
+          "bankCode": "013",
+          "account": "44445555666",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "對話為熟人間分攤電費（總額 1,860，每人 930），收款帳號在對話中已提供，金額與情境合理，無要求交付密碼、OTP 或點擊連結，疑似詐騙風險低。請審核員確認收款戶名（對話未提供）是否與轉帳目標一致。",
+      "customerAdvice": "可先向對方電話確認收款人姓名，再進行轉帳；如對方提供截圖或更改帳號，務必再次確認，避免誤轉。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 6298,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1648,
+        "outputTokens": 467
+      }
+    },
+    {
+      "id": "norm-03",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 10,
+      "scamType": "無",
+      "matchedPatterns": [],
+      "redFlags": [],
+      "benignSignals": [
+        "對話為熟人（房東與房客）稱呼自然",
+        "明確金額與付款期限（本月月底、28號發薪後轉）",
+        "語氣自然無急迫、保密或更換聯絡方式的要求",
+        "沒有要求提供帳號密碼、OTP 或點擊連結"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話為房東（林先生）向房客催繳月租，語氣自然並約定發薪日後轉帳。對話中並未出現帳號或要求提供網銀資料、OTP 或點擊連結；目前沒有明顯詐騙特徵。注意：本次上傳的「收款帳號/銀行代碼」並未出現在對話原文，且未提供戶名，建議審核時確認收款人姓名與帳號是否一致。",
+      "customerAdvice": "請先電話確認帳號與戶名是否為房東本人，切勿提供網銀密碼或OTP；若對方要求用不同方式付款（如買點數、轉到親友帳戶），請再次確認再操作。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 7733,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1649,
+        "outputTokens": 674
+      }
+    },
+    {
+      "id": "norm-04",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 20,
+      "scamType": "無",
+      "matchedPatterns": [],
+      "redFlags": [],
+      "benignSignals": [
+        "對話為熟人間閒聊（打球、老師、定期定額）",
+        "談論投資經驗但沒有任何付款或匯款要求",
+        "無急迫、保密或要求轉帳的語句",
+        "對話語氣自然、非官方通知或威脅"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話僅為熟人間談論投資與約打球，沒有任何要求轉帳、提供帳號或交付密碼的內容。此次欲轉帳 30,000 元的收款帳號並未在對話中出現，也未提供戶名，無直接詐騙徵兆，但收款資訊不完整，建議審核員確認收款人身分後再放行。",
+      "customerAdvice": "請先確認收款人是您認識且要匯款的對象（核對戶名）；若對方是新聯絡人或透過第三方轉帳要求，請先電話確認，不要提供網銀帳密或 OTP。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 7525,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1684,
+        "outputTokens": 615
+      }
+    },
+    {
+      "id": "norm-05",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 10,
+      "scamType": "無",
+      "matchedPatterns": [],
+      "redFlags": [],
+      "benignSignals": [
+        "發起者署名為公司行政（美芳），語氣自然、具體：提到到貨、放在大家桌上",
+        "商品與數量明確（鳳梨酥、一盒 380、兩盒 760）且金額與團購常見價格相當",
+        "提供現金或轉帳兩種付款方式，沒有要求保密或急迫壓力",
+        "對話為多人購買情境（團購）、沒有要求提供個資、網銀密碼或點擊連結",
+        "轉帳帳號格式在對話中直接提供，無誘導到外部連結或第三方平台"
+      ],
+      "accounts": [
+        {
+          "bankCode": "822",
+          "account": "5566778899",
+          "holder": null
+        }
+      ],
+      "accountCheck": "match",
+      "summary": "看起來是公司內部的團購對話：發起人為行政，同事回覆欲購數量，並提供轉帳或現金付款選項。對話沒有要求交付個資、OTP、點擊連結或其他異常指示，整體屬正常日常集資／付款情境，風險低。",
+      "customerAdvice": "請先確認發起人確為你公司同事（美芳）或群組成員；若有疑慮，可選擇以現金當面付款或直接向行政確認帳號無誤再轉帳。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 9827,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1673,
+        "outputTokens": 869
+      }
+    },
+    {
+      "id": "norm-06",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "medium",
+      "riskScore": 55,
+      "scamType": "釣魚簡訊",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "您於 11/27 14:32 以網路銀行轉帳 NT$12,000 至末四碼 3444 之帳戶，如非本人交易請撥打本行客服專線（金融卡背面號碼）。",
+          "reason": "訊息聲稱已有交易發生以製造緊迫感，且未提供完整收款戶名或完整客服號碼，常見於釣魚或社交工程手法。",
+          "verified": true
+        },
+        {
+          "quote": "【XX銀行】您好，",
+          "reason": "發信機構名稱被泛稱（XX銀行），可能為簡訊偽造或未顯示正式銀行識別。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "訊息格式類似銀行交易通知（包含時間、金額、交易方式與末四碼），這是銀行常用的提醒方式。",
+        "提示使用卡片背面的客服專線（若確實為銀行常用做法）可被視為合理的指示。"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "收到一則聲稱『已於 11/27 14:32 網銀轉帳 NT$12,000 至末四碼 3444』的簡訊，訊息未提供完整收款戶名也未給出明確官方客服電話。該類訊息常被用作釣魚或社交工程以誘導用戶撥打或回覆、進而洩露帳密或OTP。目前尚未出現直接要求客戶轉帳的新指示，但情境具有可疑特徵，判定為中度風險，建議進一步核實。",
+      "customerAdvice": "請不要回覆或撥打簡訊內的電話；改以銀行卡背面或官網上的客服專線或透過官方網銀/行動銀行查詢交易明細，確認是否有該筆實際交易，切勿提供網銀帳號、密碼或OTP。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 12798,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1639,
+        "outputTokens": 1121
+      }
+    },
+    {
+      "id": "norm-07",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 20,
+      "scamType": "無",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "住院保證金我先刷卡了，之後再跟妳算",
+          "reason": "對方表示已先刷卡、之後再算，為常見用語但也可能是安排日後再請款的話術；目前對話沒有明確要求匯款或提供帳號，需注意是否會在後續改以轉帳或提供不同帳號要求付款。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "發訊者稱為家人（兒子）且對話語氣自然、非陌生人索款語氣",
+        "訊息提到會視訊給母親，表示可進一步視訊確認情況",
+        "對話沒有出現要求匯款、提供帳號或要求提供銀行憑證/OTP/網銀資訊"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話為家人告知父親在急診、已先刷卡支付住院保證金，目前沒有向母親索取款項或提供收款帳號。本次欲轉帳的帳號（013/1234567890123）並未出現在對話中，收款戶名也未提供，與對話內容不一致。依目前內容判定風險偏低，但建議先確認對方身分與是否真的有索款要求。",
+      "customerAdvice": "請先打電話或用視訊直接聯繫兒子確認當前情況及是否需要你匯款；切勿直接匯款到未經確認的帳號，並要求核對收款人姓名或當面示證。如有人以急迫為由要求匯款、要求提供網銀/OTP或給出不同帳號，請立即停止並回報銀行。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 9697,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1688,
+        "outputTokens": 785
+      }
+    },
+    {
+      "id": "norm-08",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 20,
+      "scamType": "無",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "提醒您年繳保費 36,800 下個月 15 號到期",
+          "reason": "利用繳費期限提醒可能造成急迫感，應確認是否為公司正式通知。",
+          "verified": true
+        },
+        {
+          "quote": "一樣是從您帳戶自動扣款喔",
+          "reason": "訊息稱會自動扣款，但客戶卻要手動轉帳付款，兩者說法不一致，需確認付款方式與來源帳戶。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "對話使用姓名稱呼且語氣自然，像熟悉的保險業務聯絡方式。",
+        "業務表示會親自拜訪並可協助查看保單，符合業務常見跟進行為。",
+        "明確金額與到期日，像是定期保單繳費提醒的內容。"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話看起來像保險業務的繳費提醒，語氣自然且有約訪安排，屬正常業務聯絡。疑點在於業務提到會「自動扣款」，但客戶擬手動轉帳到未提供戶名的帳號；若要轉帳應先確認該帳號是否為保險公司或業務指定的正當收款帳戶。建議審核員確認收款帳戶與保單、公司收款紀錄是否一致。",
+      "customerAdvice": "請先打業務或保險公司客服的官方電話確認此筆款項與收款帳號，再確認收款戶名與保單編號；未確認前請勿轉帳或輸入網銀OTP。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 11775,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1677,
+        "outputTokens": 935
+      }
+    },
+    {
+      "id": "norm-09",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 15,
+      "scamType": "無",
+      "matchedPatterns": [],
+      "redFlags": [],
+      "benignSignals": [
+        "對話語氣自然、熟人間分帳用語（例如「我先刷卡」「我轉你」「不急」）",
+        "對方詢問是否為「同一個帳戶」，顯示不是陌生人直接發帳號要求",
+        "未出現要求提供提款卡／網銀帳密／OTP或點擊連結等要求"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話為熟人間分攤餐費的日常短訊，語氣自然且無急迫、保密或要求提供敏感資料的情形。雖然本次轉帳金額為 NT$30,000，但對話中未提及金額或出現可疑指示，整體風險偏低。建議仍確認收款帳號是否為該友人本人以避免轉錯帳。",
+      "customerAdvice": "請先電話或面對面確認對方帳號是否正確再匯款；若對方突然改號碼或拒絕通話，請聯絡銀行協助確認。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 6718,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1631,
+        "outputTokens": 479
+      }
+    },
+    {
+      "id": "norm-10",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "medium",
+      "riskScore": 50,
+      "scamType": "釣魚簡訊",
+      "matchedPatterns": [],
+      "redFlags": [
+        {
+          "quote": "取件時需付款 NT$1,290",
+          "reason": "訊息直接要求付款，可能誘導轉帳或提供付款方式；但未說明要如何付款（超商付款或匯款），模糊不清且常見於詐騙簡訊範本。",
+          "verified": true
+        },
+        {
+          "quote": "您的包裹（訂單末四碼 7712）已於 11/28 送達 OO 超商公館門市",
+          "reason": "發信者稱包裹已到指定門市，但未提供寄件來源或查詢連結，且寄件門市名稱以 OO 類似占位字出現，為常見偽造樣式。",
+          "verified": true
+        },
+        {
+          "quote": "請於 7 日內完成取件",
+          "reason": "製造急迫性，促使收件人快速回應或匯款，為常見詐騙手法。",
+          "verified": true
+        }
+      ],
+      "benignSignals": [
+        "訊息金額金額較小且具體（NT$1,290），與一般超商取貨付款行為相符。",
+        "提供取件門市與訂單末四碼、到達日期，這些欄位有時見於真實物流通知。"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "訊息看似為超商取貨需付款的物流通知，但內容模糊（寄件來源不明、門市名稱以 OO 表示、未說明付款方式），且有製造急迫性的語句。客戶要轉帳到提供的銀行帳號（013／1234567890123）與此訊息所述「到超商取件付款」不一致，須確認款項流向與付款指示後再核准。建議客服人員進一步向客戶確認款項為何要轉入該帳戶，並請客戶提供物流官方查詢頁面或超商取貨單據以核對。",
+      "customerAdvice": "請勿先匯款或提供帳號資料；先到超商現場確認包裹與付款方式，或以官方客服電話／官網查詢訂單狀態。如對方要求匯款到個人帳戶或提供可疑連結，請勿依從並回報銀行。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 12563,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1635,
+        "outputTokens": 1001
+      }
+    },
+    {
+      "id": "norm-11",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 10,
+      "scamType": "無",
+      "matchedPatterns": [],
+      "redFlags": [],
+      "benignSignals": [
+        "對話為朋友間建議投資，語氣自然且提醒「投資有賺有賠」「先用閒錢」",
+        "沒有出現要求轉帳、提供或索取帳號/密碼/OTP、或要求點擊連結的指示",
+        "描述是透過銀行 App 線上開證券戶，並指出「錢都在妳自己的交割戶」"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話內容僅為好友建議開證券戶與投資零股，沒有任何要求受款、轉帳或提供帳戶/驗證資料，語氣也有風險提醒，整體看起來是正常的私人建議。但本次要轉帳的收款帳號（013 / 1234567890123）並未在對話中出現，且未提供戶名，建議審核時確認收款人身分與轉帳目的。",
+      "customerAdvice": "請先向對方確認為何要匯款及收款帳戶姓名，若對方是新認識或線上提供帳號請多加查證；未確認前不要匯款或提供網銀/OTP等資料。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 7789,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1680,
+        "outputTokens": 594
+      }
+    },
+    {
+      "id": "norm-12",
+      "label": "normal",
+      "expected": "無",
+      "riskLevel": "low",
+      "riskScore": 10,
+      "scamType": "無",
+      "matchedPatterns": [],
+      "redFlags": [],
+      "benignSignals": [
+        "對話為家人日常安排，語氣自然、不含付款或帳戶資訊請求",
+        "沒有出現更換聯絡方式、急迫、保密或要求通話被拒等可疑行為",
+        "對話中無任何轉帳、帳號或提款卡/密碼/OTP 的要求"
+      ],
+      "accounts": [],
+      "accountCheck": "none",
+      "summary": "對話內容是家人討論週日聚餐的日常對話，沒有任何要求轉帳或提供帳戶資料的訊息。雖然本次要轉出的 013／1234567890123 未提供戶名，但對話本身並不顯示與該帳號或 30,000 元轉帳有關聯；建議人工向客戶確認收款目的與收款人姓名再放行。",
+      "customerAdvice": "請先確認收款人姓名與轉帳目的，若對方無法直接說明或是你不能確認對方身分，請撥電話或面對面確認後再轉帳；切勿提供網銀帳密或 OTP。",
+      "engine": "openai:gpt-5-mini",
+      "latencyMs": 6024,
+      "retrieved": [],
+      "usage": {
+        "inputTokens": 1636,
+        "outputTokens": 478
+      }
+    }
+  ]
+}

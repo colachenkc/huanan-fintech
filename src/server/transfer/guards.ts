@@ -1,0 +1,119 @@
+import { OWN_BANK, ntd } from "../../lib/banks";
+import { db } from "../db";
+import { scoreTransfer } from "../fraud/txn-risk";
+import { getAccount } from "../queries";
+import type { GuardResult, TransferGuard } from "./types";
+
+// 台灣網銀常見的限額規範（簡化版）
+export const LIMITS = {
+  nonDesignated: { single: 50_000, daily: 100_000, monthly: 200_000 },
+  designated: { single: 2_000_000, daily: 3_000_000 },
+};
+
+const allow = (guard: string): GuardResult => ({ guard, decision: "allow" });
+
+export const validationGuard: TransferGuard = {
+  name: "validation",
+  check({ draft, from }) {
+    if (!Number.isInteger(draft.amount) || draft.amount <= 0) return { guard: "validation", decision: "block", reason: "轉帳金額需為正整數" };
+    if (!/^\d{10,16}$/.test(draft.toAccount)) return { guard: "validation", decision: "block", reason: "轉入帳號格式不正確（10–16 碼數字）" };
+    if (draft.toBank === OWN_BANK.code && draft.toAccount === from.account_no)
+      return { guard: "validation", decision: "block", reason: "不能轉帳給自己的同一個帳戶" };
+    if (draft.memo.length > 20) return { guard: "validation", decision: "block", reason: "附言最多 20 字" };
+    return allow("validation");
+  },
+};
+
+export const recipientGuard: TransferGuard = {
+  name: "recipient",
+  check({ draft }) {
+    if (draft.toBank !== OWN_BANK.code) return allow("recipient"); // 跨行帳戶無法驗證，模擬為一律存在
+    return getAccount(draft.toAccount)
+      ? allow("recipient")
+      : { guard: "recipient", decision: "block", reason: "查無此轉入帳號" };
+  },
+};
+
+export const balanceGuard: TransferGuard = {
+  name: "balance",
+  check({ draft, from }) {
+    return from.balance >= draft.amount
+      ? allow("balance")
+      : { guard: "balance", decision: "block", reason: `可用餘額不足（目前 ${ntd(from.balance)}）` };
+  },
+};
+
+export const limitGuard: TransferGuard = {
+  name: "limit",
+  check({ draft, designated, usage }) {
+    const b = (reason: string, detail: Record<string, unknown>): GuardResult => ({ guard: "limit", decision: "block", reason, detail });
+    if (designated) {
+      const L = LIMITS.designated;
+      if (draft.amount > L.single) return b(`約定轉帳單筆上限 ${ntd(L.single)}`, { limit: L.single });
+      if (usage.today + draft.amount > L.daily) return b(`超過約定轉帳每日上限 ${ntd(L.daily)}`, { used: usage.today });
+      return allow("limit");
+    }
+    const L = LIMITS.nonDesignated;
+    if (draft.amount > L.single) return b(`非約定帳戶單筆上限 ${ntd(L.single)}，如需更高額度請臨櫃辦理約定轉入帳號`, { limit: L.single });
+    if (usage.nonDesignatedToday + draft.amount > L.daily)
+      return b(`超過非約定轉帳每日上限 ${ntd(L.daily)}（今日已轉 ${ntd(usage.nonDesignatedToday)}）`, { used: usage.nonDesignatedToday });
+    if (usage.nonDesignatedMonth + draft.amount > L.monthly)
+      return b(`超過非約定轉帳每月上限 ${ntd(L.monthly)}（本月已轉 ${ntd(usage.nonDesignatedMonth)}）`, { used: usage.nonDesignatedMonth });
+    return allow("limit");
+  },
+};
+
+export const watchlistGuard: TransferGuard = {
+  name: "watchlist",
+  check({ draft }) {
+    const hit = db()
+      .prepare("SELECT reason FROM watchlist WHERE bank_code = ? AND account_no = ?")
+      .get(draft.toBank, draft.toAccount) as { reason: string } | undefined;
+    if (!hit) return allow("watchlist");
+    return {
+      guard: "watchlist",
+      decision: "block",
+      reason: "轉入帳戶為警示帳戶，無法轉帳。若您是依照他人指示轉帳，請立即撥打 165 反詐騙專線。",
+      detail: { watchlistReason: hit.reason },
+    };
+  },
+};
+
+/**
+ * 金流風險評分（src/server/fraud/txn-risk.ts）：
+ * - 兩個階段都計算：preview 的結果用來在 OTP 頁提醒客戶；confirm 的結果決定是否暫停
+ * - 高風險 → 暫停交人工審核；中風險 → 放行但列入後台觀察名單；低風險 → 放行
+ */
+export const riskGuard: TransferGuard = {
+  name: "risk",
+  check({ stage, user, from, draft, payee, designated, now, transferId }) {
+    const risk = scoreTransfer({
+      userId: user.id,
+      age: user.age,
+      balance: from.balance,
+      toBank: draft.toBank,
+      toAccount: draft.toAccount,
+      amount: draft.amount,
+      memo: draft.memo,
+      designated,
+      payeeCreatedAt: payee?.created_at ?? null,
+      asOf: now,
+      excludeTransferId: transferId,
+    });
+    const detail = { stage, score: risk.score, level: risk.level, factors: risk.factors, baseline: risk.baseline };
+    if (stage === "confirm" && risk.level === "high")
+      return {
+        guard: "risk",
+        decision: "hold",
+        reason: "這筆轉帳與您平常的使用習慣不同，為保障您的資金安全，已暫停並交由專人確認，我們會盡快與您聯繫。",
+        detail,
+      };
+    return { guard: "risk", decision: "allow", detail };
+  },
+};
+
+/**
+ * Guard 註冊表：依序執行。
+ * 🔌 之後的防詐攔截（對話風險、行為異常、AI 關懷提問…）就是在這裡加一個新的 guard。
+ */
+export const GUARDS: TransferGuard[] = [validationGuard, recipientGuard, watchlistGuard, balanceGuard, limitGuard, riskGuard];

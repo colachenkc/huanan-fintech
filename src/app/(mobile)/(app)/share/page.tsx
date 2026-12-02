@@ -1,0 +1,31 @@
+import { ntd } from "@/lib/banks";
+import { requireUser } from "@/server/auth";
+import { getTransfer } from "@/server/queries";
+import { describeTarget } from "@/server/transfer/engine";
+import ShareChat from "./ShareChat";
+
+export default async function SharePage(props: PageProps<"/share">) {
+  const user = await requireUser();
+  const { transfer: transferId } = await props.searchParams;
+  const t = typeof transferId === "string" ? getTransfer(transferId, user.id) : undefined;
+
+  return (
+    <div className="p-4 space-y-4">
+      <div>
+        <h1 className="text-lg font-semibold">可疑對話檢查</h1>
+        <p className="text-sm text-slate-600 mt-1">
+          {t ? "有人叫您轉這筆錢嗎？把對話分享給我們，AI 會幫您檢查是不是詐騙。" : "收到可疑的訊息嗎？轉帳前先讓 AI 幫您看看。"}
+        </p>
+      </div>
+      {t && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm">
+          <div className="text-amber-900 font-medium">
+            {t.status === "held" ? "⏸️ 審核中的轉帳" : "這筆轉帳"}：{ntd(t.amount)}
+          </div>
+          <div className="text-xs text-amber-800 mt-1 break-all">{describeTarget(t)}</div>
+        </div>
+      )}
+      <ShareChat transferId={t?.id} transferHeld={t?.status === "held"} />
+    </div>
+  );
+}

@@ -1,0 +1,85 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireUser } from "@/server/auth";
+import { cancelTransfer, confirmTransfer, createTransfer } from "@/server/transfer/engine";
+import type { GuardResult, TransferDraft } from "@/server/transfer/types";
+
+export interface TransferView {
+  id: string;
+  status: string;
+  statusReason: string | null;
+  fromAccount: string;
+  toBank: string;
+  toAccount: string;
+  toName: string;
+  amount: number;
+  memo: string;
+  designated: boolean;
+  createdAt: string;
+  completedAt: string | null;
+  balanceAfter?: number;
+}
+
+/** OTP 頁的風險提醒（金流評分為中、高風險時顯示） */
+export interface RiskNotice {
+  level: "medium" | "high";
+  reasons: string[];
+}
+
+export type ActionResult =
+  | { ok: true; transfer: TransferView; simulatedSms?: string; notice?: RiskNotice }
+  | { ok: false; error: string };
+
+function riskNotice(guardResults: string): RiskNotice | undefined {
+  const risk = (JSON.parse(guardResults) as GuardResult[]).findLast((g) => g.guard === "risk")?.detail as
+    | { level: string; factors: { label: string; points: number }[] }
+    | undefined;
+  if (!risk || (risk.level !== "medium" && risk.level !== "high")) return undefined;
+  return { level: risk.level, reasons: risk.factors.filter((f) => f.points > 0).map((f) => f.label) };
+}
+
+function view(t: Awaited<ReturnType<typeof createTransfer>> & { ok: true }): TransferView {
+  const r = t.transfer;
+  return {
+    id: r.id,
+    status: r.status,
+    statusReason: r.status_reason,
+    fromAccount: r.from_account,
+    toBank: r.to_bank,
+    toAccount: r.to_account,
+    toName: r.to_name,
+    amount: r.amount,
+    memo: r.memo,
+    designated: Boolean(r.designated),
+    createdAt: r.created_at,
+    completedAt: r.completed_at,
+  };
+}
+
+export async function startTransferAction(draft: TransferDraft): Promise<ActionResult> {
+  const user = await requireUser();
+  const res = await createTransfer(user, { ...draft, amount: Math.round(Number(draft.amount)) });
+  if (!res.ok) return { ok: false, error: res.error };
+  if (res.transfer.status === "rejected") return { ok: true, transfer: view(res) }; // 安全性阻擋：直接顯示結果頁
+  // 模擬簡訊 OTP：正式環境會透過簡訊商發送，這裡直接回傳給畫面顯示
+  return {
+    ok: true,
+    transfer: view(res),
+    notice: riskNotice(res.transfer.guard_results),
+    simulatedSms: `【安心銀行】您的交易驗證碼為 ${res.transfer.otp_code}，轉帳 NT$${res.transfer.amount.toLocaleString()}，5 分鐘內有效。請勿將驗證碼告訴任何人。`,
+  };
+}
+
+export async function confirmTransferAction(transferId: string, otp: string): Promise<ActionResult> {
+  const user = await requireUser();
+  const res = await confirmTransfer(user, transferId, otp);
+  if (!res.ok) return { ok: false, error: res.error };
+  revalidatePath("/", "layout");
+  return { ok: true, transfer: view(res) };
+}
+
+export async function cancelTransferAction(transferId: string) {
+  const user = await requireUser();
+  cancelTransfer(user, transferId);
+}
