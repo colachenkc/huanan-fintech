@@ -17,6 +17,7 @@ export default async function ConsoleLayout({ children }: LayoutProps<"/admin">)
           <nav className="flex gap-6 text-sm font-semibold text-neutral-500">
             <Link href="/admin" className="hover:text-blue-500 transition">審核佇列</Link>
             <Link href="/admin/watchlist" className="hover:text-blue-500 transition">警示帳戶</Link>
+            <Link href="/admin/knowledge" className="hover:text-blue-500 transition">詐騙知識庫</Link>
             <Link href="/intro" className="hover:text-blue-500 transition">產品介紹</Link>
           </nav>
           <div className="ml-auto flex items-center gap-3 text-sm">

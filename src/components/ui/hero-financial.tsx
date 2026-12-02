@@ -13,6 +13,7 @@ import {
   LibraryBig,
   Link2,
   Quote,
+  RefreshCw,
   ScanText,
   ShieldCheck,
   UserCheck,
@@ -83,7 +84,12 @@ const AGENT_TRAITS = [
   {
     icon: LibraryBig,
     title: "知識庫檢索（RAG）",
-    text: "25 張手法卡涵蓋假投資、假檢警、解除分期等 13 類詐騙，另有 6 張「家人借錢、分帳、房租」等正常情境卡。判讀時同時參考兩種，正常對話不會被當成詐騙。",
+    text: "手法卡涵蓋假投資、假檢警、解除分期等 13 類詐騙，另有「家人借錢、分帳、房租」等正常情境卡。判讀時同時參考兩種，正常對話不會被當成詐騙。",
+  },
+  {
+    icon: RefreshCw,
+    title: "每天同步 165 新手法",
+    text: "每天自動下載警政署 165 反詐騙公開資料，小燈判斷是不是新手法、整理成手法卡草稿；與既有手法重複的自動略過，專員審核後才上架。",
   },
   {
     icon: Quote,
@@ -99,11 +105,6 @@ const AGENT_TRAITS = [
     icon: Gauge,
     title: "回饋金流評分",
     text: "對話判定高風險、且提到這個收款帳戶，金流風險分數再加 40 分。小燈和金流評分互相補強，不靠單一訊號下判斷。",
-  },
-  {
-    icon: ScanText,
-    title: "截圖也能判讀",
-    text: "長輩常用截圖分享。圖片先由模型轉成文字，再走同一套檢索與驗證流程，結果格式完全一樣。",
   },
   {
     icon: Landmark,

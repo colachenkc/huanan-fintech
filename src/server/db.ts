@@ -125,6 +125,34 @@ CREATE TABLE IF NOT EXISTS scam_patterns (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+-- 外部情資（165 詐騙闢謠專區、專員手動匯入的新聞或案例）→ 由 AI 整理成待審核的手法卡
+-- status: new 待處理 | drafted 已產生手法卡草稿 | duplicate 與既有手法重複 | irrelevant 非詐騙手法 | failed 處理失敗
+CREATE TABLE IF NOT EXISTS intel_items (
+  id TEXT PRIMARY KEY,
+  source TEXT NOT NULL, -- 165 | manual
+  title TEXT NOT NULL,
+  published_at TEXT,
+  content TEXT NOT NULL,
+  url TEXT,
+  status TEXT NOT NULL DEFAULT 'new',
+  pattern_id TEXT,
+  note TEXT,
+  created_by TEXT,
+  fetched_at TEXT NOT NULL,
+  processed_at TEXT
+);
+-- 每次同步 165 的紀錄
+CREATE TABLE IF NOT EXISTS intel_sync_runs (
+  id TEXT PRIMARY KEY,
+  trigger TEXT NOT NULL, -- schedule | manual
+  started_at TEXT NOT NULL,
+  finished_at TEXT,
+  fetched INTEGER NOT NULL DEFAULT 0,
+  new_items INTEGER NOT NULL DEFAULT 0,
+  processed INTEGER NOT NULL DEFAULT 0,
+  drafted INTEGER NOT NULL DEFAULT 0,
+  error TEXT
+);
 -- 對話分析紀錄（客戶分享的對話 → AI 判斷結果）
 CREATE TABLE IF NOT EXISTS chat_analyses (
   id TEXT PRIMARY KEY,
