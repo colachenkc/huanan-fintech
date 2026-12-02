@@ -78,6 +78,7 @@ export default function TransferFlow({
   const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
   const [otp, setOtp] = useState("");
+  const [care, setCare] = useState<Record<string, string>>({}); // 小燈關懷提問的回答
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -100,6 +101,7 @@ export default function TransferFlow({
       if (!r.ok) return setError(r.error);
       if (r.transfer.status !== "pending_otp") return go({ kind: "result", transfer: r.transfer });
       setOtp("");
+      setCare({});
       go({ kind: "confirm", transfer: r.transfer, sms: r.simulatedSms ?? "", notice: r.notice });
     });
   }
@@ -107,7 +109,7 @@ export default function TransferFlow({
   function confirm(t: TransferView) {
     setError("");
     startTransition(async () => {
-      const r = await confirmTransferAction(t.id, otp);
+      const r = await confirmTransferAction(t.id, otp, care);
       if (!r.ok) return setError(r.error);
       go({ kind: "result", transfer: r.transfer });
     });
@@ -169,6 +171,8 @@ export default function TransferFlow({
   if (step.kind === "confirm") {
     const t = step.transfer;
     const high = step.notice?.level === "high";
+    const questions = step.notice?.questions ?? [];
+    const unanswered = questions.filter((q) => !care[q.id]).length;
     return (
       <div key="confirm" className="page-enter px-4 pt-6 pb-6 space-y-4">
         <Steps current={2} />
@@ -212,6 +216,46 @@ export default function TransferFlow({
           </section>
         )}
 
+        {questions.length > 0 && (
+          <section className="card p-5">
+            <div className="flex items-center gap-3">
+              <AgentAvatar />
+              <div>
+                <p className="text-base font-semibold text-neutral-900">{AGENT_NAME}想跟您確認幾件事</p>
+                <p className="text-[13px] text-neutral-500">據實回答能幫您避開詐騙，不影響您的權益</p>
+              </div>
+            </div>
+            <ol className="mt-4 space-y-4">
+              {questions.map((q, i) => (
+                <li key={q.id}>
+                  <p className="text-[15px] font-medium text-neutral-900">
+                    {i + 1}. {q.text}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {q.options.map((o) => {
+                      const on = care[q.id] === o.id;
+                      return (
+                        <button
+                          key={o.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setCare((c) => ({ ...c, [q.id]: o.id }))}
+                          className={cn(
+                            "rounded-xl border px-3 py-2 text-sm text-left transition",
+                            on ? "border-blue-500 bg-blue-50 text-blue-700 font-semibold ring-2 ring-blue-500/15" : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300",
+                          )}
+                        >
+                          {o.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
         <Receipt t={t} />
 
         <section className="card p-5">
@@ -238,10 +282,15 @@ export default function TransferFlow({
           >
             取消
           </button>
-          <button onClick={() => confirm(t)} disabled={pending || otp.length !== 6} className="btn-primary rounded-xl py-3 text-[15px] disabled:opacity-50">
+          <button
+            onClick={() => confirm(t)}
+            disabled={pending || otp.length !== 6 || unanswered > 0}
+            className="btn-primary rounded-xl py-3 text-[15px] disabled:opacity-50"
+          >
             {pending ? "處理中…" : "確認轉帳"}
           </button>
         </div>
+        {unanswered > 0 && <p className="text-center text-[13px] text-neutral-500 -mt-1">請先回答{AGENT_NAME}的 {unanswered} 個問題</p>}
       </div>
     );
   }

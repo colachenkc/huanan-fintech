@@ -1,6 +1,7 @@
 import { OWN_BANK, ntd } from "../../lib/banks";
 import { db } from "../db";
-import { scoreTransfer } from "../fraud/txn-risk";
+import { pickQuestions, scoreCare } from "../fraud/care";
+import { scoreTransfer, withExtraFactors } from "../fraud/txn-risk";
 import { getAccount } from "../queries";
 import type { GuardResult, TransferGuard } from "./types";
 
@@ -95,14 +96,15 @@ export const watchlistGuard: TransferGuard = {
 };
 
 /**
- * 金流風險評分（src/server/fraud/txn-risk.ts）：
- * - 兩個階段都計算：preview 的結果用來在 OTP 頁提醒客戶；confirm 的結果決定是否暫停
+ * 金流風險評分（src/server/fraud/txn-risk.ts）＋小燈關懷提問（src/server/fraud/care.ts）：
+ * - preview：計算分數；中、高風險時挑出要問客戶的題目（careQuestions），OTP 頁顯示提醒與提問
+ * - confirm：重新計算，並把客戶的回答加進分數（例如「有人在電話上教您操作」+35）
  * - 高風險 → 暫停交人工審核；中風險 → 放行但列入後台觀察名單；低風險 → 放行
  */
 export const riskGuard: TransferGuard = {
   name: "risk",
-  check({ stage, user, from, draft, payee, designated, now, transferId }) {
-    const risk = scoreTransfer({
+  check({ stage, user, from, draft, payee, designated, now, transferId, care }) {
+    const base = scoreTransfer({
       userId: user.id,
       age: user.age,
       balance: from.balance,
@@ -115,20 +117,39 @@ export const riskGuard: TransferGuard = {
       asOf: now,
       excludeTransferId: transferId,
     });
-    const detail = { stage, score: risk.score, level: risk.level, factors: risk.factors, baseline: risk.baseline };
-    if (stage === "confirm" && risk.level === "high")
+    const careResult = care ? scoreCare(care.answers, care.asked) : null;
+    let risk = careResult ? withExtraFactors(base, careResult.factors, draft.amount) : base;
+    // 回答只能讓風險升高、不能降級：詐騙集團常會教被害人怎麼回答（例如「說你見過面」）
+    const RANK = { low: 0, medium: 1, high: 2 };
+    if (RANK[risk.level] < RANK[base.level]) risk = { ...risk, level: base.level };
+    const careQuestions = stage === "preview" && risk.level !== "low" ? pickQuestions(risk.level, risk.factors.map((f) => f.key)).map((q) => q.id) : undefined;
+    const detail = {
+      stage,
+      score: risk.score,
+      level: risk.level,
+      factors: risk.factors,
+      baseline: risk.baseline,
+      ...(careQuestions && { careQuestions }),
+      ...(careResult && { care: careResult.answers, scoreBeforeCare: base.score }),
+    };
+    if (stage === "confirm" && risk.level === "high") {
+      // 原本不是高風險、因為客戶的回答才升級 → 說明是依回答暫停
+      const byCare = base.level !== "high";
       return {
         guard: "risk",
         decision: "hold",
-        reason: "這筆轉帳與您平常的使用習慣不同，為保障您的資金安全，已暫停並交由專人確認，我們會盡快與您聯繫。",
+        reason: byCare
+          ? "依您剛才的回答，這筆轉帳和常見的詐騙情況相似。為保障您的資金安全，已暫停並交由專人確認，我們會盡快與您聯繫。"
+          : "這筆轉帳與您平常的使用習慣不同，為保障您的資金安全，已暫停並交由專人確認，我們會盡快與您聯繫。",
         detail,
       };
+    }
     return { guard: "risk", decision: "allow", detail };
   },
 };
 
 /**
  * Guard 註冊表：依序執行。
- * 🔌 之後的防詐攔截（對話風險、行為異常、AI 關懷提問…）就是在這裡加一個新的 guard。
+ * 🔌 之後的防詐攔截就是在這裡加一個新的 guard。
  */
 export const GUARDS: TransferGuard[] = [validationGuard, recipientGuard, watchlistGuard, balanceGuard, limitGuard, riskGuard];

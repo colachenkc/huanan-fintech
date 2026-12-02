@@ -12,6 +12,7 @@ process.env.BANK_DB_PATH = DB_FILE;
 const { db } = await import("../src/server/db");
 const { createTransfer, confirmTransfer } = await import("../src/server/transfer/engine");
 const { getCase, listWatching, reviewCase } = await import("../src/server/admin");
+const { CARE_QUESTIONS } = await import("../src/server/fraud/care");
 type GuardResult = import("../src/server/transfer/types").GuardResult;
 
 const user = (username: string) => db().prepare("SELECT id, username, name, age, phone FROM users WHERE username = ?").get(username) as never as {
@@ -28,12 +29,22 @@ async function check(name: string, fn: () => Promise<void> | void) {
   console.log(`  ✓ ${name}`);
 }
 
-async function transfer(username: string, from: string, toBank: string, toAccount: string, amount: number, memo = "") {
+/** 預檢出的關懷提問題目 */
+const askedQuestions = (guardResults: string) =>
+  ((JSON.parse(guardResults) as GuardResult[]).findLast((g) => g.guard === "risk")?.detail?.careQuestions as string[] | undefined) ?? [];
+
+/**
+ * 轉帳並通過 OTP。care 為關懷提問的回答；沒指定的題目選「0 分」的選項（例如「沒有」「給家人或朋友」）
+ */
+async function transfer(username: string, from: string, toBank: string, toAccount: string, amount: number, memo = "", care: Record<string, string> = {}) {
   const u = user(username);
   const r = await createTransfer(u, { fromAccount: from, toBank, toAccount, toName: "", amount, memo });
   assert.ok(r.ok, !r.ok ? r.error : "");
   if (r.transfer.status !== "pending_otp") return r.transfer;
-  const c = await confirmTransfer(u, r.transfer.id, r.transfer.otp_code!);
+  const answers = Object.fromEntries(
+    askedQuestions(r.transfer.guard_results).map((q) => [q, care[q] ?? CARE_QUESTIONS[q].options.find((o) => o.points === 0)?.id ?? CARE_QUESTIONS[q].options[0].id]),
+  );
+  const c = await confirmTransfer(u, r.transfer.id, r.transfer.otp_code!, answers);
   assert.ok(c.ok);
   return c.transfer;
 }
@@ -60,6 +71,31 @@ await check("長輩轉 1 萬給新帳戶 → 中風險，放行但列入觀察�
   assert.equal(risk(t.guard_results)[1].level, "medium");
   assert.equal(balance(MEI), before - 10_000);
   assert.ok(listWatching().some((w) => w.id === t.id));
+});
+
+await check("關懷提問：中風險但客戶回答「有人在電話上教我操作」→ 升級為高風險暫停", async () => {
+  const before = balance(MEI);
+  const u = user("mei");
+  const r = await createTransfer(u, { fromAccount: MEI, toBank: "008", toAccount: "74174174174100", toName: "", amount: 10_000, memo: "" });
+  assert.ok(r.ok);
+  assert.deepEqual(askedQuestions(r.transfer.guard_results), ["purpose", "guided", "relation"]);
+  // 沒回答不能送出
+  const noAnswer = await confirmTransfer(u, r.transfer.id, r.transfer.otp_code!, {});
+  assert.ok(!noAnswer.ok && noAnswer.error.includes("小燈"));
+  const c = await confirmTransfer(u, r.transfer.id, r.transfer.otp_code!, { purpose: "invest", guided: "yes", relation: "online" });
+  assert.ok(c.ok);
+  assert.equal(c.transfer.status, "held");
+  assert.ok(c.transfer.status_reason!.includes("依您剛才的回答"));
+  const final = risk(c.transfer.guard_results)[1] as unknown as { level: string; score: number; scoreBeforeCare: number };
+  assert.equal(final.level, "high");
+  assert.ok(final.score > final.scoreBeforeCare);
+  assert.equal(balance(MEI), before);
+});
+
+await check("關懷提問：回答「見過面」等正常情況 → 維持中風險放行", async () => {
+  const t = await transfer("mei", MEI, "008", "74174174174122", 10_000, "", { purpose: "family", guided: "no", relation: "met" });
+  assert.equal(t.status, "completed");
+  assert.equal(risk(t.guard_results)[1].level, "medium");
 });
 
 await check("轉給女兒（約定帳戶）→ 低風險，不在觀察名單", async () => {

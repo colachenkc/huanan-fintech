@@ -126,7 +126,7 @@ function insertTransfer(
 }
 
 /** 第二步：輸入 OTP → 再跑一次 guards → 執行 */
-export async function confirmTransfer(user: SessionUser, transferId: string, otp: string): Promise<EngineResult> {
+export async function confirmTransfer(user: SessionUser, transferId: string, otp: string, careAnswers: Record<string, string> = {}): Promise<EngineResult> {
   const t = getTransferRow(transferId);
   if (!t || t.user_id !== user.id) return { ok: false, error: "找不到交易" };
   if (t.status !== "pending_otp") return { ok: false, error: "此交易已處理" };
@@ -135,6 +135,11 @@ export async function confirmTransfer(user: SessionUser, transferId: string, otp
     return { ok: false, error: "驗證碼已逾時，請重新操作" };
   }
   if (otp.trim() !== t.otp_code) return { ok: false, error: "驗證碼錯誤" };
+
+  // 預檢時若有出關懷提問，必須全部回答才能送出
+  const asked =
+    ((JSON.parse(t.guard_results) as GuardResult[]).findLast((g) => g.guard === "risk")?.detail?.careQuestions as string[] | undefined) ?? [];
+  if (asked.some((q) => !careAnswers[q])) return { ok: false, error: "請先回答小燈的問題" };
 
   const draft: TransferDraft = {
     fromAccount: t.from_account,
@@ -146,6 +151,7 @@ export async function confirmTransfer(user: SessionUser, transferId: string, otp
   };
   const ctx = buildContext(user, draft, "confirm", t.id);
   if (typeof ctx === "string") return { ok: false, error: ctx };
+  if (asked.length) ctx.care = { answers: careAnswers, asked };
   const { decision, results } = await runGuards(ctx);
   const all = [...(JSON.parse(t.guard_results) as GuardResult[]), ...results];
   db().prepare("UPDATE transfers SET guard_results = ?, otp_code = NULL WHERE id = ?").run(JSON.stringify(all), t.id);
@@ -156,7 +162,7 @@ export async function confirmTransfer(user: SessionUser, transferId: string, otp
       setStatus(t.id, "rejected", reason ?? "交易被拒絕");
       break;
     case "hold":
-    case "challenge": // TODO: challenge 之後改為導向額外確認流程（例如 AI 關懷提問），目前先當作 hold
+    case "challenge": // 目前沒有 guard 回傳 challenge（關懷提問在驗證碼頁就問完了），保守起見當作 hold
       setStatus(t.id, "held", reason ?? "交易需由銀行人工確認");
       break;
     case "allow":

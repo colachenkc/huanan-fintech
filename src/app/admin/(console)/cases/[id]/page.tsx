@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { DecisionBadge, GUARD_LABEL, Panel, REVIEW_LABEL, StatusBadge, fmt } from "@/components/admin-ui";
 import { bankName, ntd } from "@/lib/banks";
@@ -6,6 +7,7 @@ import { getCase } from "@/server/admin";
 import { RISK_CONFIG } from "@/server/fraud/txn-risk";
 import { requireStaff } from "@/server/staff-auth";
 import { RiskScoreCard } from "@/components/ui/risk-score-card";
+import AssessmentPanel, { AssessmentSkeleton } from "./AssessmentPanel";
 import ChatAnalysisView from "./ChatAnalysisView";
 import ReviewForm from "./ReviewForm";
 
@@ -27,7 +29,13 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
   if (designatedPayee) signals.push({ level: "info", text: `收款人在客戶的${designatedPayee.designated ? "約定" : "常用"}帳號名單中（${designatedPayee.nickname ?? designatedPayee.name}）` });
   // 金流風險評分（取最後一次計算，也就是 OTP 驗證後的結果）
   const risk = guards.findLast((g) => g.guard === "risk")?.detail as
-    | { score: number; level: "low" | "medium" | "high"; factors: { label: string; points: number }[] }
+    | {
+        score: number;
+        level: "low" | "medium" | "high";
+        factors: { label: string; points: number }[];
+        care?: { question: string; answer: string; points: number }[];
+        scoreBeforeCare?: number;
+      }
     | undefined;
   const latestChat = chats[0]?.result ?? null;
   const sigCls = { high: "bg-red-50 text-red-800 border-red-200", mid: "bg-amber-50 text-amber-900 border-amber-200", info: "bg-slate-50 text-slate-700 border-slate-200" };
@@ -41,6 +49,11 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
         <StatusBadge status={c.status} />
         <span className="text-sm text-slate-500">建立於 {fmt(c.created_at)}</span>
       </div>
+
+      {/* 小燈綜合判斷：模型判斷時頁面其他部分先顯示 */}
+      <Suspense fallback={<AssessmentSkeleton />}>
+        <AssessmentPanel data={data} />
+      </Suspense>
 
       <div className="grid lg:grid-cols-[1fr_360px] gap-4 items-start">
         <div className="space-y-4">
@@ -79,6 +92,21 @@ export default async function CasePage(props: PageProps<"/admin/cases/[id]">) {
                       ))}
                     </tbody>
                   </table>
+                  {risk.care && risk.care.length > 0 && (
+                    <div className="mt-3 rounded-lg bg-white/70 border border-slate-200/70 p-3">
+                      <div className="text-xs font-semibold text-slate-500 mb-1.5">
+                        小燈關懷提問（客戶回答前 {risk.scoreBeforeCare} 分 → 回答後 {risk.score} 分）
+                      </div>
+                      <ul className="space-y-1 text-sm">
+                        {risk.care.map((a, i) => (
+                          <li key={i}>
+                            <span className="text-slate-500">{a.question}</span>
+                            <span className={`ml-1.5 font-medium ${a.points > 0 ? "text-red-700" : "text-slate-800"}`}>{a.answer}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   <p className="text-xs text-slate-500 mt-2">
                     中風險 ≥ {RISK_CONFIG.thresholds.medium}（提醒、列入觀察）・高風險 ≥ {RISK_CONFIG.thresholds.high}（暫停審核）
                   </p>

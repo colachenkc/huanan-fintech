@@ -125,6 +125,13 @@ CREATE TABLE IF NOT EXISTS scam_patterns (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+-- 小燈綜合判斷（給專員的建議）；input_hash 不同代表資料有變，需要重算
+CREATE TABLE IF NOT EXISTS case_assessments (
+  transfer_id TEXT PRIMARY KEY,
+  input_hash TEXT NOT NULL,
+  result TEXT NOT NULL, -- JSON Assessment
+  created_at TEXT NOT NULL
+);
 -- 外部情資（165 詐騙闢謠專區、專員手動匯入的新聞或案例）→ 由 AI 整理成待審核的手法卡
 -- status: new 待處理 | drafted 已產生手法卡草稿 | duplicate 與既有手法重複 | irrelevant 非詐騙手法 | failed 處理失敗
 CREATE TABLE IF NOT EXISTS intel_items (
@@ -190,7 +197,7 @@ export function db(): DatabaseSync {
 export function resetDatabase() {
   const conn = db();
   conn.exec("PRAGMA foreign_keys = OFF;");
-  for (const t of ["chat_analyses", "reviews", "staff_sessions", "staff", "watchlist", "sessions", "transactions", "transfers", "payees", "accounts", "users"])
+  for (const t of ["case_assessments", "chat_analyses", "reviews", "staff_sessions", "staff", "watchlist", "sessions", "transactions", "transfers", "payees", "accounts", "users"])
     conn.exec(`DELETE FROM ${t};`);
   conn.exec("PRAGMA foreign_keys = ON;");
   seed(conn);

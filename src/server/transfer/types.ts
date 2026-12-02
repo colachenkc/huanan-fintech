@@ -23,6 +23,8 @@ export interface TransferContext {
   stage: "preview" | "confirm"; // preview = 使用者按「下一步」；confirm = 輸入 OTP 後、扣款前
   now: Date;
   transferId?: string; // confirm 階段才有
+  /** 小燈關懷提問的回答（confirm 階段；中、高風險時客戶在驗證碼頁作答） */
+  care?: { answers: Record<string, string>; asked: string[] };
   user: SessionUser;
   from: Account;
   draft: TransferDraft;

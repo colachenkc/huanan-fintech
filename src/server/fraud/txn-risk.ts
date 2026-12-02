@@ -187,9 +187,20 @@ export function scoreTransfer(input: TxnRiskInput): TxnRisk {
   // ── 減分 ──
   if (input.designated) add("designated", W.designated, "約定轉入帳戶（已臨櫃設定）");
 
+  return { ...levelOf(factors, input.amount), factors, baseline: base };
+}
+
+function levelOf(factors: RiskFactor[], amount: number): { score: number; level: TxnRiskLevel } {
   const score = Math.max(0, Math.min(100, factors.reduce((s, f) => s + f.points, 0)));
   const T = RISK_CONFIG.thresholds;
   let level: TxnRiskLevel = score >= T.high ? "high" : score >= T.medium ? "medium" : "low";
-  if (level === "high" && input.amount < RISK_CONFIG.smallAmount) level = "medium";
-  return { score, level, factors, baseline: base };
+  if (level === "high" && amount < RISK_CONFIG.smallAmount) level = "medium";
+  return { score, level };
+}
+
+/** 加上額外因素（例如小燈關懷提問的回答）後重新計算分數與等級 */
+export function withExtraFactors(risk: TxnRisk, extra: RiskFactor[], amount: number): TxnRisk {
+  if (!extra.length) return risk;
+  const factors = [...risk.factors, ...extra];
+  return { ...risk, ...levelOf(factors, amount), factors };
 }
