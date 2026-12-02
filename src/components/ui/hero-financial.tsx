@@ -26,6 +26,7 @@ import MotionDrawer from "@/components/ui/hero-financial-utils/motion-drawer";
 import { TimelineAnimation } from "@/components/ui/hero-financial-utils/timeline-animation";
 import { useMediaQuery } from "@/components/ui/hero-financial-utils/use-media-query";
 import { LightStreaks } from "@/components/ui/light-streaks";
+import { Logo } from "@/components/bank-ui";
 
 const NAV = [
   { href: "#features", label: "功能" },
@@ -36,20 +37,6 @@ const NAV = [
 
 const INK_BUTTON =
   "bg-neutral-900 text-white px-3 py-3 flex gap-1 items-center rounded-xl font-bold text-sm hover:bg-black transition shadow-[inset_2px_2px_5px_0px_rgba(0,0,0,0.5),inset_-2px_-2px_6px_1px_rgba(80,78,78,0.5)]";
-
-function Logo({ className = "" }: { className?: string }) {
-  return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <span className="grid place-items-center w-8 h-8 rounded-lg bg-linear-to-br from-blue-500 to-blue-300 text-white shadow-sm">
-        <Lighthouse size={18} />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="text-xl font-bold tracking-tight text-slate-900">燈塔銀行</span>
-        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-600/80 mt-1">Lighthouse Bank</span>
-      </span>
-    </div>
-  );
-}
 
 /** 捲動到畫面中時由下往上淡入（產品介紹頁各區塊與錨點導覽用） */
 function Reveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {

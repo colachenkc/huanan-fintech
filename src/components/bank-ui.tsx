@@ -4,20 +4,43 @@ import { Lighthouse } from "lucide-react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 
-export function Logo({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
-  const box = { sm: "w-7 h-7", md: "w-8 h-8", lg: "w-11 h-11" }[size];
-  const icon = { sm: 15, md: 17, lg: 24 }[size];
-  const text = { sm: "text-base", md: "text-lg", lg: "text-2xl" }[size];
-  const sub = { sm: "text-[8.5px]", md: "text-[9.5px]", lg: "text-[11px]" }[size];
+/** 把每個字平均撐開到容器寬度（讓中文與英文名稱左右對齊） */
+function Spread({ text, className }: { text: string; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
+    <span aria-hidden className={cn("flex justify-between", className)}>
+      {[...text].map((c, i) => (
+        <span key={i}>{c === " " ? "\u00a0" : c}</span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * 銀行字標：粗體中文名＋漸層底線＋英文名，中英文兩行左右等寬。
+ * 寬度取兩行中較寬者，另一行自動平均撐開。
+ */
+export function Wordmark({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
+  const zh = { sm: "text-[17px]", md: "text-[20px]", lg: "text-[26px]" }[size];
+  const en = { sm: "text-[7.5px]", md: "text-[8.5px]", lg: "text-[11px]" }[size];
+  const bar = { sm: "h-[2.5px] my-[3px]", md: "h-[3px] my-[3px]", lg: "h-[4px] my-1" }[size];
+  return (
+    <span role="img" aria-label="燈塔銀行 Lighthouse Bank" className={cn("inline-flex flex-col leading-none", className)}>
+      <Spread text="燈塔銀行" className={cn("font-black text-neutral-900", zh)} />
+      <span className={cn("rounded-full bg-linear-to-r from-blue-500 via-indigo-500 to-pink-500", bar)} />
+      <Spread text="LIGHTHOUSE BANK" className={cn("font-extrabold text-neutral-500", en)} />
+    </span>
+  );
+}
+
+export function Logo({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
+  const box = { sm: "w-8 h-8", md: "w-9 h-9", lg: "w-12 h-12" }[size];
+  const icon = { sm: 17, md: 19, lg: 26 }[size];
+  return (
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
       <span className={cn("grid place-items-center rounded-xl bg-linear-to-br from-blue-500 to-blue-300 text-white shadow-sm shadow-blue-500/30", box)}>
         <Lighthouse size={icon} strokeWidth={2.2} />
       </span>
-      <span className="flex flex-col leading-none">
-        <span className={cn("font-bold tracking-tight text-neutral-900", text)}>燈塔銀行</span>
-        <span className={cn("font-semibold uppercase tracking-[0.14em] text-blue-600/80 mt-1", sub)}>Lighthouse Bank</span>
-      </span>
+      <Wordmark size={size} />
     </span>
   );
 }
