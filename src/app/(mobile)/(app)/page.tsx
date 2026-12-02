@@ -46,8 +46,18 @@ export default async function Home() {
             <IconTile icon={PauseCircle} tone="amber" size="sm" />
             <div className="min-w-0">
               <div className="text-[15px] font-semibold text-amber-950">您有 {held.length} 筆轉帳正在審核中</div>
-              <p className="text-sm text-amber-900/90 mt-1 leading-relaxed">
-                {held.map((t) => `${t.to_name} ${ntd(t.amount)}`).join("、")}。專員會盡快與您聯繫，款項目前尚未扣除。
+              <ul className="mt-1.5 space-y-0.5">
+                {held.map((t) => (
+                  <li key={t.id} className="flex justify-between gap-3 text-sm font-semibold text-amber-950">
+                    <span className="truncate">{t.to_name}</span>
+                    <span className="tabular-nums whitespace-nowrap">{ntd(t.amount)}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-sm text-amber-900/90 mt-1.5">
+                款項尚未扣除，
+                <br />
+                專員會盡快與您聯繫。
               </p>
             </div>
           </div>

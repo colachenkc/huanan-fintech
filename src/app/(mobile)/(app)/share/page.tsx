@@ -18,9 +18,15 @@ export default async function SharePage(props: PageProps<"/share">) {
         title="可疑對話檢查"
       />
       <AgentSays>
-        {t
-          ? `您好，我是${AGENT_NAME}。有人叫您轉這筆錢嗎？把對話給我看看，我會幫您找出可疑的地方。`
-          : `您好，我是${AGENT_NAME}。收到可疑的訊息嗎？轉帳前先讓我幫您看一眼。`}
+        {/* 手動分行，避免句子在奇怪的地方斷開 */}
+        {(t
+          ? [`您好，我是${AGENT_NAME}。`, "有人叫您轉這筆錢嗎？", "把對話給我看，我幫您檢查。"]
+          : [`您好，我是${AGENT_NAME}。`, "收到可疑的訊息嗎？", "轉帳前先讓我幫您看一眼。"]
+        ).map((line) => (
+          <span key={line} className="block">
+            {line}
+          </span>
+        ))}
       </AgentSays>
       {t && (
         <section className="rounded-3xl bg-amber-50/90 border border-amber-200 p-5 flex items-start gap-3">
@@ -29,7 +35,7 @@ export default async function SharePage(props: PageProps<"/share">) {
             <div className="text-[15px] font-semibold text-amber-950">
               {t.status === "held" ? "審核中的轉帳" : "這筆轉帳"}：{ntd(t.amount)}
             </div>
-            <div className="text-sm text-amber-900/90 mt-1 break-all">{describeTarget(t)}</div>
+            <div className="text-sm text-amber-900/90 mt-1 wrap-anywhere">{describeTarget(t)}</div>
           </div>
         </section>
       )}

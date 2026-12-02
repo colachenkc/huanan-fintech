@@ -25,7 +25,8 @@ export function bankName(code: string) {
   return BANKS.find((b) => b.code === code)?.name ?? `銀行 ${code}`;
 }
 
-export const ntd = (n: number) => `NT$ ${n.toLocaleString("zh-TW")}`;
+// NT$ 與數字之間用不換行空白，金額不會被拆成兩行
+export const ntd = (n: number) => `NT$\u00a0${n.toLocaleString("zh-TW")}`;
 
 export function maskAccount(acc: string) {
   return acc.length <= 5 ? acc : `${"*".repeat(Math.max(0, acc.length - 5))}${acc.slice(-5)}`;

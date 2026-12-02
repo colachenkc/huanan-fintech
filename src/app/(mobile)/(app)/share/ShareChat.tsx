@@ -195,7 +195,11 @@ export default function ShareChat({ transferId, transferHeld }: { transferId?: s
 
       <label className="flex gap-2.5 text-sm text-neutral-700 items-start px-1 leading-relaxed">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 w-4 h-4 accent-blue-600" />
-        <span>我同意將這段對話提供給燈塔銀行，用於本次防詐判斷，並由審核專員查看。</span>
+        <span>
+          我同意提供這段對話給燈塔銀行，
+          <br />
+          用於防詐判斷與專員審核。
+        </span>
       </label>
 
       {error && <p className="text-[15px] font-medium text-red-700 bg-red-50 border border-red-100 rounded-2xl p-4">{error}</p>}

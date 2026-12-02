@@ -183,26 +183,32 @@ export default function TransferFlow({
 
         {step.notice && (
           <section className={cn("rounded-3xl border p-5", high ? "bg-red-50/90 border-red-200 text-red-950" : "bg-amber-50/90 border-amber-200 text-amber-950")}>
-            <div className="flex items-start gap-3">
+            {/* 不放左側圖示欄，文字用滿整張卡片寬度，避免一直換行 */}
+            <div className="flex items-center gap-2.5">
               <IconTile icon={high ? ShieldAlert : AlertTriangle} tone={high ? "red" : "amber"} size="sm" />
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 mb-1.5 text-[13px] font-semibold opacity-80">
-                  <AgentAvatar size="sm" className="w-5! h-5! ring-1 [&>svg]:w-3 [&>svg]:h-3 [&>span]:hidden" />
-                  {AGENT_NAME}提醒您
-                </div>
-                <p className="text-[15px] font-semibold">{high ? "這筆轉帳需要專員確認" : "轉帳前請再確認一下"}</p>
-                {high && <p className="text-sm font-semibold mt-1">送出後，這筆轉帳將暫停並由專員與您確認，款項不會立即扣除。</p>}
-                <p className="text-sm mt-2">這筆轉帳和您平常的習慣不太一樣：</p>
-                <ul className="text-sm mt-1 list-disc pl-5 space-y-0.5">
-                  {step.notice.reasons.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-                <p className="text-sm mt-2 leading-relaxed">
-                  如果是有人透過電話、LINE 或網路要求您轉帳（例如投資老師、檢警、客服、網友），請先停止，撥打 <b>165</b> 反詐騙專線確認。
-                </p>
+              <div>
+                <div className="text-[13px] font-semibold opacity-75">{AGENT_NAME}提醒您</div>
+                <p className="text-base font-semibold">{high ? "這筆轉帳需要專員確認" : "轉帳前請再確認一下"}</p>
               </div>
             </div>
+            {high && (
+              <p className="text-sm font-semibold mt-3">
+                送出後這筆轉帳會先暫停，
+                <br />
+                由專員與您確認，款項不會立即扣除。
+              </p>
+            )}
+            <p className="text-sm mt-3">和您平常的轉帳習慣不同：</p>
+            <ul className="text-sm mt-1 list-disc pl-5 space-y-0.5">
+              {step.notice.reasons.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+            <p className="text-sm mt-3 leading-relaxed">
+              有人透過電話、LINE 叫您轉帳嗎？
+              <br />
+              請先停止，撥打 <b>165</b> 反詐騙專線確認。
+            </p>
           </section>
         )}
 
@@ -286,13 +292,17 @@ export default function TransferFlow({
                   {(p.nickname ?? p.name).slice(0, 1)}
                 </span>
                 <span className="min-w-0 flex-1">
+                  {/* 第一行：暱稱＋標籤（不換行）；第二行：戶名・銀行；第三行：帳號 */}
                   <span className="flex items-center gap-2">
-                    <span className="text-[15px] font-semibold text-neutral-900">{p.nickname ?? p.name}</span>
-                    {p.nickname && <span className="text-sm text-neutral-500 truncate">{p.name}</span>}
+                    <span className="text-[15px] font-semibold text-neutral-900 whitespace-nowrap">{p.nickname ?? p.name}</span>
                     {p.designated && <Tag tone="blue">約定</Tag>}
                   </span>
-                  <span className="block text-[13px] text-neutral-500 mt-0.5">
-                    {bankName(p.bankCode)} <span className="font-mono">{p.bankCode}-{p.accountNo}</span>
+                  <span className="block text-[13px] text-neutral-600 mt-0.5 truncate">
+                    {p.nickname ? `${p.name}・` : ""}
+                    {bankName(p.bankCode)}
+                  </span>
+                  <span className="block text-[13px] text-neutral-500 font-mono">
+                    {p.bankCode}-{p.accountNo}
                   </span>
                 </span>
               </button>
@@ -354,7 +364,12 @@ export default function TransferFlow({
           </div>
           <p className="text-[13px] text-neutral-500 mt-2">
             {designated ? "約定帳戶" : "非約定帳戶"}單筆上限 {ntd(limit)}
-            {!designated && `，每日 ${ntd(limits.nonDesignated.daily)}，每月 ${ntd(limits.nonDesignated.monthly)}`}
+            {!designated && (
+              <>
+                <br />
+                每日 {ntd(limits.nonDesignated.daily)}・每月 {ntd(limits.nonDesignated.monthly)}
+              </>
+            )}
           </p>
         </div>
         <div>
@@ -391,7 +406,7 @@ function Receipt({ t }: { t: TransferView }) {
       {rows.map(([k, v]) => (
         <div key={k} className="flex justify-between py-3 gap-4 text-[15px]">
           <dt className="text-neutral-500 shrink-0">{k}</dt>
-          <dd className="text-right break-all text-neutral-800 font-medium">{v}</dd>
+          <dd className="text-right wrap-anywhere text-neutral-800 font-medium">{v}</dd>
         </div>
       ))}
     </dl>

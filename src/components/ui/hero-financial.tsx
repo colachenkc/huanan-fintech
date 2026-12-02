@@ -75,7 +75,7 @@ const FEATURES = [
 const PIPELINE = [
   { icon: ScanText, title: "讀取對話", text: "貼上文字、LINE 記錄檔，截圖先由模型辨識成文字" },
   { icon: LibraryBig, title: "檢索手法卡", text: "從知識庫找出最像的 5 張詐騙卡＋2 張正常情境卡" },
-  { icon: BrainCircuit, title: "Claude 判讀", text: "比對手法卡，以固定格式輸出等級、手法與證據" },
+  { icon: BrainCircuit, title: "AI Agent 判讀", text: "比對手法卡，以固定格式輸出等級、手法與證據" },
   { icon: ShieldCheck, title: "逐項驗證", text: "證據要在原文找得到，帳號要和這筆轉帳比對" },
 ];
 
@@ -122,7 +122,7 @@ const RESULTS = [
   { value: "100%", label: "詐騙對話達到應有的風險等級", note: "18 段詐騙對話" },
   { value: "0%", label: "正常對話被誤判為中／高風險", note: "12 段正常對話，含 7 段容易誤判" },
   { value: "0%", label: "歷史正常轉帳被誤擋", note: "4 位客戶 6 個月交易回測" },
-  { value: "≈7 秒", label: "小燈判讀一段對話", note: "AWS Bedrock・Claude Sonnet 5.5" },
+  { value: "≈7 秒", label: "小燈判讀一段對話", note: "AWS Bedrock・AI Agent" },
 ];
 
 export const HeroFinancial = () => {
@@ -291,7 +291,7 @@ export const HeroFinancial = () => {
             </span>
             <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mt-5">小燈怎麼判斷一段對話</h2>
             <p className="text-neutral-500 mt-3 max-w-2xl mx-auto leading-relaxed">
-              不是把對話丟給模型就相信它的答案。小燈先查知識庫、再讓 Claude 判讀，最後由程式逐項驗證，每個結論都附得出證據。
+              不是把對話丟給模型就相信它的答案。小燈先查知識庫、再讓 AI Agent 判讀，最後由程式逐項驗證，每個結論都附得出證據。
             </p>
           </Reveal>
 

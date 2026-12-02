@@ -211,3 +211,18 @@ html:has(.intro-page) {
     scroll-behavior: auto;
   }
 }
+
+/* 中文換行：避免最後一行只剩一兩個字（孤字），標題各行長度平均 */
+@layer base {
+  p,
+  li,
+  label,
+  blockquote {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}

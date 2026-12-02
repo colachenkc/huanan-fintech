@@ -11,7 +11,7 @@ export default async function PayeesPage() {
   const payees = getPayees(user.id);
   return (
     <div className="px-4 pt-6 pb-6 space-y-4">
-      <PageTitle title="常用帳號" subtitle="約定帳號需臨櫃設定，額度較高；App 新增的為常用帳號，適用非約定轉帳限額。" />
+      <PageTitle title="常用帳號" subtitle="約定帳號需臨櫃設定，轉帳額度較高。" />
       <section className="card px-5 py-1 divide-y divide-neutral-100">
         {payees.map((p) => (
           <div key={p.id} className="py-3.5 flex items-center gap-3">
@@ -20,12 +20,15 @@ export default async function PayeesPage() {
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="text-[15px] font-semibold text-neutral-900">{p.nickname ?? p.name}</span>
-                {p.nickname && <span className="text-sm text-neutral-500 truncate">{p.name}</span>}
+                <span className="text-[15px] font-semibold text-neutral-900 whitespace-nowrap">{p.nickname ?? p.name}</span>
                 {p.designated ? <Tag tone="blue">約定</Tag> : <Tag>常用</Tag>}
               </div>
-              <div className="text-[13px] text-neutral-500 font-mono mt-0.5 truncate">
-                {bankName(p.bank_code)} {p.bank_code}-{p.account_no}
+              <div className="text-[13px] text-neutral-600 mt-0.5 truncate">
+                {p.nickname ? `${p.name}・` : ""}
+                {bankName(p.bank_code)}
+              </div>
+              <div className="text-[13px] text-neutral-500 font-mono">
+                {p.bank_code}-{p.account_no}
               </div>
             </div>
             <div className="flex flex-col items-end gap-1.5">
