@@ -13,7 +13,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
 
   return (
     <div className="flex-1 flex flex-col overflow-y-auto px-5">
-      <header className="pt-5 sm:pt-6 flex items-center justify-between">
+      <header className="pt-5 sm:pt-9 flex items-center justify-between">
         <Logo size="sm" />
         <Link href="/intro" className="ink-button inline-flex items-center gap-0.5 rounded-xl pl-3 pr-2 py-2 text-[13px] font-bold">
           產品介紹 <ChevronRight size={16} />
