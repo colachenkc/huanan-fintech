@@ -13,7 +13,7 @@ export default async function Home() {
 
   return (
     <div className="pb-6">
-      <div className="bg-brand text-white px-5 pb-16 rounded-b-[2rem] shadow-lg shadow-teal-900/10">
+      <div className="bg-brand text-white px-5 pb-16 rounded-b-[2rem] shadow-lg shadow-blue-900/10">
         <p className="text-sm text-white/80">{user.name}，您好</p>
       </div>
       <div className="px-4 -mt-12 space-y-4">

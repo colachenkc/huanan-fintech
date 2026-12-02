@@ -1,34 +1,34 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* shadcn 設計 token（亮色主題；主色沿用安心銀行的青綠色） */
+/* shadcn 設計 token（亮色主題；主色為藍色，風格與產品介紹頁一致） */
 :root {
   --radius: 0.75rem;
-  --background: #eef3f5;
-  --foreground: #17202a;
+  --background: #f7f9fc;
+  --foreground: #1e293b;
   --card: #ffffff;
-  --card-foreground: #17202a;
-  --primary: #0f766e;
+  --card-foreground: #1e293b;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
   --secondary: #e2e8f0;
   --secondary-foreground: #1e293b;
   --muted: #94a3b8;
   --muted-foreground: #64748b;
-  --accent: #ccfbf1;
-  --accent-foreground: #115e59;
+  --accent: #dbeafe;
+  --accent-foreground: #1e40af;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --border: rgba(148, 163, 184, 0.35);
   --input: #e2e8f0;
-  --ring: #14b8a6;
+  --ring: #3b82f6;
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --font-mono: var(--font-geist-mono);
-  --color-brand: #0f766e;
-  --color-brand-dark: #115e59;
-  --color-brand-light: #ccfbf1;
+  --color-brand: #2563eb;
+  --color-brand-dark: #1d4ed8;
+  --color-brand-light: #dbeafe;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -90,21 +90,31 @@ body {
 /* 玻璃效果需要的柔和彩色背景 */
 @utility glass-backdrop {
   background:
-    radial-gradient(60% 40% at 10% 0%, rgba(45, 212, 191, 0.35), transparent 70%),
-    radial-gradient(50% 35% at 100% 20%, rgba(56, 189, 248, 0.3), transparent 70%),
-    radial-gradient(60% 45% at 50% 100%, rgba(167, 139, 250, 0.22), transparent 70%),
-    #eef3f5;
+    radial-gradient(70% 40% at 10% 0%, rgba(145, 187, 251, 0.45), transparent 70%),
+    radial-gradient(50% 35% at 100% 15%, rgba(191, 219, 254, 0.6), transparent 70%),
+    radial-gradient(60% 45% at 50% 100%, rgba(224, 231, 255, 0.7), transparent 70%),
+    #f7f9fc;
 }
 
-/* 主要按鈕與頁首：品牌青綠漸層＋上緣高光 */
+/* 主要按鈕：藍色漸層＋上緣高光（同產品介紹頁的主要按鈕） */
 @utility brand-gradient {
-  background: linear-gradient(180deg, #14b8a6 -60%, #0f766e 70%, #115e59 100%);
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 60%, #60a5fa 120%);
+  border: 1px solid rgba(147, 197, 253, 0.8);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 6px 16px rgba(15, 118, 110, 0.25);
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 6px 16px rgba(37, 99, 235, 0.22);
+}
+
+/* 深色按鈕（同產品介紹頁的「開始 Demo」） */
+@utility ink-button {
+  background: #171717;
+  color: #fff;
+  box-shadow:
+    inset 2px 2px 5px 0 rgba(0, 0, 0, 0.5),
+    inset -2px -2px 6px 1px rgba(80, 78, 78, 0.5);
 }
 
 /* 頁首用：同樣的漸層但不帶陰影，避免和下方區塊之間出現接縫 */
 @utility brand-gradient-flat {
-  background: linear-gradient(180deg, #14b8a6 -60%, #0f766e 70%, #0f766e 100%);
+  background: linear-gradient(180deg, #60a5fa -40%, #3b82f6 40%, #2563eb 100%);
 }
