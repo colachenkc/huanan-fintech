@@ -136,7 +136,10 @@ export default function TransferFlow({
 
         {step.notice && (
           <div className={`rounded-2xl p-4 text-sm border ${step.notice.level === "high" ? "bg-red-50 border-red-200 text-red-900" : "bg-amber-50 border-amber-200 text-amber-900"}`}>
-            <p className="font-semibold">⚠️ 轉帳前請再確認一下</p>
+            <p className="font-semibold">{step.notice.level === "high" ? "⏸️ 這筆轉帳需要專員確認" : "⚠️ 轉帳前請再確認一下"}</p>
+            {step.notice.level === "high" && (
+              <p className="mt-1 font-medium">送出後，這筆轉帳將暫停並由專員與您確認，款項不會立即扣除。</p>
+            )}
             <p className="mt-1">這筆轉帳和您平常的習慣不太一樣：</p>
             <ul className="mt-1 list-disc pl-5 space-y-0.5">
               {step.notice.reasons.map((r) => (
