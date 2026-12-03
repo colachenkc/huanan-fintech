@@ -53,5 +53,5 @@ export function Panel({ title, children, right }: { title?: string; children: Re
 }
 
 export function fmt(iso: string) {
-  return new Date(iso).toLocaleString("zh-TW", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+  return new Date(iso).toLocaleString("zh-TW", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Taipei" });
 }

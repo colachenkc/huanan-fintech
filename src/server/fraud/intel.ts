@@ -9,6 +9,7 @@
 //    https://data.gov.tw/dataset/38262
 // 新卡片一律先是 pending，專員按「上架」才會進入檢索（避免 AI 整理錯誤直接影響判斷）
 import { createHash } from "node:crypto";
+import { taipeiDate } from "@/lib/utils";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import { chatModel, llmAvailable } from "../ai/model";
@@ -338,7 +339,7 @@ async function processItem(item: IntelItem): Promise<IntelStatus> {
       model,
       system: DRAFT_SYSTEM,
       prompt: [
-        `【來源】${SOURCE_FULL_NAME[item.source]}${item.published_at ? `（${item.published_at.slice(0, 10)}）` : ""}`,
+        `【來源】${SOURCE_FULL_NAME[item.source]}${item.published_at ? `（${taipeiDate(item.published_at)}）` : ""}`,
         `【標題】${item.title}`,
         `【內容】\n${item.content}`,
         "",
@@ -364,7 +365,7 @@ async function processItem(item: IntelItem): Promise<IntelStatus> {
     const fromSync = item.source !== "manual";
     const key = createHash("sha1").update(item.id).digest("hex").slice(0, 8);
     const id = `pt-${fromSync ? "165" : "man"}-${key}`;
-    const sourceLabel = `${SOURCE_FULL_NAME[item.source]}：「${item.title}」${fromSync && item.published_at ? `（${item.published_at.slice(0, 10)}）` : ""}`;
+    const sourceLabel = `${SOURCE_FULL_NAME[item.source]}：「${item.title}」${fromSync && item.published_at ? `（${taipeiDate(item.published_at)}）` : ""}`;
     db()
       .prepare(
         `INSERT OR REPLACE INTO scam_patterns (id, kind, category, name, summary, tactics, red_flags, distinguish, example, source, source_url, status, created_by, created_at, updated_at)
@@ -528,7 +529,7 @@ export function casesForPatterns(ids: string[], limit = 4): Record<string, { tot
       total: rows.length,
       cases: rows.slice(0, limit).map((r) => ({
         title: r.title,
-        date: r.published_at?.slice(0, 10) ?? null,
+        date: r.published_at ? taipeiDate(r.published_at) : null,
         source: SOURCE_LABEL[r.source] ?? r.source,
         excerpt: excerptOf(r.content),
         url: r.url,

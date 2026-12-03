@@ -1,4 +1,5 @@
 import { Panel, fmt } from "@/components/admin-ui";
+import { taipeiDate } from "@/lib/utils";
 import { SOURCE_165, SOURCE_DASHBOARD, SOURCE_LABEL, SOURCE_NPA, intelStats, isSyncing, listIntel, type IntelStatus } from "@/server/fraud/intel";
 import { listPatterns } from "@/server/fraud/knowledge";
 import { requireStaff } from "@/server/staff-auth";
@@ -98,7 +99,7 @@ export default async function KnowledgePage() {
                           <div className="font-medium text-neutral-800">{i.title}</div>
                           <div className="text-xs text-neutral-400">
                             {SOURCE_LABEL[i.source] ?? i.source}
-                            {i.published_at && `・${i.published_at.slice(0, 10)}`}
+                            {i.published_at && `・${taipeiDate(i.published_at)}`}
                           </div>
                         </td>
                         <td className="py-2.5 pr-3 whitespace-nowrap">

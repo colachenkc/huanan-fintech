@@ -4,6 +4,8 @@ const DAY = 24 * 60 * 60 * 1000;
 
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  // 一律用台灣時間：主機（EC2）預設是 UTC，不設的話畫面時間會差 8 小時、「今天」的轉帳限額也會從早上 8 點才重算
+  process.env.TZ = "Asia/Taipei";
   const enabled = process.env.INTEL_SYNC ? process.env.INTEL_SYNC === "1" : process.env.NODE_ENV === "production";
   if (!enabled) return;
 

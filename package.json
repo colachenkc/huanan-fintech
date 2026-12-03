@@ -9,6 +9,7 @@
     "lint": "eslint",
     "eval:chat": "node --env-file-if-exists=.env.local --import tsx scripts/eval-chat.mts",
     "eval:txn": "node --import tsx scripts/eval-txn.mts",
+    "eval:bench": "node --env-file-if-exists=.env.local --import tsx scripts/eval-bench.mts",
     "test:transfer": "node --import tsx scripts/test-transfer.mts"
   },
   "dependencies": {

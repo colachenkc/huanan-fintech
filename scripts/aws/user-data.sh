@@ -21,6 +21,7 @@ chown ec2-user:ec2-user /var/lib/anxin
 cat > /etc/anxin.env <<'EOF'
 NODE_ENV=production
 PORT=80
+TZ=Asia/Taipei
 LLM_PROVIDER=bedrock
 BEDROCK_MODEL=__MODEL__
 AWS_REGION=__REGION__

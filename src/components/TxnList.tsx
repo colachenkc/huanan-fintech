@@ -4,7 +4,7 @@ import { bankName, ntd } from "@/lib/banks";
 import type { Txn } from "@/server/queries";
 
 export function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString("zh-TW", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+  return new Date(iso).toLocaleString("zh-TW", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Taipei" });
 }
 
 function iconFor(t: Txn) {

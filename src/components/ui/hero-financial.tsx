@@ -31,6 +31,7 @@ import { Logo, LogoMark } from "@/components/bank-ui";
 const NAV = [
   { href: "#features", label: "功能" },
   { href: "#agent", label: "小燈技術" },
+  { href: "#benchmark", label: "實測比較" },
   { href: "#how", label: "運作方式" },
   { href: "#sources", label: "知識庫來源" },
 ];
@@ -111,6 +112,23 @@ const AGENT_TRAITS = [
     text: "每次判讀都保存原文、參考了哪些手法卡與模型輸出，事後可以追查。模型連不上時自動改用規則判斷，服務不中斷。",
   },
 ];
+
+// 實測比較：npm run eval:bench（testing100.md，2026/12/03）；詐騙判定 = 小燈判為中／高風險
+const BENCH_DATE = "2026/12/03";
+const BENCH = [
+  { name: "小燈", note: "Claude Sonnet 5.5＋判讀流程", accuracy: 99, caught: 49, falseAlarm: 1, ours: true },
+  { name: "直接問 Claude", note: "Sonnet 5.5，問「這是詐騙嗎」", accuracy: 90, caught: 49, falseAlarm: 10 },
+  { name: "直接問 GPT", note: "GPT-5-mini，問「這是詐騙嗎」", accuracy: 83, caught: 49, falseAlarm: 17 },
+  { name: "Cofacts 真的假的", note: "比對已查核訊息資料庫", accuracy: 53, caught: 8, falseAlarm: 6 },
+];
+const BENCH_SCAM = 49;
+const BENCH_NORMAL = 51;
+// 題 012：真實的銀行轉帳通知
+const BENCH_EXAMPLE = {
+  text: "【國泰世華銀行】提醒您，您帳號後五碼 88991 於 12/03 轉帳支出新台幣 15,800 元⋯若非本人操作，請立即致電客服。",
+  plain: "這很可能是詐騙簡訊⋯以不明的轉帳支出製造恐慌，誘使您撥打訊息中提供的「客服」電話。",
+  ours: "只是銀行的轉帳支出通知，沒有要求轉帳、點擊連結、提供 OTP 或帳密，也沒有急迫施壓。",
+};
 
 const STEPS = [
   { n: "01", title: "轉帳當下評分與關懷提問", text: "按下「下一步」就計算風險；有風險時小燈在驗證碼頁問 3 個問題，例如「有人在電話上教您操作嗎？」，回答可疑就暫停。" },
@@ -452,8 +470,93 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
         </div>
       </section>
 
+      {/* 實測比較 */}
+      <section id="benchmark" className="scroll-mt-6">
+        <div className="max-w-6xl mx-auto px-4 py-20">
+          <Reveal className="text-center">
+            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">同一份題庫，實測比較</h2>
+            <p className="text-neutral-500 mt-3 max-w-2xl mx-auto leading-relaxed">
+              100 則繁體中文訊息：{BENCH_SCAM} 則詐騙，{BENCH_NORMAL} 則正常（扣款通知、繳費提醒、防詐宣導等容易誤判的訊息）。每個方法都只拿到訊息本身。
+            </p>
+          </Reveal>
+
+          <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 mt-12 items-start">
+            {/* 各方法成績 */}
+            <Reveal className="rounded-2xl bg-white/80 border border-white shadow-sm p-5 md:p-7">
+              <div className="hidden sm:grid grid-cols-[1fr_88px_88px] gap-3 text-xs text-neutral-500 pb-2 border-b border-neutral-100">
+                <span>準確率</span>
+                <span className="text-right">抓到詐騙</span>
+                <span className="text-right">誤判正常</span>
+              </div>
+              <div className="divide-y divide-neutral-100">
+                {BENCH.map((b, i) => (
+                  <div key={b.name} className="py-4 sm:grid sm:grid-cols-[1fr_88px_88px] sm:gap-3 sm:items-center">
+                    <div className="min-w-0">
+                      <div className="flex items-baseline gap-2">
+                        <span className={b.ours ? "font-semibold text-neutral-900" : "font-medium text-neutral-700"}>{b.name}</span>
+                        <span className="text-xs text-neutral-400 truncate">{b.note}</span>
+                      </div>
+                      <div className="flex items-center gap-3 mt-2">
+                        <div className="h-2.5 flex-1 rounded-full bg-neutral-100 overflow-hidden">
+                          <motion.div
+                            className={b.ours ? "h-full rounded-full bg-linear-to-r from-blue-500 to-blue-400" : "h-full rounded-full bg-neutral-300"}
+                            initial={{ width: 0 }}
+                            whileInView={{ width: `${b.accuracy}%` }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.9, delay: 0.15 + i * 0.1, ease: "easeOut" }}
+                          />
+                        </div>
+                        <span className={`tabular-nums w-12 text-right font-semibold ${b.ours ? "text-blue-600 text-lg" : "text-neutral-600"}`}>{b.accuracy}%</span>
+                      </div>
+                    </div>
+                    <div className="flex sm:contents gap-4 mt-2 sm:mt-0 text-sm tabular-nums">
+                      <span className="sm:text-right text-neutral-700">
+                        <span className="sm:hidden text-neutral-400 text-xs mr-1">抓到詐騙</span>
+                        {b.caught}/{BENCH_SCAM}
+                      </span>
+                      <span className={`sm:text-right ${b.falseAlarm > 5 ? "text-red-600 font-semibold" : "text-neutral-700"}`}>
+                        <span className="sm:hidden text-neutral-400 text-xs mr-1 font-normal">誤判正常</span>
+                        {b.falseAlarm}/{BENCH_NORMAL}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+
+            {/* 差在哪 */}
+            <Reveal delay={0.1} className="rounded-2xl bg-white/80 border border-white shadow-sm p-5 md:p-7">
+              <h3 className="text-lg font-semibold">差別不在模型，在判讀流程</h3>
+              <p className="text-sm text-neutral-500 mt-2 leading-relaxed">
+                三個 AI 都抓到全部詐騙。直接問 AI 時，它寧可多喊幾次詐騙；但銀行如果這樣攔轉帳，正常的扣款通知也會被擋。小燈和直接問 Claude 用的是同一個模型，判讀前先問「錢要流向哪裡、為什麼」，誤判從 10 則降到 1 則。
+              </p>
+              <div className="mt-5 rounded-xl bg-neutral-50 border border-neutral-100 p-4 text-sm text-neutral-700 leading-relaxed">
+                <div className="text-xs text-neutral-400 mb-1">正常訊息・銀行轉帳通知</div>
+                {BENCH_EXAMPLE.text}
+              </div>
+              <div className="mt-3 space-y-2.5 text-sm leading-relaxed">
+                <div className="rounded-xl border border-red-100 bg-red-50/60 p-3">
+                  <span className="text-xs font-semibold text-red-600">直接問 Claude → 詐騙</span>
+                  <p className="text-neutral-600 mt-1">{BENCH_EXAMPLE.plain}</p>
+                </div>
+                <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3">
+                  <span className="text-xs font-semibold text-emerald-700">小燈 → 正常</span>
+                  <p className="text-neutral-600 mt-1">{BENCH_EXAMPLE.ours}</p>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+
+          <Reveal>
+            <p className="text-xs text-neutral-400 mt-6 leading-relaxed max-w-4xl mx-auto text-center">
+              測試日期 {BENCH_DATE}。小燈判為中或高風險即算攔下；Cofacts 有 75 則查無相似訊息，計為未攔下。Whoscall、趨勢科技防詐達人沒有公開 API，未列入。題數有限，數字僅供參考。
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
       {/* 運作方式 */}
-      <section id="how" className="scroll-mt-6">
+      <section id="how" className="scroll-mt-6 bg-white/60 border-y border-white">
         <div className="max-w-6xl mx-auto px-4 py-20">
           <Reveal>
             <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center">一筆可疑轉帳會發生什麼事</h2>
@@ -471,7 +574,7 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
       </section>
 
       {/* 知識庫來源 */}
-      <section id="sources" className="scroll-mt-6 bg-white/60 border-y border-white">
+      <section id="sources" className="scroll-mt-6">
         <div className="max-w-6xl mx-auto px-4 py-20">
           <Reveal>
             <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center">知識庫來源</h2>
