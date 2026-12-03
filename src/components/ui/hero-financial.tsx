@@ -232,7 +232,7 @@ function PhoneScreen() {
   );
 }
 
-/** 主視覺：傾斜、緩緩浮動的手機，旁邊浮著小燈的判斷結果；滑鼠移上去會轉正一點 */
+/** 主視覺：傾斜、緩緩浮動的手機；滑鼠移上去會轉正一點 */
 function TiltedPhone() {
   return (
     <div className="relative [perspective:1800px] py-6 scale-[0.86] sm:scale-100 origin-top -mb-16 sm:mb-0">
@@ -257,13 +257,6 @@ function TiltedPhone() {
           </div>
         </div>
 
-        {/* 浮在手機旁的判斷結果 */}
-        <div className="absolute -left-16 sm:-left-24 top-[38%] [transform:translateZ(60px)] rounded-2xl bg-white/90 backdrop-blur border border-white shadow-xl shadow-blue-900/10 px-3.5 py-2.5">
-          <div className="text-[11px] text-neutral-500">金流評分</div>
-          <div className="text-sm font-semibold text-neutral-900 whitespace-nowrap">
-            35 分 <span className="text-[11px] font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-px ml-1">中風險</span>
-          </div>
-        </div>
       </motion.div>
     </div>
   );
