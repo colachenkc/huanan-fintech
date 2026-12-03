@@ -297,7 +297,7 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
 
         {/* 頁首：手機版為抽屜選單 */}
         {isMobile ? (
-          <div className="relative z-10 flex gap-4 justify-between items-center px-5 w-full pt-4">
+          <div className="relative z-10 flex gap-3 items-center px-5 w-full pt-4">
             <MotionDrawer
               direction="left"
               width={280}
@@ -317,16 +317,14 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
                 </Link>
               </nav>
             </MotionDrawer>
-            <Link href="/login" className={INK_BUTTON}>
-              開始 Demo <ChevronRight size={20} />
-            </Link>
+            <Logo />
           </div>
         ) : (
           <header className="relative z-10 w-full max-w-7xl mx-auto p-2 mt-4">
             <TimelineAnimation
               animationNum={1}
               timelineRef={timelineRef}
-              className="bg-white/80 backdrop-blur-xl p-2 pl-4 rounded-xl border border-white shadow-sm flex items-center justify-between"
+              className="bg-white/80 backdrop-blur-xl py-3 px-5 rounded-xl border border-white shadow-sm flex items-center justify-between"
             >
               <Logo />
               <nav className="flex items-center gap-10 text-sm font-semibold text-neutral-500">
@@ -339,9 +337,6 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
                   審核後台
                 </Link>
               </nav>
-              <Link href="/login" className={INK_BUTTON}>
-                開始 Demo <ChevronRight size={20} />
-              </Link>
             </TimelineAnimation>
           </header>
         )}
