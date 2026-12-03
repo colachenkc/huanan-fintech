@@ -20,10 +20,8 @@ import {
   UserCheck,
 } from "lucide-react";
 import { motion } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import { AppPhoneShot } from "@/components/ui/hero-financial-utils/assets-index";
 import MotionDrawer from "@/components/ui/hero-financial-utils/motion-drawer";
 import { TimelineAnimation } from "@/components/ui/hero-financial-utils/timeline-animation";
 import { useMediaQuery } from "@/components/ui/hero-financial-utils/use-media-query";
@@ -157,10 +155,87 @@ const SOURCES = [
 
 const SOURCE_FLOW = ["每天自動讀取", "小燈判斷是否為新手法（比對既有卡片）", "專員審核後上架", "判讀對話時檢索最相似的手法卡"];
 
+/** LINE 對話裡被小燈標出來的句子 */
+const LINE_CHAT: { from: "them" | "me"; text: string; flag?: string }[] = [
+  { from: "them", text: "您的帳戶涉及洗錢案，已列為共犯", flag: "冒充檢警" },
+  { from: "them", text: "偵查不公開，不能告訴任何人", flag: "要求保密" },
+  { from: "me", text: "我該怎麼辦？" },
+  { from: "them", text: "把存款轉到監管帳戶，查清後退還", flag: "監管帳戶" },
+];
+
+/** 主視覺手機裡的畫面（設計稿，不是真實截圖）：轉帳摘要 → 小燈提問 → 小燈偵測的 LINE 對話紀錄 */
+function PhoneScreen() {
+  return (
+    <div className="relative h-[588px] bg-linear-to-b from-blue-50 via-[#f4f7fc] to-white px-3 pt-8 pb-4 text-left font-sans">
+      {/* 頂部：使用者與轉帳摘要 */}
+      <div className="flex items-center gap-2">
+        <span className="grid place-items-center size-8 rounded-full bg-linear-to-br from-blue-600 to-sky-400 text-white text-[11px] font-bold">劉</span>
+        <span className="text-[14px] font-semibold text-neutral-900">轉帳確認</span>
+        <span className="ml-auto text-[11px] font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-px">小燈守護中</span>
+      </div>
+      <div className="mt-2.5 rounded-2xl bg-white border border-white shadow-sm px-3 py-2.5">
+        <div className="text-[11px] text-neutral-500">轉給 台新銀行 812-0013••••1357</div>
+        <div className="text-[26px] font-semibold tracking-tight text-neutral-900 leading-tight">NT$ 30,000</div>
+        <div className="mt-1 flex gap-1">
+          {["第一次轉給此帳戶", "金額高於平常"].map((t) => (
+            <span key={t} className="text-[12px] rounded-full bg-neutral-100 text-neutral-600 px-1.5 py-px">
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* 小燈提問 */}
+      <div className="mt-2.5 rounded-2xl bg-white border border-white shadow-sm px-3 py-2.5">
+        <div className="flex items-center gap-1.5">
+          <LogoMark px={24} />
+          <span className="text-[13px] font-semibold text-neutral-900">小燈想跟您確認一下</span>
+        </div>
+        <div className="text-[12px] text-neutral-700 mt-1.5">您和收款人熟嗎？</div>
+        <div className="mt-1 flex flex-wrap gap-1">
+          <span className="text-[11px] rounded-lg border border-neutral-200 px-1.5 py-0.5 text-neutral-500">很熟</span>
+          <span className="text-[11px] rounded-lg border border-blue-400 bg-blue-50 px-1.5 py-0.5 font-semibold text-blue-700">不太熟，網路上認識</span>
+          <span className="text-[11px] rounded-lg border border-neutral-200 px-1.5 py-0.5 text-neutral-500">不認識</span>
+        </div>
+      </div>
+
+      {/* 小燈偵測的 LINE 對話紀錄 */}
+      <div className="mt-2.5 rounded-2xl bg-white border border-white shadow-sm overflow-hidden">
+        <div className="flex items-center gap-1.5 bg-[#06C755] px-3 py-1.5 text-white">
+          <span className="grid place-items-center size-4 rounded-[5px] bg-white text-[#06C755] text-[7px] font-black leading-none">LINE</span>
+          <span className="text-[12px] font-semibold">王檢察官</span>
+          <span className="ml-auto text-[12px] font-semibold rounded-full bg-white/20 px-1.5 py-px">小燈偵測中</span>
+        </div>
+        <div className="bg-[#8cabd9]/25 px-2.5 py-2.5 space-y-2">
+          {LINE_CHAT.map((m) =>
+            m.from === "me" ? (
+              <div key={m.text} className="flex justify-end">
+                <span className="max-w-[75%] rounded-xl rounded-tr-sm bg-[#85E249] px-2 py-1 text-[11px] text-neutral-900">{m.text}</span>
+              </div>
+            ) : (
+              <div key={m.text} className="flex flex-col items-start">
+                <span className="max-w-[86%] rounded-xl rounded-tl-sm bg-white px-2 py-1 text-[11px] text-neutral-900 ring-1 ring-red-300">
+                  <span className="bg-red-100/80 decoration-red-400 underline decoration-wavy underline-offset-2">{m.text}</span>
+                </span>
+                {m.flag && <span className="mt-0.5 ml-1 text-[9.5px] font-semibold text-red-600">⚠ {m.flag}</span>}
+              </div>
+            ),
+          )}
+        </div>
+        <div className="flex items-center gap-1.5 border-t border-red-100 bg-red-50 px-3 py-1.5">
+          <span className="text-[11px] font-semibold rounded-full bg-red-600 text-white px-1.5 py-px">高風險</span>
+          <span className="text-[11px] font-semibold text-red-800">假檢警詐騙・3 句已核對原文</span>
+        </div>
+      </div>
+
+    </div>
+  );
+}
+
 /** 主視覺：傾斜、緩緩浮動的手機，旁邊浮著小燈的判斷結果；滑鼠移上去會轉正一點 */
 function TiltedPhone() {
   return (
-    <div className="relative [perspective:1800px] py-6">
+    <div className="relative [perspective:1800px] py-6 scale-[0.86] sm:scale-100 origin-top -mb-16 sm:mb-0">
       {/* 手機下方的藍色光暈 */}
       <div aria-hidden className="absolute left-1/2 top-[55%] -translate-x-1/2 -translate-y-1/2 w-[340px] h-[420px] rounded-full bg-blue-400/25 blur-3xl" />
       <motion.div
@@ -171,11 +246,11 @@ function TiltedPhone() {
         transition={{ y: { duration: 6, repeat: Infinity, ease: "easeInOut" }, default: { type: "spring", stiffness: 60, damping: 14 } }}
       >
         {/* 手機外框 */}
-        <div className="relative w-[250px] sm:w-[290px] rounded-[2.75rem] bg-neutral-900 p-[9px] shadow-[30px_40px_70px_-20px_rgba(30,58,138,0.45),0_0_0_1px_rgba(255,255,255,0.08)_inset]">
+        <div className="relative w-[290px] rounded-[2.75rem] bg-neutral-900 p-[9px] shadow-[30px_40px_70px_-20px_rgba(30,58,138,0.45),0_0_0_1px_rgba(255,255,255,0.08)_inset]">
           <span aria-hidden className="absolute -left-[3px] top-[110px] w-[3px] h-[44px] rounded-l bg-neutral-800" />
           <span aria-hidden className="absolute -right-[3px] top-[130px] w-[3px] h-[70px] rounded-r bg-neutral-800" />
           <div className="relative overflow-hidden rounded-[2.2rem] bg-white">
-            <Image src={AppPhoneShot.src} width={AppPhoneShot.width} height={AppPhoneShot.height} alt="燈塔銀行 App：小燈在轉帳驗證碼頁提醒並判讀對話截圖" className="w-full h-auto" priority />
+            <PhoneScreen />
             <span aria-hidden className="absolute top-0 left-1/2 -translate-x-1/2 w-[96px] h-[22px] rounded-b-2xl bg-neutral-900" />
             {/* 玻璃反光 */}
             <span aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-tr from-transparent via-white/0 to-white/25" />
@@ -183,16 +258,10 @@ function TiltedPhone() {
         </div>
 
         {/* 浮在手機旁的判斷結果 */}
-        <div className="absolute -left-16 sm:-left-24 top-[30%] [transform:translateZ(60px)] rounded-2xl bg-white/90 backdrop-blur border border-white shadow-xl shadow-blue-900/10 px-3.5 py-2.5">
+        <div className="absolute -left-16 sm:-left-24 top-[38%] [transform:translateZ(60px)] rounded-2xl bg-white/90 backdrop-blur border border-white shadow-xl shadow-blue-900/10 px-3.5 py-2.5">
           <div className="text-[11px] text-neutral-500">金流評分</div>
           <div className="text-sm font-semibold text-neutral-900 whitespace-nowrap">
             35 分 <span className="text-[11px] font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-px ml-1">中風險</span>
-          </div>
-        </div>
-        <div className="absolute -right-10 sm:-right-16 top-[62%] [transform:translateZ(80px)] rounded-2xl bg-white/90 backdrop-blur border border-white shadow-xl shadow-blue-900/10 px-3.5 py-2.5">
-          <div className="text-[11px] text-neutral-500">AI Agent 判讀</div>
-          <div className="text-sm font-semibold text-neutral-900 whitespace-nowrap">
-            假檢警 <span className="text-[11px] font-semibold rounded-full bg-red-50 text-red-700 border border-red-200 px-1.5 py-px ml-1">高風險</span>
           </div>
         </div>
       </motion.div>
@@ -286,11 +355,11 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
               as="h1"
               animationNum={2}
               timelineRef={timelineRef}
-              className="text-[40px] sm:text-6xl xl:text-7xl font-bold tracking-tight text-neutral-900 leading-[1.15]"
+              className="font-[family-name:var(--font-display),serif] text-[42px] sm:text-6xl xl:text-[76px] font-black tracking-[0.04em] text-neutral-900 leading-[1.2]"
             >
-              <span className="whitespace-nowrap">讓詐騙先曝光，</span>
+              <span className="whitespace-nowrap">讓詐騙先曝光</span>
               <br />
-              <span className="whitespace-nowrap bg-linear-to-r from-blue-600 via-blue-500 to-sky-400 bg-clip-text text-transparent">讓轉帳再啟航</span>
+              <span className="whitespace-nowrap">讓轉帳再啟航</span>
             </TimelineAnimation>
 
             <TimelineAnimation
@@ -306,18 +375,12 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
 
             <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
               <TimelineAnimation animationNum={4} timelineRef={timelineRef}>
-                <Link
-                  href="/login"
-                  className="inline-block px-5 bg-linear-to-br from-blue-600 via-blue-500 to-blue-400 text-white text-lg md:text-xl rounded-lg shadow-sm transition py-2.5 border border-blue-300 hover:brightness-110"
-                >
+                <Link href="/login" className="btn-aurora inline-block px-5 py-2.5 text-base md:px-7 md:py-3 md:text-xl">
                   體驗客戶 App
                 </Link>
               </TimelineAnimation>
               <TimelineAnimation animationNum={5} timelineRef={timelineRef}>
-                <Link
-                  href="/admin"
-                  className="inline-block px-5 bg-linear-to-br from-neutral-50 via-neutral-100 to-neutral-300 text-black text-lg md:text-xl rounded-lg shadow-sm transition py-2.5 border border-neutral-300 hover:brightness-105"
-                >
+                <Link href="/admin" className="btn-ember inline-block px-5 py-2.5 text-base md:px-7 md:py-3 md:text-xl">
                   銀行審核後台
                 </Link>
               </TimelineAnimation>
