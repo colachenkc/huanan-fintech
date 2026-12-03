@@ -9,7 +9,6 @@ import {
   FileSearch,
   Gauge,
   Landmark,
-  Lighthouse,
   LibraryBig,
   Link2,
   Newspaper,
@@ -29,7 +28,7 @@ import MotionDrawer from "@/components/ui/hero-financial-utils/motion-drawer";
 import { TimelineAnimation } from "@/components/ui/hero-financial-utils/timeline-animation";
 import { useMediaQuery } from "@/components/ui/hero-financial-utils/use-media-query";
 import { LightStreaks } from "@/components/ui/light-streaks";
-import { Logo } from "@/components/bank-ui";
+import { Logo, LogoMark } from "@/components/bank-ui";
 
 const NAV = [
   { href: "#features", label: "功能" },
@@ -317,9 +316,7 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
         <div className="max-w-6xl mx-auto px-4 py-20">
           <Reveal className="text-center">
             <span className="inline-flex items-center gap-2 bg-white pl-1 pr-3 py-1 rounded-full shadow-lg shadow-blue-500/15 border-2 border-white text-sm font-medium">
-              <span className="grid place-items-center w-6 h-6 rounded-full bg-linear-to-br from-blue-600 to-sky-400 text-white">
-                <Lighthouse size={14} />
-              </span>
+              <LogoMark px={24} />
               防詐 AI 助理・小燈
             </span>
             <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mt-5">小燈怎麼判斷一段對話</h2>

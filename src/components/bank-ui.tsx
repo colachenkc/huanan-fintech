@@ -1,6 +1,6 @@
 // 行動銀行共用的視覺元件（風格與產品介紹頁一致：淡藍、白色毛玻璃卡片、藍色漸層圖示、粗字標題）
 import type { LucideIcon } from "lucide-react";
-import { Lighthouse } from "lucide-react";
+import Image from "next/image";
 import type React from "react";
 import { cn } from "@/lib/utils";
 
@@ -32,14 +32,16 @@ export function Wordmark({ size = "md", className }: { size?: "sm" | "md" | "lg"
   );
 }
 
+/** 燈塔插畫標誌（圓形透明背景，public/brand/logo.png） */
+export function LogoMark({ px, className }: { px: number; className?: string }) {
+  return <Image src="/brand/logo.png" alt="" width={px} height={px} className={cn("shrink-0 rounded-full", className)} priority />;
+}
+
 export function Logo({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
-  const box = { sm: "w-8 h-8", md: "w-9 h-9", lg: "w-12 h-12" }[size];
-  const icon = { sm: 17, md: 19, lg: 26 }[size];
+  const px = { sm: 34, md: 40, lg: 52 }[size];
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className={cn("grid place-items-center rounded-xl bg-linear-to-br from-blue-500 to-blue-300 text-white shadow-sm shadow-blue-500/30", box)}>
-        <Lighthouse size={icon} strokeWidth={2.2} />
-      </span>
+      <LogoMark px={px} className="shadow-sm shadow-blue-500/20" />
       <Wordmark size={size} />
     </span>
   );
@@ -49,17 +51,10 @@ export function Logo({ size = "md", className }: { size?: "sm" | "md" | "lg"; cl
 export const AGENT_NAME = "小燈";
 
 export function AgentAvatar({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
-  const box = { sm: "w-7 h-7", md: "w-10 h-10", lg: "w-14 h-14" }[size];
-  const icon = { sm: 15, md: 20, lg: 28 }[size];
+  const px = { sm: 28, md: 40, lg: 56 }[size];
   return (
-    <span
-      className={cn(
-        "relative grid place-items-center shrink-0 rounded-full bg-linear-to-br from-blue-600 to-sky-400 text-white ring-2 ring-white shadow-md shadow-blue-500/30",
-        box,
-        className,
-      )}
-    >
-      <Lighthouse size={icon} strokeWidth={2.2} />
+    <span className={cn("relative shrink-0 rounded-full ring-2 ring-white shadow-md shadow-blue-500/30", className)} style={{ width: px, height: px }}>
+      <LogoMark px={px} />
       {/* 亮燈的小光點 */}
       <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-white" />
     </span>

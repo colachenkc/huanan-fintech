@@ -1,4 +1,5 @@
-import { Lighthouse, PhoneCall } from "lucide-react";
+import { PhoneCall } from "lucide-react";
+import { LogoMark } from "@/components/bank-ui";
 import type { getCase } from "@/server/admin";
 import { RECOMMENDATION_LABEL, assessCase, type Recommendation } from "@/server/fraud/assess";
 
@@ -14,9 +15,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <section className="rounded-2xl border border-blue-100 bg-linear-to-br from-white via-white to-blue-50/70 shadow-sm p-5">
       <div className="flex items-center gap-2.5">
-        <span className="grid place-items-center w-8 h-8 rounded-full bg-linear-to-br from-blue-600 to-sky-400 text-white">
-          <Lighthouse size={16} />
-        </span>
+        <LogoMark px={32} />
         <h2 className="text-base font-semibold tracking-tight text-neutral-900">小燈綜合判斷</h2>
         <span className="text-xs text-neutral-500">整合金流評分、關懷提問、客戶分享的對話與警示名單，僅供專員參考</span>
       </div>
