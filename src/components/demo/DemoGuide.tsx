@@ -21,10 +21,11 @@ const LAYERS = [
   },
 ];
 
+// 知識庫的資料來源規模（詳見產品介紹頁「知識庫來源」）
 const RESULTS = [
-  { value: "100%", label: "詐騙對話抓到" },
-  { value: "0%", label: "正常對話誤判" },
-  { value: "≈7 秒", label: "判讀一段對話" },
+  { value: "270+", label: "165 受騙案例" },
+  { value: "13 類", label: "詐騙手法" },
+  { value: "每天", label: "自動更新" },
 ];
 
 export default function DemoGuide() {
@@ -56,7 +57,7 @@ export default function DemoGuide() {
           ))}
         </ol>
 
-        <div className="mt-5 text-xs font-bold tracking-widest text-blue-600">測試成效</div>
+        <div className="mt-5 text-xs font-bold tracking-widest text-blue-600">知識庫</div>
         <div className="mt-2.5 grid grid-cols-3 gap-2">
           {RESULTS.map((r) => (
             <div key={r.label} className="rounded-2xl bg-white/80 border border-white shadow-sm px-2 py-3 text-center">

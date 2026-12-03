@@ -65,6 +65,17 @@ export function listPatterns(status: PatternCard["status"] | "all" = "active"): 
   return (rows as unknown as Row[]).map(toCard);
 }
 
+/** 依 id 取手法卡（不論狀態；已停用的卡也要能在舊案件裡顯示） */
+export function getPatterns(ids: string[]): Map<string, PatternCard> {
+  const stmt = db().prepare("SELECT * FROM scam_patterns WHERE id = ?");
+  const m = new Map<string, PatternCard>();
+  for (const id of ids) {
+    const r = stmt.get(id) as unknown as Row | undefined;
+    if (r) m.set(id, toCard(r));
+  }
+  return m;
+}
+
 // ───────── 檢索 ─────────
 
 /** 把文字切成中文雙字詞（bigram）與英文單字；數字和標點不計 */
@@ -87,7 +98,7 @@ interface Index {
   vecs: Map<string, number>[];
   norms: number[];
 }
-let cache: Index | null = null;
+const caches = new Map<string, Index>(); // 依卡片狀態（active / pending）各一份
 
 function tf(tokens: string[]) {
   const m = new Map<string, number>();
@@ -95,8 +106,9 @@ function tf(tokens: string[]) {
   return m;
 }
 
-function buildIndex(cards: PatternCard[]): Index {
+function buildIndex(cards: PatternCard[], status: string): Index {
   const key = cards.map((c) => c.id + c.updatedAt).join("|");
+  const cache = caches.get(status);
   if (cache?.key === key) return cache;
   const tfs = cards.map((c) => tf(tokenize(cardText(c))));
   const df = new Map<string, number>();
@@ -109,8 +121,9 @@ function buildIndex(cards: PatternCard[]): Index {
     return v;
   });
   const norms = vecs.map((v) => Math.sqrt([...v.values()].reduce((s, x) => s + x * x, 0)) || 1);
-  cache = { key, cards, idf, vecs, norms };
-  return cache;
+  const built = { key, cards, idf, vecs, norms };
+  caches.set(status, built);
+  return built;
 }
 
 export interface Retrieved {
@@ -118,10 +131,10 @@ export interface Retrieved {
   score: number;
 }
 
-/** 找出最相似的詐騙手法卡與正常情境卡 */
-export function retrievePatterns(query: string, opts: { scam?: number; benign?: number } = {}): Retrieved[] {
-  const { scam = 5, benign = 2 } = opts;
-  const idx = buildIndex(listPatterns("active"));
+/** 找出最相似的詐騙手法卡與正常情境卡（預設只找使用中的卡；整理新情資時也會找待審核的卡來比對重複） */
+export function retrievePatterns(query: string, opts: { scam?: number; benign?: number; status?: "active" | "pending" } = {}): Retrieved[] {
+  const { scam = 5, benign = 2, status = "active" } = opts;
+  const idx = buildIndex(listPatterns(status), status);
   const q = new Map<string, number>();
   for (const [t, n] of tf(tokenize(query))) {
     const w = idx.idf.get(t);

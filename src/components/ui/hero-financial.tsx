@@ -12,10 +12,12 @@ import {
   Lighthouse,
   LibraryBig,
   Link2,
+  Newspaper,
   Quote,
   RefreshCw,
   ScanText,
   ShieldCheck,
+  Siren,
   UserCheck,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -33,7 +35,7 @@ const NAV = [
   { href: "#features", label: "功能" },
   { href: "#agent", label: "小燈技術" },
   { href: "#how", label: "運作方式" },
-  { href: "#results", label: "測試成效" },
+  { href: "#sources", label: "知識庫來源" },
 ];
 
 const INK_BUTTON =
@@ -89,7 +91,7 @@ const AGENT_TRAITS = [
   {
     icon: RefreshCw,
     title: "每天同步 165 新手法",
-    text: "每天讀取刑事局「165 打詐儀錶板」最新受騙案例，小燈判斷是不是新手法、整理成手法卡草稿；與既有手法重複的自動略過，專員審核後才上架。",
+    text: "每天讀取刑事局「165 打詐儀錶板」與「165 全民防騙網」的最新案例，小燈判斷是不是新手法、整理成手法卡草稿；與既有手法重複的自動略過，專員審核後才上架。",
   },
   {
     icon: Quote,
@@ -119,14 +121,44 @@ const STEPS = [
   { n: "03", title: "專員確認處置", text: "小燈整合所有證據給出建議與致電話術；確認詐騙的收款帳戶會列入警示名單，之後所有客戶都無法轉入。" },
 ];
 
-const RESULTS = [
-  { value: "100%", label: "詐騙對話達到應有的風險等級", note: "18 段詐騙對話" },
-  { value: "0%", label: "正常對話被誤判為中／高風險", note: "12 段正常對話，含 7 段容易誤判" },
-  { value: "0%", label: "歷史正常轉帳被誤擋", note: "4 位客戶 6 個月交易回測" },
-  { value: "≈7 秒", label: "小燈判讀一段對話", note: "AWS Bedrock・AI Agent" },
+// 知識庫來源：小燈判讀對話時檢索的手法卡，都整理自這些公開資料
+const SOURCES = [
+  {
+    icon: Siren,
+    org: "內政部警政署刑事警察局",
+    name: "165 打詐儀錶板・受騙案例",
+    scale: "2024/11 上線以來約 270 則",
+    text: "每則都有被害人自述、刑事局的手法分析與預防方法，是最貼近真實對話的素材。",
+    href: "https://165dashboard.tw/",
+  },
+  {
+    icon: Newspaper,
+    org: "內政部警政署",
+    name: "165 全民防騙網",
+    scale: "近 3 年約 50 篇",
+    text: "「常見詐騙手法」與「新聞快訊」，補上新興手法的官方說明與警示。",
+    href: "https://165.npa.gov.tw/",
+  },
+  {
+    icon: Landmark,
+    org: "政府資料開放平臺",
+    name: "165 詐騙闢謠專區",
+    scale: "開放資料 CSV",
+    text: "警政署公開的闢謠與宣導資料，作為備用來源。",
+    href: "https://data.gov.tw/dataset/38262",
+  },
+  {
+    icon: UserCheck,
+    org: "銀行內部",
+    name: "專員匯入與審核結果",
+    scale: "隨時新增",
+    text: "專員貼上新聞稿、媒體報導或客戶回報的新手法；審核確認的詐騙帳戶列入警示名單。",
+  },
 ];
 
-export const HeroFinancial = () => {
+const SOURCE_FLOW = ["每天自動讀取", "小燈判斷是否為新手法（比對既有卡片）", "專員審核後上架", "判讀對話時檢索最相似的手法卡"];
+
+export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } }) => {
   const timelineRef = React.useRef<HTMLDivElement>(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
 
@@ -348,22 +380,60 @@ export const HeroFinancial = () => {
         </div>
       </section>
 
-      {/* 測試成效 */}
-      <section id="results" className="scroll-mt-6 bg-white/60 border-y border-white">
+      {/* 知識庫來源 */}
+      <section id="sources" className="scroll-mt-6 bg-white/60 border-y border-white">
         <div className="max-w-6xl mx-auto px-4 py-20">
           <Reveal>
-            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center">測試成效</h2>
-            <p className="text-center text-neutral-500 mt-3">團隊自建的標註測試集與模擬交易資料，規模仍小，僅供參考。</p>
+            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center">知識庫來源</h2>
+            <p className="text-center text-neutral-500 mt-3">小燈判讀對話時參考的手法卡，都整理自警政署公開的真實案例，而且每天更新。</p>
+            {kb && kb.cards > 0 && (
+              <p className="text-center text-sm mt-3">
+                <span className="whitespace-nowrap">
+                  目前知識庫：使用中手法卡 <b className="tabular-nums text-blue-600">{kb.cards}</b> 張
+                </span>
+                <span className="hidden sm:inline">・</span>
+                <br className="sm:hidden" />
+                <span className="whitespace-nowrap">
+                  已整理真實案例 <b className="tabular-nums text-blue-600">{kb.cases}</b> 則
+                </span>
+              </p>
+            )}
           </Reveal>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-12">
-            {RESULTS.map((r, i) => (
-              <Reveal key={r.label} delay={i * 0.1} className="rounded-2xl bg-white/80 border border-white shadow-sm p-6">
-                <div className="text-4xl font-semibold tracking-tight bg-linear-to-br from-blue-600 to-blue-400 bg-clip-text text-transparent">{r.value}</div>
-                <div className="font-medium mt-2">{r.label}</div>
-                <div className="text-xs text-neutral-500 mt-1">{r.note}</div>
-              </Reveal>
-            ))}
+            {SOURCES.map((s, i) => {
+              const body = (
+                <>
+                  <div className="flex items-center justify-between">
+                    <s.icon size={22} className="text-blue-600" />
+                    {s.href && <ArrowRight size={16} className="text-neutral-400 -rotate-45" />}
+                  </div>
+                  <div className="text-xs text-neutral-500 mt-4">{s.org}</div>
+                  <div className="font-semibold mt-0.5">{s.name}</div>
+                  <div className="text-sm font-semibold text-blue-600 mt-2">{s.scale}</div>
+                  <p className="text-sm text-neutral-500 mt-2 leading-relaxed">{s.text}</p>
+                </>
+              );
+              return (
+                <Reveal key={s.name} delay={i * 0.1} className="rounded-2xl bg-white/80 border border-white shadow-sm p-6">
+                  {s.href ? (
+                    <a href={s.href} target="_blank" rel="noreferrer" className="block">
+                      {body}
+                    </a>
+                  ) : (
+                    body
+                  )}
+                </Reveal>
+              );
+            })}
           </div>
+          <Reveal className="mt-10 flex flex-wrap justify-center items-center gap-2 text-sm">
+            {SOURCE_FLOW.map((f, i) => (
+              <React.Fragment key={f}>
+                {i > 0 && <ChevronRight size={16} className="text-neutral-400" />}
+                <span className="rounded-full bg-white border border-neutral-200 px-3 py-1.5 text-neutral-700">{f}</span>
+              </React.Fragment>
+            ))}
+          </Reveal>
           <Reveal className="flex justify-center gap-4 mt-14">
             <Link href="/login" className={INK_BUTTON}>
               開始 Demo <ChevronRight size={20} />

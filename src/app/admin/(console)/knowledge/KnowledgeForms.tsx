@@ -1,23 +1,49 @@
 "use client";
 
-import { RefreshCw, Sparkles } from "lucide-react";
-import { useActionState, useState, useTransition } from "react";
-import { importAction, syncNowAction } from "./actions";
+import { Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState, useTransition } from "react";
+import { importAction, syncAllAction, syncNowAction } from "./actions";
 
-/** 「立即同步 165」按鈕：會呼叫 AI 整理，約需 30 秒 */
-export function SyncButton() {
+/**
+ * 「立即同步 165」：下載最新資料並整理 3 則（約 30 秒）
+ * 「全部整理」：在背景整理所有待處理的項目（第一次匯入歷史案例用），整理期間頁面每 5 秒自動更新
+ */
+export function SyncButton({ syncing, waiting }: { syncing: boolean; waiting: number }) {
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState("");
+  const router = useRouter();
+  useEffect(() => {
+    if (!syncing) return;
+    const t = setInterval(() => router.refresh(), 5000);
+    return () => clearInterval(t);
+  }, [syncing, router]);
+
+  if (syncing)
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700">
+        <Loader2 size={14} className="animate-spin" /> 小燈正在整理{waiting > 0 ? `，剩 ${waiting} 則` : "…"}
+      </span>
+    );
   return (
     <div className="flex flex-col items-end gap-1">
-      <button
-        disabled={pending}
-        onClick={() => start(async () => setMsg(await syncNowAction()))}
-        className="ink-button inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold disabled:opacity-60"
-      >
-        <RefreshCw size={14} className={pending ? "animate-spin" : ""} />
-        {pending ? "同步中，約 30 秒…" : "立即同步 165"}
-      </button>
+      <div className="flex gap-2">
+        <button
+          disabled={pending}
+          onClick={() => start(async () => setMsg(await syncAllAction()))}
+          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold border border-neutral-300 bg-white hover:bg-neutral-50 disabled:opacity-60"
+        >
+          <Sparkles size={14} /> 全部整理{waiting > 0 ? `（${waiting} 則）` : ""}
+        </button>
+        <button
+          disabled={pending}
+          onClick={() => start(async () => setMsg(await syncNowAction()))}
+          className="ink-button inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold disabled:opacity-60"
+        >
+          <RefreshCw size={14} className={pending ? "animate-spin" : ""} />
+          {pending ? "處理中…" : "立即同步 165"}
+        </button>
+      </div>
       {msg && <p className="text-xs text-neutral-600 max-w-xs text-right">{msg}</p>}
     </div>
   );

@@ -1,12 +1,13 @@
-import { fmt } from "@/components/admin-ui";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import type { ChatRecord } from "@/server/fraud/chat-store";
+import { casesForPatterns } from "@/server/fraud/intel";
+import { getPatterns } from "@/server/fraud/knowledge";
 
 const LEVEL = {
   high: { label: "高風險", cls: "bg-red-600 text-white" },
   medium: { label: "中風險", cls: "bg-amber-500 text-white" },
   low: { label: "低風險", cls: "bg-emerald-600 text-white" },
 };
-const SOURCE = { paste: "貼上文字", file: "LINE 聊天記錄檔", image: "截圖（AI 辨識文字）" };
 const ACCOUNT = {
   match: { text: "對話中要求轉入的帳號，與本筆收款帳號相同", cls: "bg-red-50 text-red-800 border-red-200" },
   mismatch: { text: "對話中有出現帳號，但與本筆收款帳號不同", cls: "bg-amber-50 text-amber-900 border-amber-200" },
@@ -24,9 +25,6 @@ export default function ChatAnalysisView({ rec }: { rec: ChatRecord }) {
         <span className={`text-xs rounded px-2 py-0.5 ${L.cls}`}>{L.label}</span>
         <span className="font-semibold tabular-nums">{r.riskScore} 分</span>
         {r.scamType !== "無" && <span className="text-xs rounded bg-slate-100 px-2 py-0.5">{r.scamType}</span>}
-        <span className="text-xs text-slate-400 ml-auto">
-          {fmt(rec.createdAt)} · {SOURCE[rec.source]} · {r.engine} · {(r.latencyMs / 1000).toFixed(1)}s
-        </span>
       </div>
 
       <div className={`text-sm border rounded-lg px-3 py-2 ${A.cls}`}>
@@ -38,16 +36,7 @@ export default function ChatAnalysisView({ rec }: { rec: ChatRecord }) {
 
       <p className="text-sm">{r.summary}</p>
 
-      {r.matchedPatterns.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 text-xs">
-          <span className="text-slate-500">符合手法卡：</span>
-          {r.matchedPatterns.map((p) => (
-            <span key={p.id} className="rounded bg-sky-50 text-sky-800 border border-sky-200 px-1.5 py-0.5">
-              {p.name}
-            </span>
-          ))}
-        </div>
-      )}
+      {r.matchedPatterns.length > 0 && <MatchedPatterns patterns={r.matchedPatterns} />}
 
       {r.redFlags.length > 0 && (
         <div>
@@ -92,6 +81,74 @@ export default function ChatAnalysisView({ rec }: { rec: ChatRecord }) {
         <summary className="cursor-pointer text-xs text-slate-500">原始對話</summary>
         <pre className="whitespace-pre-wrap font-sans text-xs bg-white/50 rounded-lg p-3 mt-1 max-h-72 overflow-auto">{rec.inputText}</pre>
       </details>
+    </div>
+  );
+}
+
+/** 符合的手法卡：點開看卡片重點，以及 165 資料中歸到這張卡的真實案例 */
+function MatchedPatterns({ patterns }: { patterns: { id: string; name: string }[] }) {
+  const ids = patterns.map((p) => p.id);
+  const cards = getPatterns(ids);
+  const cases = casesForPatterns(ids, 3);
+  return (
+    <div>
+      <div className="text-xs text-slate-500 mb-1">符合的手法卡（點開看相似案例）</div>
+      <div className="rounded-lg border border-sky-200 divide-y divide-sky-100 overflow-hidden">
+        {patterns.map((p) => {
+          const card = cards.get(p.id);
+          const c = cases[p.id];
+          return (
+            <details key={p.id} className="group bg-sky-50/40 open:bg-white">
+              <summary className="flex items-center gap-2 px-3 py-2 cursor-pointer list-none text-sm">
+                <ChevronRight size={14} className="text-sky-600 transition group-open:rotate-90 shrink-0" />
+                <span className="font-medium text-sky-900">{p.name}</span>
+                {card && <span className="text-xs text-slate-400">{card.category}</span>}
+                <span className="ml-auto text-xs text-slate-500 tabular-nums">{c?.total ? `相似案例 ${c.total} 則` : "尚無相似案例"}</span>
+              </summary>
+              <div className="px-3 pb-3 pl-8 space-y-3 text-sm">
+                {card && (
+                  <div>
+                    <p className="text-slate-700 leading-relaxed">{card.summary}</p>
+                    {card.redFlags.length > 0 && (
+                      <ul className="mt-1.5 flex flex-wrap gap-1">
+                        {card.redFlags.slice(0, 4).map((f) => (
+                          <li key={f} className="text-xs rounded bg-slate-100 text-slate-600 px-1.5 py-0.5">
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+                {c?.cases.length ? (
+                  <ul className="space-y-2">
+                    {c.cases.map((x) => (
+                      <li key={x.title + x.date} className="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
+                        <div className="flex items-start gap-2">
+                          <span className="font-medium text-slate-800 text-[13px]">{x.title}</span>
+                          {x.url && (
+                            <a href={x.url} target="_blank" rel="noreferrer" className="ml-auto shrink-0 text-blue-600 hover:text-blue-700" aria-label="原始資料">
+                              <ExternalLink size={13} />
+                            </a>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-slate-400 mt-0.5">
+                          {x.source}
+                          {x.date && `・${x.date}`}
+                        </div>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">{x.excerpt}</p>
+                      </li>
+                    ))}
+                    {c.total > c.cases.length && <li className="text-xs text-slate-400">另有 {c.total - c.cases.length} 則相似案例</li>}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-slate-400">165 資料中還沒有歸到這張卡的案例</p>
+                )}
+              </div>
+            </details>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -1,10 +1,10 @@
-import { ExternalLink } from "lucide-react";
 import { Panel, fmt } from "@/components/admin-ui";
-import { SOURCE_165, SOURCE_DASHBOARD, SOURCE_LABEL, intelStats, listIntel, type IntelStatus } from "@/server/fraud/intel";
-import { listPatterns, type PatternCard } from "@/server/fraud/knowledge";
+import { SOURCE_165, SOURCE_DASHBOARD, SOURCE_LABEL, SOURCE_NPA, intelStats, isSyncing, listIntel, type IntelStatus } from "@/server/fraud/intel";
+import { listPatterns } from "@/server/fraud/knowledge";
 import { requireStaff } from "@/server/staff-auth";
 import { reviewPatternAction } from "./actions";
 import { ImportForm, SyncButton } from "./KnowledgeForms";
+import PendingReview from "./PendingReview";
 
 const ITEM_STATUS: Record<IntelStatus, { label: string; cls: string }> = {
   new: { label: "待整理", cls: "bg-slate-100 text-slate-600" },
@@ -13,62 +13,6 @@ const ITEM_STATUS: Record<IntelStatus, { label: string; cls: string }> = {
   irrelevant: { label: "非詐騙手法", cls: "bg-neutral-100 text-neutral-500" },
   failed: { label: "整理失敗", cls: "bg-red-50 text-red-700" },
 };
-
-function PendingCard({ c }: { c: PatternCard }) {
-  return (
-    <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-4">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-semibold rounded-full bg-white border border-blue-100 text-blue-700 px-2 py-0.5">{c.category}</span>
-            <span className="text-[15px] font-semibold text-neutral-900">{c.name}</span>
-            <span className="text-xs font-mono text-neutral-400">{c.id}</span>
-          </div>
-          <p className="text-sm text-neutral-700 mt-2 leading-relaxed">{c.summary}</p>
-        </div>
-        <div className="flex gap-1.5 shrink-0">
-          <form action={reviewPatternAction.bind(null, c.id, "approve")}>
-            <button className="btn-primary rounded-lg px-3 py-1.5 text-xs">上架</button>
-          </form>
-          <form action={reviewPatternAction.bind(null, c.id, "reject")}>
-            <button className="btn-soft rounded-lg px-3 py-1.5 text-xs">退回</button>
-          </form>
-        </div>
-      </div>
-      <div className="grid md:grid-cols-2 gap-3 mt-3 text-sm">
-        <div>
-          <div className="text-xs font-semibold text-neutral-500">常見話術</div>
-          <ul className="list-disc pl-4 mt-1 text-neutral-700 space-y-0.5">
-            {c.tactics.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <div className="text-xs font-semibold text-neutral-500">關鍵特徵</div>
-          <ul className="list-disc pl-4 mt-1 text-neutral-700 space-y-0.5">
-            {c.redFlags.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div className="mt-3 text-sm">
-        <div className="text-xs font-semibold text-neutral-500">和正常情境的區別</div>
-        <p className="text-neutral-700 mt-1">{c.distinguish}</p>
-      </div>
-      <pre className="mt-3 text-[13px] whitespace-pre-wrap font-sans bg-white border border-neutral-100 rounded-lg p-3 text-neutral-700">{c.example}</pre>
-      <div className="mt-2 text-xs text-neutral-500">
-        來源：{c.source}
-        {c.sourceUrl && (
-          <a href={c.sourceUrl} target="_blank" rel="noreferrer" className="ml-1.5 inline-flex items-center gap-0.5 text-blue-600 hover:underline whitespace-nowrap">
-            原始資料 <ExternalLink size={12} />
-          </a>
-        )}
-      </div>
-    </div>
-  );
-}
 
 export default async function KnowledgePage() {
   await requireStaff();
@@ -88,7 +32,13 @@ export default async function KnowledgePage() {
           {
             label: "上次同步 165",
             v: last ? fmt(last.started_at) : "尚未同步",
-            note: last ? (last.error ? `失敗：${last.error}` : `新增 ${last.new_items} 則・產生 ${last.drafted} 張草稿`) : "每天自動同步一次",
+            note: last
+              ? !last.finished_at
+                ? "整理中…"
+                : last.error
+                  ? `失敗：${last.error}`
+                  : `新增 ${last.new_items} 則・產生 ${last.drafted} 張草稿`
+              : "每天自動同步一次",
             accent: last?.error ? "text-red-600" : "text-slate-900",
             small: true,
           },
@@ -103,15 +53,11 @@ export default async function KnowledgePage() {
 
       <div className="grid lg:grid-cols-[1fr_360px] gap-6 items-start">
         <div className="space-y-6">
-          <Panel title={`待審核的手法卡（${pending.length}）`} right={<SyncButton />}>
+          <Panel title={`待審核的手法卡（${pending.length}）`} right={<SyncButton syncing={isSyncing()} waiting={stats.waiting} />}>
             {pending.length === 0 ? (
               <p className="text-sm text-neutral-500 py-6 text-center">目前沒有待審核的手法卡。按「立即同步 165」或在右側匯入新案例。</p>
             ) : (
-              <div className="space-y-3">
-                {pending.map((c) => (
-                  <PendingCard key={c.id} c={c} />
-                ))}
-              </div>
+              <PendingReview cards={pending} />
             )}
           </Panel>
 
@@ -121,7 +67,11 @@ export default async function KnowledgePage() {
               <a href={SOURCE_DASHBOARD.page} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
                 {SOURCE_DASHBOARD.name}
               </a>
-              的最新受騙案例（每週更新），以及
+              的受騙案例（約每週新增一則）、
+              <a href={SOURCE_NPA.page} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
+                {SOURCE_NPA.name}
+              </a>
+              的常見詐騙手法與新聞快訊，以及
               <a href={SOURCE_165.page} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
                 {SOURCE_165.name}
               </a>
