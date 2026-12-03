@@ -116,7 +116,7 @@ const AGENT_TRAITS = [
 // 實測比較：npm run eval:bench（testing100.md，2026/12/03）；詐騙判定 = 小燈判為中／高風險
 const BENCH_DATE = "2026/12/03";
 const BENCH = [
-  { name: "小燈", note: "Claude Sonnet 5.5＋判讀流程", accuracy: 99, caught: 49, falseAlarm: 1, ours: true },
+  { name: "小燈", note: "Claude Sonnet 5.5＋防詐 Agent 推理框架", accuracy: 99, caught: 49, falseAlarm: 1, ours: true },
   { name: "直接問 Claude", note: "Sonnet 5.5，問「這是詐騙嗎」", accuracy: 90, caught: 49, falseAlarm: 10 },
   { name: "直接問 GPT", note: "GPT-5-mini，問「這是詐騙嗎」", accuracy: 83, caught: 49, falseAlarm: 17 },
   { name: "Cofacts 真的假的", note: "比對已查核訊息資料庫", accuracy: 53, caught: 8, falseAlarm: 6 },
@@ -526,9 +526,9 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
 
             {/* 差在哪 */}
             <Reveal delay={0.1} className="rounded-2xl bg-white/80 border border-white shadow-sm p-5 md:p-7">
-              <h3 className="text-lg font-semibold">差別不在模型，在判讀流程</h3>
+              <h3 className="text-lg font-semibold">差別不在模型，在推理框架</h3>
               <p className="text-sm text-neutral-500 mt-2 leading-relaxed">
-                三個 AI 都抓到全部詐騙。直接問 AI 時，它寧可多喊幾次詐騙；但銀行如果這樣攔轉帳，正常的扣款通知也會被擋。小燈和直接問 Claude 用的是同一個模型，判讀前先問「錢要流向哪裡、為什麼」，誤判從 10 則降到 1 則。
+                三個 AI 都抓到全部詐騙。直接問 AI 時，它寧可多喊幾次詐騙；但銀行如果這樣攔轉帳，正常的扣款通知也會被擋。小燈和直接問 Claude 用的是同一個模型，但多了一層防詐推理框架：先追「錢要流向哪裡、為什麼」，再逐句核對證據，誤判從 10 則降到 1 則。
               </p>
               <div className="mt-5 rounded-xl bg-neutral-50 border border-neutral-100 p-4 text-sm text-neutral-700 leading-relaxed">
                 <div className="text-xs text-neutral-400 mb-1">正常訊息・銀行轉帳通知</div>
