@@ -267,7 +267,7 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
         )}
 
         {/* 主標：左側文字、右側傾斜的手機預覽 */}
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 md:px-8 pt-14 md:pt-20 grid lg:grid-cols-[1.1fr_0.9fr] items-center gap-12 lg:gap-6">
+        <div className="relative z-10 w-full max-w-6xl mx-auto px-5 md:px-10 pt-14 md:pt-20 grid lg:grid-cols-2 items-center gap-12 lg:gap-10">
           <div className="flex flex-col gap-6 text-center lg:text-left items-center lg:items-start">
             <TimelineAnimation
               animationNum={1}
@@ -324,7 +324,7 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
             </div>
           </div>
 
-          <TimelineAnimation animationNum={4} timelineRef={timelineRef} className="flex justify-center lg:justify-end lg:pr-6">
+          <TimelineAnimation animationNum={4} timelineRef={timelineRef} className="flex justify-center">
             <TiltedPhone />
           </TimelineAnimation>
         </div>
