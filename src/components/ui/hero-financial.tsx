@@ -320,23 +320,27 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
             <Logo />
           </div>
         ) : (
-          <header className="relative z-10 w-full max-w-7xl mx-auto p-2 mt-4">
+          <header className="relative z-10 w-full max-w-6xl mx-auto px-5 md:px-10 mt-4">
+            {/* 寬度和下方主標對齊；三欄：Logo｜置中的頁內導覽｜右側審核後台入口 */}
             <TimelineAnimation
               animationNum={1}
               timelineRef={timelineRef}
-              className="bg-white/80 backdrop-blur-xl py-3 px-5 rounded-xl border border-white shadow-sm flex items-center justify-between"
+              className="bg-white/80 backdrop-blur-xl py-2.5 px-4 rounded-2xl border border-white shadow-sm grid grid-cols-[1fr_auto_1fr] items-center"
             >
               <Logo />
-              <nav className="flex items-center gap-10 text-sm font-semibold text-neutral-500">
+              <nav className="flex items-center gap-1 text-sm font-semibold text-neutral-500">
                 {NAV.map((n) => (
-                  <a key={n.href} href={n.href} className="hover:text-[#3b82f6] transition">
+                  <a key={n.href} href={n.href} className="px-3 py-1.5 rounded-lg hover:text-[#3b82f6] hover:bg-blue-50/70 transition">
                     {n.label}
                   </a>
                 ))}
-                <Link href="/admin" className="hover:text-[#3b82f6] transition">
-                  審核後台
-                </Link>
               </nav>
+              <Link
+                href="/admin"
+                className="justify-self-end flex items-center gap-1.5 rounded-lg border border-blue-100 bg-white/80 px-3 py-1.5 text-sm font-semibold text-neutral-700 hover:border-blue-200 hover:text-[#3b82f6] transition"
+              >
+                <FileSearch size={15} /> 審核後台
+              </Link>
             </TimelineAnimation>
           </header>
         )}
