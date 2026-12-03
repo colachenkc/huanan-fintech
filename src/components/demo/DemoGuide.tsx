@@ -1,78 +1,38 @@
-// 桌機 Demo 左側欄：給觀眾看的產品重點（螢幕錄影也會錄到，所以不放操作小抄；操作步驟見 README「Demo 流程」）
-import { ArrowUpRight, LayoutDashboard, MessageSquareText, ShieldBan, HeartHandshake } from "lucide-react";
+// 桌機 Demo 左側欄：防詐流程圖（給觀眾看，螢幕錄影也會錄到；操作步驟見 README「Demo 流程」）
+// 和右側「小燈幕後看板」同樣的玻璃卡片樣式，內部用點狀格線襯底
+import { ArrowUpRight, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { Wordmark } from "@/components/bank-ui";
-
-const LAYERS = [
-  {
-    icon: ShieldBan,
-    title: "警示帳戶即時阻擋",
-    body: "收款帳號已被通報，\n直接擋下並提醒撥打 165。",
-  },
-  {
-    icon: HeartHandshake,
-    title: "交易評分＋關懷提問",
-    body: "比對使用習慣，有疑慮先關心幾句；\n回答可疑就暫停，交由專員確認。",
-  },
-  {
-    icon: MessageSquareText,
-    title: "對話判讀",
-    body: "客戶分享聊天內容，小燈比對\n 165 詐騙知識庫，逐字指出證據。",
-  },
-];
-
-// 知識庫的資料來源規模（詳見產品介紹頁「知識庫來源」）
-const RESULTS = [
-  { value: "270+", label: "165 受騙案例" },
-  { value: "13 類", label: "詐騙手法" },
-  { value: "每天", label: "自動更新" },
-];
+import FlowDiagram from "./FlowDiagram";
 
 export default function DemoGuide() {
   return (
-    <div className="flex flex-col h-full">
-      <Wordmark size="lg" className="self-start" />
-      <p className="text-[15px] text-neutral-600 mt-4 leading-relaxed">
-        客戶照常轉帳，
+    <div className="relative h-full flex flex-col rounded-[28px] bg-white/60 backdrop-blur-xl border border-white shadow-xl shadow-blue-900/5 p-5 overflow-hidden">
+      {/* 點狀格線 */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{ backgroundImage: "radial-gradient(circle, rgba(148,163,184,0.35) 1.1px, transparent 1.2px)", backgroundSize: "18px 18px" }}
+      />
+      <div className="relative flex items-end justify-between">
+        <Wordmark size="md" />
+        <span className="text-[11px] font-bold tracking-widest text-blue-600 pb-1">防詐流程</span>
+      </div>
+      <p className="relative hidden [@media(min-height:860px)]:block text-[13px] text-neutral-600 mt-3 leading-relaxed">
+        客戶照常轉帳，小燈在幕後一路把關；
         <br />
-        小燈在幕後幫忙把關。
+        客戶操作到哪一步，這裡就亮到哪一步。
       </p>
 
-      <div className="mt-6 flex-1 min-h-0 overflow-y-auto -mx-2 px-2 pb-1">
-        <div className="text-xs font-bold tracking-widest text-blue-600">三道防線</div>
-        <ol className="mt-2.5 space-y-2.5">
-          {LAYERS.map((l, i) => (
-            <li key={l.title} className="rounded-2xl bg-white/80 border border-white shadow-sm p-3.5 flex gap-3">
-              <div className="shrink-0 size-9 rounded-xl bg-blue-50 text-blue-600 grid place-items-center">
-                <l.icon size={18} />
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-semibold text-neutral-900">
-                  <span className="text-blue-600 mr-1">{i + 1}</span>
-                  {l.title}
-                </div>
-                <p className="text-[13px] text-neutral-600 mt-0.5 leading-relaxed whitespace-pre-line">{l.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <div className="mt-5 text-xs font-bold tracking-widest text-blue-600">知識庫</div>
-        <div className="mt-2.5 grid grid-cols-3 gap-2">
-          {RESULTS.map((r) => (
-            <div key={r.label} className="rounded-2xl bg-white/80 border border-white shadow-sm px-2 py-3 text-center">
-              <div className="text-xl font-semibold tracking-tight bg-linear-to-br from-blue-600 to-blue-400 bg-clip-text text-transparent">{r.value}</div>
-              <div className="text-[11px] text-neutral-500 mt-0.5">{r.label}</div>
-            </div>
-          ))}
-        </div>
+      <div className="relative mt-3 flex-1 min-h-0 flex flex-col overflow-y-auto overflow-x-hidden -mx-1 px-1">
+        <FlowDiagram />
       </div>
 
-      <div className="pt-4 flex gap-2 shrink-0">
-        <a href="/admin" target="_blank" rel="noreferrer" className="ink-button inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-bold">
-          <LayoutDashboard size={16} /> 審核後台 <ArrowUpRight size={14} />
+      <div className="relative pt-3 flex gap-2 shrink-0">
+        <a href="/admin" target="_blank" rel="noreferrer" className="ink-button inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-bold">
+          <LayoutDashboard size={15} /> 審核後台 <ArrowUpRight size={13} />
         </a>
-        <Link href="/intro" className="inline-flex items-center rounded-xl px-3.5 py-2.5 text-sm font-bold border border-neutral-300 bg-white/80 hover:bg-white">
+        <Link href="/intro" className="inline-flex items-center rounded-xl px-3 py-2 text-[13px] font-bold border border-neutral-300 bg-white/80 hover:bg-white">
           產品介紹
         </Link>
       </div>

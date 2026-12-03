@@ -2,12 +2,10 @@
 
 // 桌機 Demo 右側欄「小燈幕後看板」：每 1.5 秒讀取目前客戶最近的轉帳評分與對話判讀，讓評審看到客戶端看不到的判斷過程
 import { CheckCircle2, Clock3, MessageSquareText, PauseCircle, ShieldX } from "lucide-react";
-import { useEffect, useState } from "react";
 import { AgentAvatar } from "@/components/bank-ui";
 import { cn } from "@/lib/utils";
-import type { LiveSnapshot } from "@/server/live";
+import { useLive, type LiveData as Data } from "./useLive";
 
-type Data = LiveSnapshot & { user: { name: string; age: number } | null };
 type Level = "low" | "medium" | "high";
 
 const LEVEL: Record<Level, { label: string; cls: string; bar: string }> = {
@@ -225,27 +223,7 @@ function ChatView({ c }: { c: NonNullable<Data["chat"]> }) {
 }
 
 export default function LivePanel() {
-  const [data, setData] = useState<Data | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    const load = async () => {
-      // 看板只在寬螢幕顯示；手機或分頁在背景時不輪詢
-      if (document.hidden || !window.matchMedia("(min-width: 1280px)").matches) return;
-      try {
-        const res = await fetch("/api/live", { cache: "no-store" });
-        if (res.ok && alive) setData(await res.json());
-      } catch {
-        // 網路暫時不穩就等下一次
-      }
-    };
-    load();
-    const timer = setInterval(load, 1500);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-    };
-  }, []);
+  const data = useLive();
 
   const t = data?.transfer;
   const c = data?.chat;
