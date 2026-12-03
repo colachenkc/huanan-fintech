@@ -23,7 +23,7 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import { EcommerceDash } from "@/components/ui/hero-financial-utils/assets-index";
+import { AppPhoneShot } from "@/components/ui/hero-financial-utils/assets-index";
 import MotionDrawer from "@/components/ui/hero-financial-utils/motion-drawer";
 import { TimelineAnimation } from "@/components/ui/hero-financial-utils/timeline-animation";
 import { useMediaQuery } from "@/components/ui/hero-financial-utils/use-media-query";
@@ -157,6 +157,49 @@ const SOURCES = [
 
 const SOURCE_FLOW = ["每天自動讀取", "小燈判斷是否為新手法（比對既有卡片）", "專員審核後上架", "判讀對話時檢索最相似的手法卡"];
 
+/** 主視覺：傾斜、緩緩浮動的手機，旁邊浮著小燈的判斷結果；滑鼠移上去會轉正一點 */
+function TiltedPhone() {
+  return (
+    <div className="relative [perspective:1800px] py-6">
+      {/* 手機下方的藍色光暈 */}
+      <div aria-hidden className="absolute left-1/2 top-[55%] -translate-x-1/2 -translate-y-1/2 w-[340px] h-[420px] rounded-full bg-blue-400/25 blur-3xl" />
+      <motion.div
+        className="relative [transform-style:preserve-3d]"
+        initial={{ rotateY: -24, rotateX: 10, rotateZ: 5 }}
+        animate={{ rotateY: -18, rotateX: 8, rotateZ: 4, y: [0, -12, 0] }}
+        whileHover={{ rotateY: -6, rotateX: 3, rotateZ: 1 }}
+        transition={{ y: { duration: 6, repeat: Infinity, ease: "easeInOut" }, default: { type: "spring", stiffness: 60, damping: 14 } }}
+      >
+        {/* 手機外框 */}
+        <div className="relative w-[250px] sm:w-[290px] rounded-[2.75rem] bg-neutral-900 p-[9px] shadow-[30px_40px_70px_-20px_rgba(30,58,138,0.45),0_0_0_1px_rgba(255,255,255,0.08)_inset]">
+          <span aria-hidden className="absolute -left-[3px] top-[110px] w-[3px] h-[44px] rounded-l bg-neutral-800" />
+          <span aria-hidden className="absolute -right-[3px] top-[130px] w-[3px] h-[70px] rounded-r bg-neutral-800" />
+          <div className="relative overflow-hidden rounded-[2.2rem] bg-white">
+            <Image src={AppPhoneShot.src} width={AppPhoneShot.width} height={AppPhoneShot.height} alt="燈塔銀行 App：小燈在轉帳驗證碼頁提醒並判讀對話截圖" className="w-full h-auto" priority />
+            <span aria-hidden className="absolute top-0 left-1/2 -translate-x-1/2 w-[96px] h-[22px] rounded-b-2xl bg-neutral-900" />
+            {/* 玻璃反光 */}
+            <span aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-tr from-transparent via-white/0 to-white/25" />
+          </div>
+        </div>
+
+        {/* 浮在手機旁的判斷結果 */}
+        <div className="absolute -left-16 sm:-left-24 top-[30%] [transform:translateZ(60px)] rounded-2xl bg-white/90 backdrop-blur border border-white shadow-xl shadow-blue-900/10 px-3.5 py-2.5">
+          <div className="text-[11px] text-neutral-500">金流評分</div>
+          <div className="text-sm font-semibold text-neutral-900 whitespace-nowrap">
+            35 分 <span className="text-[11px] font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-px ml-1">中風險</span>
+          </div>
+        </div>
+        <div className="absolute -right-10 sm:-right-16 top-[62%] [transform:translateZ(80px)] rounded-2xl bg-white/90 backdrop-blur border border-white shadow-xl shadow-blue-900/10 px-3.5 py-2.5">
+          <div className="text-[11px] text-neutral-500">AI Agent 判讀</div>
+          <div className="text-sm font-semibold text-neutral-900 whitespace-nowrap">
+            假檢警 <span className="text-[11px] font-semibold rounded-full bg-red-50 text-red-700 border border-red-200 px-1.5 py-px ml-1">高風險</span>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } }) => {
   const timelineRef = React.useRef<HTMLDivElement>(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
@@ -223,72 +266,66 @@ export const HeroFinancial = ({ kb }: { kb?: { cards: number; cases: number } })
           </header>
         )}
 
-        {/* 主標 */}
-        <div className="relative z-10 text-center pt-20 md:pt-24 pb-12 px-4 flex flex-col gap-6">
-          <TimelineAnimation
-            animationNum={1}
-            timelineRef={timelineRef}
-            className="bg-white w-fit mx-auto text-black px-1.5 py-1 rounded-full inline-flex items-center gap-2 shadow-lg shadow-blue-500/20 border-2 border-white"
-          >
-            <span className="bg-linear-to-br from-blue-500 to-blue-300 text-white px-2 py-0.5 rounded-full text-xs font-medium tracking-widest whitespace-nowrap">
-              AI for Trust & Safety
-            </span>
-            <span className="text-sm font-medium pr-1 whitespace-nowrap">
-              <span className="hidden sm:inline">臺大 × 華南 </span>金融科技黑客松 2026
-            </span>
-          </TimelineAnimation>
-
-          <TimelineAnimation
-            as="h1"
-            animationNum={2}
-            timelineRef={timelineRef}
-            className="text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight text-neutral-900 max-w-5xl leading-tight"
-          >
-            在錢轉出去之前，
-            <br />
-            先攔下詐騙。
-          </TimelineAnimation>
-
-          <TimelineAnimation
-            as="p"
-            animationNum={3}
-            timelineRef={timelineRef}
-            className="text-lg md:text-2xl text-neutral-500 font-medium max-w-3xl mx-auto leading-relaxed px-2"
-          >
-            結合客戶自己的交易習慣與 AI 對話判讀，在轉帳當下提醒、暫停可疑交易，並把證據整理給審核專員。
-          </TimelineAnimation>
-
-          <div className="flex flex-wrap gap-4 justify-center">
-            <TimelineAnimation animationNum={4} timelineRef={timelineRef}>
-              <Link
-                href="/login"
-                className="inline-block px-5 bg-linear-to-br from-blue-600 via-blue-500 to-blue-400 text-white text-lg md:text-xl rounded-lg shadow-sm transition py-2.5 border border-blue-300 hover:brightness-110"
-              >
-                體驗客戶 App
-              </Link>
+        {/* 主標：左側文字、右側傾斜的手機預覽 */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 md:px-8 pt-14 md:pt-20 grid lg:grid-cols-[1.1fr_0.9fr] items-center gap-12 lg:gap-6">
+          <div className="flex flex-col gap-6 text-center lg:text-left items-center lg:items-start">
+            <TimelineAnimation
+              animationNum={1}
+              timelineRef={timelineRef}
+              className="bg-white w-fit text-black px-1.5 py-1 rounded-full inline-flex items-center gap-2 shadow-lg shadow-blue-500/20 border-2 border-white"
+            >
+              <span className="bg-linear-to-br from-blue-500 to-blue-300 text-white px-2 py-0.5 rounded-full text-xs font-medium tracking-widest whitespace-nowrap">
+                AI for Trust & Safety
+              </span>
+              <span className="text-sm font-medium pr-1 whitespace-nowrap">
+                <span className="hidden sm:inline">臺大 × 華南 </span>金融科技黑客松 2026
+              </span>
             </TimelineAnimation>
-            <TimelineAnimation animationNum={5} timelineRef={timelineRef}>
-              <Link
-                href="/admin"
-                className="inline-block px-5 bg-linear-to-br from-neutral-50 via-neutral-100 to-neutral-300 text-black text-lg md:text-xl rounded-lg shadow-sm transition py-2.5 border border-neutral-300 hover:brightness-105"
-              >
-                銀行審核後台
-              </Link>
+
+            <TimelineAnimation
+              as="h1"
+              animationNum={2}
+              timelineRef={timelineRef}
+              className="text-[40px] sm:text-6xl xl:text-7xl font-bold tracking-tight text-neutral-900 leading-[1.15]"
+            >
+              <span className="whitespace-nowrap">讓詐騙先曝光，</span>
+              <br />
+              <span className="whitespace-nowrap bg-linear-to-r from-blue-600 via-blue-500 to-sky-400 bg-clip-text text-transparent">讓轉帳再啟航</span>
             </TimelineAnimation>
+
+            <TimelineAnimation
+              as="p"
+              animationNum={3}
+              timelineRef={timelineRef}
+              className="text-lg md:text-2xl text-neutral-500 font-medium leading-relaxed max-w-xl"
+            >
+              金流留下足跡，對話藏有線索。
+              <br />
+              讓小燈照亮這筆轉帳背後的風險。
+            </TimelineAnimation>
+
+            <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
+              <TimelineAnimation animationNum={4} timelineRef={timelineRef}>
+                <Link
+                  href="/login"
+                  className="inline-block px-5 bg-linear-to-br from-blue-600 via-blue-500 to-blue-400 text-white text-lg md:text-xl rounded-lg shadow-sm transition py-2.5 border border-blue-300 hover:brightness-110"
+                >
+                  體驗客戶 App
+                </Link>
+              </TimelineAnimation>
+              <TimelineAnimation animationNum={5} timelineRef={timelineRef}>
+                <Link
+                  href="/admin"
+                  className="inline-block px-5 bg-linear-to-br from-neutral-50 via-neutral-100 to-neutral-300 text-black text-lg md:text-xl rounded-lg shadow-sm transition py-2.5 border border-neutral-300 hover:brightness-105"
+                >
+                  銀行審核後台
+                </Link>
+              </TimelineAnimation>
+            </div>
           </div>
-        </div>
 
-        {/* 後台截圖 */}
-        <div className="relative z-10 w-full max-w-6xl mx-auto px-4">
-          <TimelineAnimation animationNum={6} timelineRef={timelineRef} className="rounded-2xl bg-white/50 backdrop-blur-lg p-3 md:p-4 shadow-xl shadow-blue-900/5">
-            <Image
-              src={EcommerceDash.src}
-              width={EcommerceDash.width}
-              height={EcommerceDash.height}
-              alt="燈塔銀行交易風控後台：審核佇列與風險分數"
-              className="w-full h-auto rounded-xl border border-white"
-              priority
-            />
+          <TimelineAnimation animationNum={4} timelineRef={timelineRef} className="flex justify-center lg:justify-end lg:pr-6">
+            <TiltedPhone />
           </TimelineAnimation>
         </div>
       </section>
