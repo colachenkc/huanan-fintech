@@ -1,17 +1,91 @@
-# 🏦 燈塔銀行：模擬轉帳平台
+# 小燈：銀行端 AI 轉帳防詐系統
 
 臺大×華南 金融科技黑客松 2026 · 賽道二 AI for Trust & Safety
 
-這是一個模擬的行動網銀，用來實驗轉帳攔截功能。「燈塔銀行」（代碼 998）是虛構的銀行，所有人名和帳號也都是虛構的。
+> 讓詐騙先曝光，讓轉帳再啟航。
+> 金流留下足跡，對話藏有線索。讓小燈照亮這筆轉帳背後的風險。
+
+<img src="docs/images/intro.png" alt="產品介紹頁" width="800">
+
+「小燈」是一套接在行動網銀轉帳流程裡的防詐系統。我們做了一個虛構的「燈塔銀行」（代碼 998）來展示它：客戶 App、銀行審核後台與產品介紹頁都可以實際操作。所有人名、帳號與交易都是模擬資料。
+
+## 要解決的問題
+
+現有的防詐機制有兩個缺口：
+
+- **只看金流**：看得出錢流向哪個帳戶，但看不出客戶**為什麼**要轉，也就是他正被誰、用什麼話術說服。新的人頭帳戶還沒被通報前，警示名單也攔不到。
+- **只靠 LLM**：直接問 AI「這是詐騙嗎」很容易把正常的扣款通知、分帳訊息也當成詐騙。銀行如果這樣攔轉帳，客戶會被大量誤擋。
+
+小燈結合**金流**與**對話**兩種訊號，在錢轉出去之前判斷，並把證據交給專員做最後決定。
+
+## 運作方式
+
+```mermaid
+flowchart TD
+    A[客戶發起轉帳] --> B{警示帳戶比對}
+    B -- 命中 --> X[直接阻擋]
+    B -- 未命中 --> C[金流評分<br/>比對客戶自己的習慣 0–100 分]
+    C -- 低風險 --> OK[放行]
+    C -- 中／高風險，或大額轉給新收款人 --> D[小燈關懷提問<br/>熟不熟收款人、有沒有人教操作]
+    D -- 不熟收款人 --> E[上傳和對方的對話截圖]
+    D --> F
+    E --> F[AI Agent 判讀對話<br/>檢索 165 手法卡、逐字核對證據]
+    F --> G{綜合判斷<br/>回答與判讀加進總分}
+    G -- 未達 60 分 --> OK
+    G -- 60 分以上 --> H[暫停，專員審核<br/>AI 建議＋證據]
+    H -- 確認詐騙 --> W[收款帳戶列入警示名單]
+    W -. 之後所有客戶都轉不進去 .-> B
+    K[(165 打詐儀錶板<br/>165 全民防騙網)] -- 每天自動整理成手法卡，專員審核後上架 --> F
+```
+
+1. **金流評分初篩**：以客戶自己的歷史為基準（第一次轉給這個帳戶、金額是平常的幾倍、高齡、深夜、疑似人頭帳戶…），每個因素都有分數與理由，不是黑盒子。
+2. **AI Agent 判讀對話**：客戶回答關懷提問、上傳對話截圖後，小燈先檢索最相似的 165 詐騙手法卡與「容易誤判的正常情境」卡，再由 LLM 判讀。程式會驗證每一句可疑語句確實出自原文，也會比對對話裡要求轉入的帳號是不是這次的收款帳號。
+3. **專員最終把關**：高風險的轉帳先暫停，後台案件頁整理好所有證據與 AI 建議，由專員決定放行、拒絕或確認詐騙。確認詐騙的帳戶會進警示名單，回到第一步攔下其他客戶。
+4. **知識庫持續更新**：每天自動讀取 165 的最新受騙案例，由 AI 判斷是不是新手法、整理成手法卡草稿，專員審核後才上架。
+
+## 實測比較
+
+用 100 則繁體中文訊息（[testing100.md](testing100.md)：49 則詐騙、51 則正常，包含扣款通知、繳費提醒、防詐宣導等容易誤判的訊息）比較不同做法。每個方法都只拿到訊息本身。
+
+| 方法 | 準確率 | 精確率 | 召回率 | 抓到詐騙 | 誤判正常 |
+|---|---|---|---|---|---|
+| **小燈**（Claude Sonnet 5.5＋防詐 Agent 推理框架） | **99%** | **98%** | **100%** | 49/49 | **1/51** |
+| 直接問 Claude Sonnet 5.5「這是詐騙嗎」 | 90% | 83% | 100% | 49/49 | 10/51 |
+| 直接問 GPT-5-mini「這是詐騙嗎」 | 83% | 74% | 100% | 49/49 | 17/51 |
+| [Cofacts 真的假的](https://cofacts.tw/)（公開 API） | 53% | 57% | 16% | 8/49 | 6/51 |
+| 小燈的規則式備援（LLM 無法使用時） | 62% | 74% | 35% | 17/49 | 6/51 |
+
+- **差別不在模型，在推理框架。** 小燈和「直接問 Claude」用的是同一個模型。直接問時，AI 會把「電費扣款成功」「外送扣款」「政府補助入帳」這類正常通知也判成詐騙；小燈先追「錢要流向哪裡、為什麼」、要求具體證據，誤判從 10 則降到 1 則。
+- 小燈判為中或高風險就算攔下（中風險在實際流程會提醒客戶並加分）。Cofacts 有 75 則查無相似訊息，計為未攔下。
+- Whoscall、趨勢科技防詐達人沒有公開 API，未列入。題數有限，數字僅供參考。測試日期 2026/12/03，完整結果在 [eval/results/](eval/results/)，重跑方式見下方「測試」。
+
+## 畫面
+
+**客戶 App Demo（桌機版）**：中間是手機 App，左邊的流程圖和右邊的「小燈幕後看板」會跟著客戶的操作即時更新，讓觀眾看到客戶看不到的判斷過程。
+
+<img src="docs/images/demo.png" alt="客戶 App Demo 畫面" width="800">
+
+**銀行審核後台**：審核佇列、風險分數、客戶分享的對話判讀結果。
+
+<img src="docs/images/backoffice.png" alt="銀行審核後台" width="800">
 
 ## 快速開始
 
+需要 Node.js 22.5 以上（使用內建的 `node:sqlite`）。
+
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+cp .env.example .env.local   # 填入 LLM 設定（見下方）；不填也能跑，對話判讀會改用規則式備援
+npm run dev                  # http://localhost:3000
 ```
 
-Demo 帳號的密碼都是 `demo1234`，登入頁點選帳號就會自動帶入。
+| 網址 | 內容 |
+|---|---|
+| `/intro` | 產品介紹頁 |
+| `/` | 客戶 App（桌機寬度 ≥ 1280px 時，兩側會出現流程圖與幕後看板） |
+| `/admin` | 銀行審核後台（帳號 `staff`，密碼 `demo1234`，登入頁已預先帶入） |
+
+Demo 客戶的密碼都是 `demo1234`，登入頁點選帳號就會自動帶入。
 
 | 帳號 | 客戶 | 特性 |
 |---|---|---|
@@ -20,125 +94,64 @@ Demo 帳號的密碼都是 `demo1234`，登入頁點選帳號就會自動帶入�
 | `hao` | 陳彥臻 45 歲 | 科技業主管，常有大額轉帳 |
 | `ting` | 彥臻陳 20 歲 | 大學生，只有小額交易 |
 
-**銀行審核後台**：http://localhost:3000/admin（帳號 `staff`，密碼 `demo1234`，登入頁已預先帶入）
-
 資料存在 `data/bank.db`（SQLite，第一次啟動時自動建立）。要重置資料，可以按登入頁底部的「重置 Demo 資料」，或直接刪掉 `data/` 資料夾。
 
+**LLM 設定**（`.env.local`）：
+
+- AWS Bedrock（比賽使用）：`LLM_PROVIDER=bedrock`、`BEDROCK_MODEL=us.anthropic.claude-sonnet-5-5`、`AWS_PROFILE=<你的 profile>`、`AWS_REGION=us-east-1`
+- OpenAI：`LLM_PROVIDER=openai`、`OPENAI_API_KEY=…`、`OPENAI_MODEL=gpt-5-mini`
+
+金鑰只放在 `.env.local` 或 AWS profile，`.env*` 已列入 `.gitignore`，不會進版本控制。
+
+### Demo 流程
+
+1. 用 `ming` 登入 App，轉 NT$30,000 給新帳戶（銀行代碼 `812`、任意 14 碼帳號）→ 這筆金額超過非約定單筆額度的一半，驗證碼頁出現小燈提問「您和收款人熟嗎？」
+2. 選「不太熟，網路上認識」→ 上傳 [docs/images/demo-chat-police.png](docs/images/demo-chat-police.png)（程式產生的假檢警對話，人名與帳號皆為虛構）→ 小燈判讀為**高風險・假檢警**，轉帳被暫停
+3. 到後台 `/admin`，案件頁可以看到金流評分明細、客戶的回答、對話判讀的證據與相似的 165 案例 → 按「確認詐騙」
+4. 用 `mei` 登入，轉帳到同一個帳號 → 直接被擋下（警示帳戶）
+
 ## 功能
+
+### 客戶 App
 
 - **首頁**：存款總額、帳戶列表、近期交易
 - **轉帳**：選擇約定或常用帳號，或手動輸入銀行代碼和帳號 → 確認 → 模擬簡訊 OTP → 交易結果
   - 同行轉帳會即時入帳到對方帳戶，並自動帶出戶名
   - 限額：非約定帳戶單筆 5 萬、每日 10 萬、每月 20 萬；約定帳戶單筆 200 萬、每日 300 萬
+  - 有風險時，驗證碼頁會出現小燈的提醒與關懷提問；第一次大額轉給新收款人時，會詢問是否信任對方並請客戶上傳對話截圖
 - **明細**：帳戶收支明細（可篩選存入或支出），以及轉帳紀錄（含成功、審核中、失敗、取消等狀態和原因）
 - **常用帳號**：新增或刪除常用帳號。約定帳號只能臨櫃設定，App 上不能新增或刪除
-- **可疑對話檢查**（`/share`）：客戶可以貼上文字、上傳 LINE 匯出的聊天記錄（.txt）或最多 3 張截圖，由 AI 判斷是否為詐騙
+- **可疑對話檢查**（`/share`）：客戶可以貼上文字、上傳 LINE 匯出的聊天記錄（.txt）或最多 3 張截圖，由小燈判斷是否為詐騙
   - 從首頁「對話檢查」進入：轉帳前先檢查。之後若轉帳給對話中的帳戶，金流評分會 +40
   - 轉帳被暫停時，結果頁和首頁會出現「有人叫您轉這筆錢嗎？」：分析結果會附到後台案件。判定可疑時，客戶可以直接取消這筆轉帳
 
-## 銀行審核後台（`/admin`）
+### 銀行審核後台（`/admin`）
 
-- **審核佇列**：被暫停（`held`）的轉帳會進到這裡，每 5 秒自動更新。上方顯示待審核、今日成功、今日拒絕、累計確認詐騙的件數與金額
-- **客戶分享的對話**：案件頁顯示 AI 分析結果，包含風險等級、詐騙類型、符合的手法卡、可疑語句（標示是否已核對原文）、對話中的帳號是否就是本筆收款帳號、建議向客戶確認的事項，以及原始對話。佇列中也會顯示每個案件的對話分析結果
-- **案件詳情**：交易內容、系統自動整理的風險訊號（首次轉帳對象、金額是平常的幾倍、高齡客戶、警示帳戶、有其他客戶也轉到同一個帳戶等）、每項檢查的結果、客戶近期交易
+- **審核佇列**：被暫停（`held`）的轉帳會進到這裡，每 5 秒自動更新。上方顯示待審核、今日成功、今日拒絕、累計確認詐騙的件數與金額；下方有中風險觀察名單與系統自動阻擋紀錄
+- **案件詳情**：
+  - **小燈綜合判斷**：AI 整理所有資料後給專員的建議、把握度、支持與反對的證據、資料之間的矛盾，以及致電客戶時可以問的問題
+  - **金流風險訊號**：每個因素的分數與理由
+  - **客戶分享的對話**：風險等級、詐騙類型、可疑語句（標示是否已核對原文）、對話中的帳號是否就是本筆收款帳號、原始對話；符合的手法卡可以展開，看到手法摘要與相似的 165 真實案例
+  - 客戶近期交易
 - **審核決定**：
   - **放行**：立即扣款（會再檢查一次餘額）
   - **拒絕**：不扣款
   - **確認詐騙**：不扣款，並把收款帳戶加入警示名單，之後所有客戶都無法轉入
 - **警示帳戶**：可以查看、新增、移除。有 3 筆預設資料，模擬 165 或其他銀行的通報
-- **詐騙知識庫**（`/admin/knowledge`）：每天自動讀取 165 打詐儀錶板的受騙案例與 165 全民防騙網的文章，由 AI 整理成待審核的手法卡，專員按「上架」後才會用在判斷；也可以手動貼上新聞或案例匯入（詳見下方「知識庫自動更新」）
+- **詐騙知識庫**（`/admin/knowledge`）：165 案例自動整理成的手法卡草稿，可以依類別篩選、批次上架或退回；也可以手動貼上新聞或案例匯入
 - **防護設定**（`/admin/settings`）：調整「新收款人信任確認」的觸發比例（預設非約定單筆額度的 50%），可整個關閉；儲存後下一筆轉帳立即生效
-- **系統自動阻擋**：轉入警示帳戶的嘗試一律留下紀錄，顯示在後台
 
-客戶端看到的結果：轉帳被暫停時，結果頁會顯示「交易審核中」，首頁也會有提示，轉帳紀錄裡的狀態會在審核後更新。
+## 技術架構
 
-### Demo 流程
-
-1. 用 `mei` 登入 App，輸入新帳號轉 NT$30,000 → OTP 頁出現提醒，驗證後交易被暫停（60 分：首次轉帳 +25、金額是平常 6 倍 +25、高齡 +10）
-2. 結果頁點「有人叫您轉這筆錢嗎？」→ 貼上 `fixtures/scam-conversations.ts` 中的假投資對話（把帳號改成剛才轉入的帳號）→ AI 判定高風險，且對話中的帳號與收款帳號相同
-3. 到後台 `/admin`，案件頁可以看到對話分析的證據 → 確認詐騙
-4. 用 `ming` 登入，轉帳到同一個帳號 → 直接被擋下（警示帳戶）
-
-#### 截圖版 Demo（假檢警）
-
-用下面這張測試截圖示範「上傳截圖」的流程。這張圖是程式產生的，人名和帳號都是虛構的。
-
-<img src="docs/images/demo-chat-police.png" alt="假檢警詐騙對話截圖（測試用）" width="360">
-
-1. 用 `mei` 登入，轉帳 NT$40,000 到銀行代碼 `812`、帳號 `44556677889900` → 交易被暫停
-2. 結果頁點「有人叫您轉這筆錢嗎？」→ 切到「截圖」→ 上傳 `docs/images/demo-chat-police.png`
-3. 預期結果：AI 會先把截圖轉成文字，再判定為**高風險・假檢警**，並指出對話中的帳號就是這筆轉帳的收款帳號。實測約 18 秒
-
-## 架構
-
-```
-src/server/
-  db.ts               SQLite 連線、資料表、交易包裝
-  seed.ts             4 位客戶與 6 個月的交易紀錄
-  auth.ts             登入與 session（cookie）
-  queries.ts          查詢函式
-  transfer/
-    engine.ts         轉帳流程：建立 → OTP → 檢查 → 扣款、暫停或拒絕
-    guards.ts         各項檢查（guard）與註冊表 GUARDS
-    types.ts          Decision、TransferContext、TransferGuard
-  admin.ts            後台：案件查詢、審核（放行／拒絕／確認詐騙）、警示帳戶
-  staff-auth.ts       後台人員登入（和客戶 session 分開）
-src/app/
-  (mobile)/           客戶端 App（手機外框）
-    login/            登入頁
-    (app)/            首頁、轉帳、明細、常用帳號
-  admin/              銀行後台（桌機版面）
-    login/
-    (console)/        審核佇列、案件詳情、警示帳戶、詐騙知識庫
-  fraud/txn-risk.ts   金流評分器：以客戶自己的歷史為基準的可解釋風險分數
-  ai/model.ts         LLM 供應商切換（OpenAI ↔ AWS Bedrock，只看環境變數）
-  fraud/
-    analyze.ts        對話判斷器：檢索手法卡 → LLM 結構化判斷 → 驗證引用與帳號；無金鑰時用規則式備援
-    knowledge.ts      手法知識庫：讀取手法卡、中文雙字詞 TF-IDF 檢索
-    intel.ts          知識庫自動更新：讀取 165 打詐儀錶板與開放資料 → AI 整理成待審核手法卡（含重複判斷）
-    chat-store.ts     對話分析的存檔與查詢（客戶端、後台、金流評分共用）
-    patterns-seed.ts  初始手法卡（19 種詐騙手法＋6 種容易誤判的正常情境）
-fixtures/
-  scam-conversations.ts   30 段標註好的詐騙與正常對話
-scripts/
-  eval-chat.mts           對話判斷器的測試（攔截率、誤判率）
-  eval-txn.mts            金流評分器的測試（歷史回測＋詐騙／正常情境）
-  test-transfer.mts       轉帳流程整合測試
-eval/results/             每次測試的完整結果（JSON）
-archive/                  舊版 demo 的備份
-```
-
-### 轉帳檢查（攔截功能接在這裡）
-
-每筆轉帳會檢查兩次：按下「下一步」時，以及輸入 OTP 後、實際扣款前。兩次都會依序跑過 `GUARDS` 裡的每一項檢查。目前有這些檢查：格式、收款帳戶是否存在、**警示帳戶**（阻擋）、餘額、限額、**金流風險評分**（見下方「防詐模型」）。
-
-每項檢查回傳一個決策：
-
-| 決策 | 結果 |
+| 層 | 使用技術 |
 |---|---|
-| `allow` | 放行並扣款 |
-| `challenge` | 需要額外確認（目前先當作 `hold` 處理，之後接 AI 關懷提問） |
-| `hold` | 交易狀態變成 `held`，不扣款，等銀行人工審核（審核通過後呼叫 `settle()` 扣款） |
-| `block` | 拒絕交易 |
+| 前端／後端 | Next.js 16（App Router、Server Actions）、React 19、Tailwind CSS 4、Motion |
+| 資料庫 | SQLite（Node.js 內建 `node:sqlite`） |
+| AI | Vercel AI SDK 7、AWS Bedrock Claude Sonnet 5.5（可切換 OpenAI）、結構化輸出（zod schema） |
+| 檢索 | 自建中文雙字詞 TF-IDF，不需要向量資料庫 |
+| 部署 | AWS EC2＋IAM 角色呼叫 Bedrock、S3＋SSM 部署 |
 
-多項檢查的結果不同時，以最嚴格的為準：`block` > `hold` > `challenge` > `allow`。每項檢查的結果都會存在 `transfers.guard_results`，方便之後做後台與稽核。
-
-**新增一項攔截檢查**（例如防詐）：
-
-```ts
-// src/server/transfer/guards.ts
-export const fraudGuard: TransferGuard = {
-  name: "fraud",
-  stages: ["confirm"],
-  async check(ctx) {
-    // ctx 裡有 user、from、draft、payee、designated、usage 可以用
-    return { guard: "fraud", decision: "hold", reason: "…", detail: { score: 80 } };
-  },
-};
-export const GUARDS = [validationGuard, recipientGuard, balanceGuard, limitGuard, fraudGuard];
-```
-
-## 防詐模型
+## 設計細節
 
 ### 金流評分器（`src/server/fraud/txn-risk.ts`）
 
@@ -227,66 +240,115 @@ export const GUARDS = [validationGuard, recipientGuard, balanceGuard, limitGuard
 
 本機開發預設不跑排程；設定 `INTEL_SYNC=1` 可開啟，正式環境設 `INTEL_SYNC=0` 可關閉。後台的「立即同步 165」按鈕每次整理 3 則（約 30 秒）；「全部整理」在背景一次整理所有待處理的項目（第一次匯入用，頁面每 5 秒更新進度）。
 
-### 切換到 AWS Bedrock
+## 專案結構
 
-在 `.env.local` 設定 `LLM_PROVIDER=bedrock`、`BEDROCK_MODEL` 和 AWS 認證即可，程式不用改（見 `.env.example`）。
+```
+src/server/
+  db.ts               SQLite 連線、資料表、交易包裝
+  seed.ts             4 位客戶與 6 個月的交易紀錄
+  auth.ts             客戶登入與 session（cookie）
+  staff-auth.ts       後台人員登入（和客戶 session 分開）
+  queries.ts          客戶端查詢
+  admin.ts            後台：案件查詢、審核（放行／拒絕／確認詐騙）、警示帳戶
+  settings.ts         後台可調整的防護設定（新收款人信任確認的門檻）
+  live.ts             Demo 頁幕後看板的即時資料
+  transfer/
+    engine.ts         轉帳流程：建立 → OTP → 檢查 → 扣款、暫停或拒絕
+    guards.ts         各項檢查（guard）與註冊表 GUARDS
+    types.ts          Decision、TransferContext、TransferGuard
+  ai/model.ts         LLM 供應商切換（OpenAI ↔ AWS Bedrock，只看環境變數）
+  fraud/
+    txn-risk.ts       金流評分器：以客戶自己的歷史為基準的可解釋風險分數
+    care.ts           小燈關懷提問與新收款人信任確認
+    analyze.ts        對話判斷器：檢索手法卡 → LLM 結構化判斷 → 驗證引用與帳號；無金鑰時用規則式備援
+    assess.ts         小燈綜合判斷：整理所有訊號給專員的建議（含安全規則）
+    knowledge.ts      手法知識庫：讀取手法卡、中文雙字詞 TF-IDF 檢索
+    intel.ts          知識庫自動更新：讀取 165 → AI 整理成待審核手法卡（含重複判斷）
+    chat-store.ts     對話分析的存檔與查詢（客戶端、後台、金流評分共用）
+    patterns-seed.ts  初始手法卡（19 種詐騙手法＋6 種容易誤判的正常情境）
+    data/165dash-ids.json  165 打詐儀錶板歷史案例 id 清單
+src/instrumentation.ts    伺服器啟動時：時區設為台灣、排程每天同步 165
+src/app/
+  (mobile)/           客戶端 App（手機外框；桌機兩側為流程圖與幕後看板）
+  admin/              銀行審核後台
+  intro/              產品介紹頁
+  api/live/           幕後看板的即時資料
+src/components/demo/  Demo 頁的流程圖（FlowDiagram）與幕後看板（LivePanel）
+fixtures/
+  scam-conversations.ts   30 段標註好的詐騙與正常對話
+testing100.md             100 則詐騙／正常訊息的外部題庫
+scripts/
+  eval-bench.mts          實測比較：小燈 vs 直接問 Claude／GPT vs Cofacts
+  eval-chat.mts           對話判斷器的測試（攔截率、誤判率）
+  eval-txn.mts            金流評分器的測試（歷史回測＋詐騙／正常情境）
+  test-transfer.mts       轉帳流程整合測試
+  aws/                    AWS 部署腳本
+eval/results/             每次測試的完整結果（JSON）
+```
 
-### 測試
+### 轉帳檢查（攔截功能接在這裡）
+
+每筆轉帳會檢查兩次：按下「下一步」時，以及輸入 OTP 後、實際扣款前。兩次都會依序跑過 `GUARDS` 裡的每一項檢查：格式、收款帳戶是否存在、**警示帳戶**（阻擋）、餘額、限額、**金流風險評分**（含關懷提問與對話判讀）。
+
+每項檢查回傳一個決策：
+
+| 決策 | 結果 |
+|---|---|
+| `allow` | 放行並扣款 |
+| `challenge` | 需要額外確認（目前當作 `hold` 處理） |
+| `hold` | 交易狀態變成 `held`，不扣款，等銀行人工審核（審核通過後呼叫 `settle()` 扣款） |
+| `block` | 拒絕交易 |
+
+多項檢查的結果不同時，以最嚴格的為準：`block` > `hold` > `challenge` > `allow`。每項檢查的結果都會存在 `transfers.guard_results`，方便後台與稽核。新增一項檢查只要在 `src/server/transfer/guards.ts` 實作 `TransferGuard` 並加進 `GUARDS`。
+
+## 測試
 
 ```bash
-npm run eval:chat                 # 使用 .env.local 設定的 LLM
-npm run eval:chat -- --no-kb      # 不使用知識庫（對照組）
-npm run eval:chat -- --heuristic  # 只用規則式判斷（對照組）
-npm run eval:chat -- --only=inv-01,norm-07
-npm run eval:txn                  # 金流評分器
-npm run test:transfer             # 轉帳流程整合測試
+npm run eval:bench                       # 實測比較（testing100.md），全部組別
+npm run eval:bench -- --only=ours,cofacts # 只跑指定組別：ours、ours-nokb、rules、llm-claude、llm-gpt、cofacts
+npm run eval:chat                        # 對話判斷器（30 段標註對話），使用 .env.local 設定的 LLM
+npm run eval:chat -- --no-kb             # 不使用知識庫（對照組）
+npm run eval:chat -- --heuristic         # 只用規則式判斷（對照組）
+npm run eval:txn                         # 金流評分器：歷史回測＋詐騙／正常情境
+npm run test:transfer                    # 轉帳流程整合測試
 ```
 
-## 部署到 AWS（比賽環境）
+`eval:bench` 的 `ours`、`llm-claude` 組使用 AWS Bedrock（預設 profile `hackathon`，可用 `AWS_PROFILE` 指定），`llm-gpt` 組需要 `OPENAI_API_KEY`。
 
-比賽提供的 AWS 環境在 2026/12/4 21:00 會整個刪除，程式碼以 GitHub 為準。
-
-### 架構
-
-```
-瀏覽器 ──HTTP 80（網站密碼）──► EC2 t3.small（Amazon Linux 2023，Node 24，Next.js）
-                                  │  SQLite：/var/lib/anxin/bank.db
-                                  │  IAM 角色 anxin-bank-ec2（不需要放任何金鑰）
-                                  ├──► Bedrock（Claude Sonnet 5.5）
-                                  └──◄ S3（部署用的程式碼包）
-本機 ──scripts/aws/deploy.sh──► S3 上傳 ＋ SSM 指令請主機重新 build
-```
-
-### 第一次設定
-
-1. 安裝 AWS CLI：`brew install awscli`
-2. 到 Workshop Studio 的活動頁面取得臨時金鑰（Get AWS CLI credentials），存成 `hackathon` profile：
-   ```bash
-   aws configure set aws_access_key_id <Access Key ID> --profile hackathon
-   aws configure set aws_secret_access_key <Secret Access Key> --profile hackathon
-   aws configure set aws_session_token <Session Token> --profile hackathon
-   aws configure set region us-east-1 --profile hackathon
-   ```
-   臨時金鑰幾個小時後會過期，過期了就重新取得並再設定一次。
-3. 建立資源並啟動主機（只需要做一次）：
-   ```bash
-   SITE_PASSWORD=<給隊友的密碼> scripts/aws/setup.sh
-   ```
-
-### 更新程式
-
-```bash
-scripts/aws/deploy.sh     # 打包目前的程式碼（含尚未 commit 的修改）→ 主機重新 build 並重啟，約 3 分鐘
-```
-
-### 本機改用 Bedrock
-
-在 `.env.local` 設定 `LLM_PROVIDER=bedrock`、`BEDROCK_MODEL=us.anthropic.claude-sonnet-5-5`、`AWS_PROFILE=hackathon`。
-
-### 模型比較（30 段標註對話，使用知識庫）
+**對話判斷器在不同模型上的表現**（30 段標註對話，使用知識庫）：
 
 | 模型 | 詐騙達到標註等級 | 正常誤判為中／高風險 | 類型正確 | 平均耗時 |
 |---|---|---|---|---|
 | **Bedrock Claude Sonnet 5.5**（目前使用） | 100% | **0%** | 94% | **7.2 秒** |
 | Bedrock Claude Haiku 5.5 | 100% | 8%（1 段誤判為高風險） | 94% | 6.2 秒 |
 | OpenAI gpt-5-mini | 100% | 8–17% | 94–100% | 10.5 秒 |
+
+**金流評分器**：4 位客戶 29 筆歷史正常轉帳回測，0 筆誤判為高風險；9 個詐騙情境全部達到預期等級；12 個正常情境中 11 個判為低風險（長輩包紅包給孫子的新帳戶被判為中風險，只提醒不暫停）。
+
+## 限制與未來方向
+
+- **題庫規模**：實測比較只有 100 則訊息，且不是真實客戶資料；知識庫的效果在這份題庫上沒有顯現（有無知識庫都是 99%），需要用較隱晦、或日期在知識庫之後的新手法來驗證。
+- **金流評分**是可解釋的加權規則，權重依常見詐騙特徵設定，還沒有用真實詐騙交易校準；導入時可以用銀行的歷史通報資料調整權重與門檻。
+- **與既有系統互補**：銀行現有的防詐模型多半在辨識收款端的人頭帳戶，小燈補的是付款端、轉帳當下的受騙情境；確認詐騙的帳戶可以回饋到既有的警示與聯防機制。
+- **165 資料介面**：打詐儀錶板與全民防騙網讀取的是網站本身使用的資料介面，不是正式的開放資料 API，格式改變時需要調整。
+
+## 部署到 AWS（比賽環境）
+
+比賽提供的 AWS 環境在 2026/12/4 21:00 刪除，程式碼以 GitHub 為準。
+
+```
+瀏覽器 ──HTTP 80（網站密碼）──► EC2 t3.small（Amazon Linux 2023，Node 24，Next.js）
+                                  │  SQLite：/var/lib/anxin/bank.db
+                                  │  IAM 角色（主機上不放任何金鑰）
+                                  ├──► Bedrock（Claude Sonnet 5.5）
+                                  └──◄ S3（部署用的程式碼包）
+本機 ──scripts/aws/deploy.sh──► S3 上傳 ＋ SSM 指令請主機重新 build
+```
+
+1. 安裝 AWS CLI，把活動提供的臨時金鑰存成 `hackathon` profile（`aws configure set … --profile hackathon`，region `us-east-1`）。臨時金鑰會過期，過期了重新設定即可
+2. 第一次建立資源並啟動主機：`SITE_PASSWORD=<網站密碼> scripts/aws/setup.sh`
+3. 之後更新程式：`scripts/aws/deploy.sh`（打包目前的程式碼 → 主機重新 build 並重啟，約 3 分鐘）
+
+---
+
+燈塔銀行為虛構銀行，所有人名、帳號與交易皆為模擬資料。測試用的詐騙對話與截圖皆為虛構內容。
